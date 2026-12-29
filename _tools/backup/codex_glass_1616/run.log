@@ -1,0 +1,1941 @@
+Reading additional input from stdin...
+OpenAI Codex v0.167.0-alpha.3.2
+--------
+workdir: C:\Users\addu3\Desktop\wizworld\codex_work\unity
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, C:\Users\addu3\Desktop\wizworld\WizWorld]
+reasoning effort: max
+reasoning summaries: none
+session id: 01a2b711-bc95-7e01-bbe6-d9e11cd4d247
+--------
+user
+You lead the Unity work of WizWorld now. Read AGENTS.md in this folder first, it holds the owner's words, the tools, the tasks and the rules. Then do the three tasks in order, starting with the black glass wall. started/OutsideBuild.cs.txt holds a first unfinished idea for the glass that you may use or throw away. If you see that another program is changing the same project files while you work, stop and say so in REPORT.md. After each task make the pictures, look at them and judge them honestly. Finish with REPORT.md and the after pictures, with the project compiling and the level built and saved.
+codex
+I’ll read AGENTS.md first, then inspect the existing glass and the editor workflow before making changes.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath .\\AGENTS.md -Raw" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ succeeded in 726ms:
+# You lead the Unity work of WizWorld now
+WizWorld is a third-person 3D fantasy adventure with its own original lore, in Unity 6.7 (URP 17.7, Forward+, C#). It is played in a browser (WebGPU). The owner wants you to run the Unity editor and make it look far better; another developer (Claude) does voices, film scenes, spells and the final browser builds.
+
+## The owner's words
+- "definitely that glass wall looks shittiest I have ever seen"
+- "Just think of how exactly the Hogwarts Legacy looks like... get its reference... look at its graphics from online websites"
+- earlier: a wall "like hogwarts legacy shows during first casting, a black glowy dragon glass type of wall", which the student takes for ice and the professor breaks; then outside of old ruins with turnings and climbing; then a wall with something hidden behind it, and a golden hall that stuns the professor.
+Study public pictures and descriptions of that game for quality of light, materials, composition, density and scale. Everything here stays our own design: no copied assets, logos, names or exact layouts.
+
+## Where things are
+- Unity project: `../../WizWorld`. It is OPEN in the editor already. Talk to it with `python u.py --wait 60 "call|Class.Method|args"` (this folder has u.py).
+- After changing scripts or shaders: `python u.py --wait 45 --compile`. It prints compile errors.
+- The whole level is made by code. `Academy.EditorTools.Chapter.Build` rebuilds and saves it (about 60 s, use --wait 100). Edits made by hand in the scene are lost, so change the builders.
+- The new places: `Assets/Academy/Editor/Build/OutsideBuild.cs` (hillside, `GlassWall`, `RuinedWall`, `GoldenHall`, `Rocks`, materials in `Mats`, colours in `Look` and `HallLook`), story in `Scripts/World/Outside.cs`, shaders `Shaders/Crystal.shader`, `Shaders/Clearing.shader`, `Shaders/Prop.shader`, `Stone`, `Grass`, `Foliage`. The place stands at world z = local z - 600.
+- Pictures without playing: `call|Academy.EditorTools.Chapter.See|ABSOLUTE_FILE.jpg|640|360|COLUMNS|6|px,py,pz,tx,ty,tz,fov;...` in world coordinates, with player eye height about 1.7 m over the path. Save them in `pictures/` here and LOOK at them. Useful views: `0,5.0,-606,2,5.2,-588,60;15,7.0,-576.5,8,7.6,-567,60;14,15.6,-533,3,16.4,-520,60;.5,17.2,-523,0,17.4,-516,60;0,17.4,-510,0,19.0,-494,60;0,18.4,-490.5,0,19.5,-470,65`. `pictures/before_*.jpg` show how it looks today.
+
+## Your task, in this order
+1. The black glass wall (local z 84, about 9 m wide, 5.4 m high): it must look like thick, sharp, dark volcanic glass that grew across the way, with real depth, broken silhouette, crisp edges, dark reflections and a restrained living glow inside the cracks. Not a flat sheet of triangles. `Outside.shards` must stay a list of separate pieces (at most about 110) because `Outside.cs` lets them tremble and fly; keep `glassBlock`, `glassAt`, `glassGlow`.
+2. The hillside: believable ground, banks, rocks, ruins and light, so it reads as the outside of old ruins and not as smooth mounds.
+3. The ruined wall and the golden hall: scale, stone work, floor, gold, light. The hall must be a moment of wonder.
+Work in rounds: change, compile, build, look at the pictures, judge honestly against the reference, improve.
+
+## Rules
+- Never press Play, never start the game, never make a player build, never close Unity, never run Blender.
+- Write only in this folder and inside `../../WizWorld/Assets/Academy`. Do not open `../../_tools` (private things). Nothing outside `wizworld`.
+- Do not change: `Scripts/World/Flight.cs`, `Editor/Build/FlightBuild.cs`, `Scripts/Magic/*`, `Scripts/UI/*`, `Scripts/Player/*`, sound and voice folders. Claude works there.
+- No downloads and no new packages. If you want an asset, describe it in REPORT.md with source and licence.
+- Keep the walkable path, the two ledges, the professor's stops, colliders and the positions of the glass, the ruined wall and the hall. The player must not be able to walk round the glass.
+- Browser limits: RTX 3050 Laptop, at most 32 lamps, no volumetric fog, no compute-only tricks. Keep the hillside below about 3 million visible triangles. Shaders must work on WebGPU, with no new keywords unless needed.
+- The computer has 15 GB of memory and little free: run one heavy thing at a time.
+- At the end write `REPORT.md`: what you changed, file by file, what still looks weak, what you could not check. Leave the project compiling and the level built and saved, and save final pictures as `pictures/after_1.jpg` and so on.
+
+## Hand-over (27 Dec, 15:55)
+Unity is open, free and yours. Claude does not use the editor, does not build, and changes nothing in `WizWorld/Assets` until you hand it back. To hand back: finish `REPORT.md` and tell the owner "Unity is free again". A first unfinished idea for the glass lies in `started/OutsideBuild.cs.txt`; it is not in the project. A full copy of the project's code, materials and level from before your work is kept.
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-ChildItem -Force; Get-ChildItem pictures; Get-Content u.py; Get-ChildItem "'$b -File -Filter *.cs | Select-Object Name,Length,LastWriteTime; Get-ChildItem $s -Filter *.shader | Select-Object Name,Length; Get-ChildItem $a -Filter AGENTS.md -Recurse; Get-Item ../../WizWorld/AGENTS.md,../../WizWorld/Assets/AGENTS.md -ErrorAction SilentlyContinue; Get-ChildItem ../../WizWorld/Assets -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 10 FullName,LastWriteTime | Format-List' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ succeeded in 734ms:
+
+
+    Directory: C:\Users\addu3\Desktop\wizworld\codex_work\unity
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        12/27/2026   3:50 PM                pictures                                                             
+d-----        12/27/2026   3:53 PM                started                                                              
+-a----        12/27/2026   3:54 PM           4955 AGENTS.md                                                            
+-a----        12/27/2026   3:50 PM           1674 u.py                                                                 
+
+
+    Directory: C:\Users\addu3\Desktop\wizworld\codex_work\unity\pictures
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        12/27/2026   3:50 PM         445758 before_1.jpg                                                         
+-a----        12/27/2026   3:50 PM         117560 before_2.jpg                                                         
+-a----        12/27/2026   3:50 PM         230228 before_3.jpg                                                         
+"""python u.py "cmd" ["cmd2" ...]   talks to the open Unity editor through Temp/bridge. --wait N seconds. --compile waits for a script compile."""
+import sys,os,time,glob
+R='C:/Users/addu3/Desktop/wizworld/WizWorld/Temp/bridge'
+a=sys.argv[1:]; wait=120; comp=False
+if '--wait' in a: i=a.index('--wait'); wait=float(a[i+1]); del a[i:i+2]
+if '--compile' in a: comp=True; a.remove('--compile')
+def send(cmds,wait):
+    i=str(int(time.time()*1000)); t=R+'/cmd.tmp'
+    open(t,'w',encoding='utf-8').write('\n'.join([i]+cmds)); 
+    for _ in range(200):
+        try: os.replace(t,R+'/cmd.txt'); break
+        except OSError: time.sleep(.05)
+    o=R+'/out_%s.txt'%i; t0=time.time()
+    while time.time()-t0<wait:
+        if os.path.exists(o):
+            time.sleep(.03); s=open(o,encoding='utf-8',errors='replace').read(); os.remove(o); return s
+        time.sleep(.05)
+    return 'TIMEOUT after %ss'%wait
+if comp:
+    al=R+'/alive.txt'; m0=os.path.getmtime(al) if os.path.exists(al) else 0
+    cf=R+'/compile.txt'; c0=os.path.getmtime(cf) if os.path.exists(cf) else 0
+    print(send(['refresh'],wait).strip())
+    t0=time.time(); started=False
+    while time.time()-t0<wait:
+        time.sleep(.3)
+        if os.path.exists(cf) and os.path.getmtime(cf)>c0: started=True
+        if os.path.exists(al) and os.path.getmtime(al)>m0: print('reloaded in %.0fs'%(time.time()-t0)); break
+        if started and os.path.getsize(cf)>0:
+            time.sleep(1.5); print('COMPILE ERRORS\n'+open(cf,encoding='utf-8',errors='replace').read()[:6000]); sys.exit(1)
+        if not started and time.time()-t0>12:
+            print('no compile needed?'); break
+if a: print(send(a,wait).rstrip())
+
+Name          : BridgeBuild.cs
+Length        : 24602
+LastWriteTime : 12/27/2026 3:27:56 PM
+
+
+Name          : CaveBuild.cs
+Length        : 13292
+LastWriteTime : 12/25/2026 3:14:03 PM
+
+
+Name          : Chapter.cs
+Length        : 46621
+LastWriteTime : 12/27/2026 3:28:04 PM
+
+
+Name          : DepthsBuild.cs
+Length        : 22631
+LastWriteTime : 12/27/2026 3:27:56 PM
+
+
+Name          : Dress.cs
+Length        : 14937
+LastWriteTime : 12/25/2026 3:33:20 PM
+
+
+Name          : FlightBuild.cs
+Length        : 36520
+LastWriteTime : 12/27/2026 3:44:11 PM
+
+
+Name          : Garden.cs
+Length        : 24668
+LastWriteTime : 12/25/2026 3:29:20 PM
+
+
+Name          : Kit.cs
+Length        : 5940
+LastWriteTime : 12/27/2026 3:30:02 AM
+
+
+Name          : OutsideBuild.cs
+Length        : 28404
+LastWriteTime : 12/27/2026 3:54:02 PM
+
+
+Name          : PassageBuild.cs
+Length        : 2653
+LastWriteTime : 12/25/2026 3:14:03 PM
+
+
+Name          : Prints.cs
+Length        : 4209
+LastWriteTime : 12/25/2026 5:34:03 AM
+
+
+Name          : TreeMaker.cs
+Length        : 5255
+LastWriteTime : 12/25/2026 1:50:08 AM
+
+
+Name          : WatchBuild.cs
+Length        : 12661
+LastWriteTime : 12/25/2026 4:11:25 PM
+
+
+Name   : Barrier.shader
+Length : 2890
+
+
+Name   : Beast.shader
+Length : 10540
+
+
+Name   : Character.shader
+Length : 7587
+
+
+Name   : Clearing.shader
+Length : 5777
+
+
+Name   : CloudMotion.shader
+Length : 2265
+
+
+Name   : CloudSea.shader
+Length : 4459
+
+
+Name   : Crystal.shader
+Length : 4195
+
+
+Name   : Eye.shader
+Length : 4690
+
+
+Name   : Far.shader
+Length : 3317
+
+
+Name   : Fire.shader
+Length : 2625
+
+
+Name   : Foliage.shader
+Length : 5834
+
+
+Name   : Glass.shader
+Length : 3753
+
+
+Name   : Glow.shader
+Length : 4027
+
+
+Name   : Grass.shader
+Length : 4508
+
+
+Name   : Hair.shader
+Length : 5903
+
+
+Name   : Land.shader
+Length : 5864
+
+
+Name   : Print.shader
+Length : 1999
+
+
+Name   : Prop.shader
+Length : 5054
+
+
+Name   : Sail.shader
+Length : 3637
+
+
+Name   : Scan.shader
+Length : 6147
+
+
+Name   : Shield.shader
+Length : 3282
+
+
+Name   : Sky.shader
+Length : 4003
+
+
+Name   : Smoke.shader
+Length : 3680
+
+
+Name   : Stone.shader
+Length : 10966
+
+
+Name   : StoneDeep.shader
+Length : 11465
+
+
+Name   : Veil.shader
+Length : 2127
+
+
+Name   : Water.shader
+Length : 7240
+
+
+
+
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\OutsideBuild.cs
+LastWriteTime : 12/27/2026 3:54:02 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Shaders\Include\APragmas.hlsl
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Settings\UniversalRenderPipelineGlobalSettings.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Settings\SampleSceneProfile.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Settings\PC_Renderer.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Settings\PC_RPAsset.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Settings\Mobile_Renderer.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Settings\Mobile_RPAsset.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Settings\DefaultVolumeProfile.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+FullName      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Settings\Look_Sunken hall.asset
+LastWriteTime : 12/27/2026 3:49:24 PM
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Content \""'$b/OutsideBuild.cs" -Raw; Get-Content "$s/Crystal.shader" -Raw; git diff --no-index -- "$b/OutsideBuild.cs" .'"\\started\\OutsideBuild.cs.txt" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited 1 in 371ms:
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Academy.EditorTools
+{
+    /// <summary>The mountainside below the ruins: a path that turns and climbs, a wall of black glass, broad stairs, a ruined wall, and the golden hall behind it.</summary>
+    public static class OutsideBuild
+    {
+        static Color C(float r, float g, float b, float a = 1) => new Color(r, g, b, a); static Vector3 X(float x, float y, float z) => new Vector3(x, y, z);
+        public const float B = -600, Top = 16.8f, Glass = 84, Wall = 106, Hall = 108.2f, End = 134, Half = 6.6f;
+        // where the path goes; two points one above the other are a ledge to climb
+        static readonly Vector3[] P = { X(0, 3.3f, -4), X(0, 3.4f, 7), X(4, 3.9f, 13), X(12, 4.7f, 18), X(15, 5.3f, 24), X(10, 6.2f, 30.5f), X(6.4f, 6.5f, 32.6f), X(6.3f, 7.75f, 32.65f), X(-6, 8.6f, 37.5f), X(-14.5f, 9.7f, 43), X(-13, 10.5f, 49.5f), X(-6.4f, 10.9f, 52.6f), X(-6.3f, 12.3f, 52.65f), X(6, 13.1f, 58), X(13.5f, 13.7f, 64), X(12, 14.2f, 71), X(3, 14.8f, 77.5f), X(0, 14.95f, 82), X(0, 15, 94), X(0, Top, 99), X(0, Top, 110) };
+        static float S(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
+        static float N(float x, float z, float f) => Mathf.PerlinNoise(x * f + 131.7f, z * f + 211.3f) - .5f;
+        static void Near(float x, float z, out float y, out float d, out float wide)
+        {
+            float best = 1e9f, sum = 0, all = 0; y = 0; for (var i = 0; i + 1 < P.Length; i++) { var a = P[i]; var e = P[i + 1] - a; var l = e.x * e.x + e.z * e.z; if (l < .02f) continue; var t = Mathf.Clamp01(((x - a.x) * e.x + (z - a.z) * e.z) / l); var qx = a.x + e.x * t - x; var qz = a.z + e.z * t - z; var q = Mathf.Sqrt(qx * qx + qz * qz); var yy = a.y + e.y * t; if (q < best) { best = q; y = yy; } var w = 1 / (q * q * q + .05f); sum += yy * w; all += w; }
+            d = best; wide = sum / all;
+        }
+        /// <summary>How far outside of the walkable part a point is.</summary>
+        static float Off(float x, float z, float d) => d - 6.2f * S(85.5f, 88.5f, z) - 3.4f * (1 - S(4, 9, z)) * S(-9, -5, z);
+        public static float H(float x, float z)
+        {
+            Near(x, z, out var y, out var d0, out var w); var d = Off(x, z, d0); var ax = Mathf.Abs(x); y = Mathf.Lerp(y, w, S(2.6f, 5, d)); if (z > 93.6f && z < 99.4f && d < 2.6f) y -= .16f;
+            var rough = (N(x, z, .21f) * .8f + N(x, z, .73f) * .24f) * S(1.3f, 3.4f, d); var outer = z < 82 ? S(11, 16, ax) * S(2, 4, d) : 0; var bank = (3.5f + 3.0f * N(x, z, .09f) + 1.6f * N(x, z, .31f)) * S(2.1f, 4.1f, d) * (1 - outer); var h = y + rough + bank + S(4.5f, 11, d) * 2.4f * (1 - outer);
+            h += S(83, 87, z) * S(2.6f, 5, d) * (6 + 5 * N(x, z, .12f)); if (z > Wall + .6f) h = Mathf.Lerp(h, Top + 13 + 3 * N(x, z, .1f), S(Wall + .5f, Wall + 1.5f, z)); if (z > 92 && z < Wall + 1 && d0 < 10) h = Mathf.Min(h, Mathf.Lerp(y, h, S(8.7f, 10.2f, d0)));
+            // the valley: everything falls away on the outer side of the turnings and below the place where they landed
+            h -= (S(20, 25, ax) * (1 - S(80, 86, z)) + S(-9.5f, -13, z)) * 46; return h;
+        }
+        static void Mats()
+        {
+            void Like(string n, string from, string shader, params object[] v) { var m = Setup.Mat(n, shader); m.CopyPropertiesFromMaterial(Setup.Get(from)); Setup.Mat(n, shader, v); }
+            Like("Prop/Gold", "Prop/Brass", "Academy/Prop", "_ATint", C(2.5f, 1.72f, .62f), "_Metal", .92f, "_Rough", .62f, "_Edge", 1f, "_EdgeTint", C(1f, .80f, .42f), "_Emit", C(.045f, .026f, .006f), "_Var", .25f);
+            Like("Stone/HallGold", "Stone/Slab", "Academy/Stone", "_ATint", C(1.02f, .93f, .78f), "_Moss", 0f, "_MossOn", 0, "_MOSS", false);
+            Like("Stone/HallFloor", "Stone/Slab", "Academy/Stone", "_ATint", C(.58f, .53f, .48f), "_Moss", 0f, "_MossOn", 0, "_MOSS", false);
+            Setup.Mat("Fx/BlackGlass", "Academy/Crystal", "_BaseColor", C(.006f, .007f, .010f), "_GlowA", C(.03f, .07f, .16f), "_GlowB", C(.06f, .20f, .50f), "_Shine", .10f, "_Power", .09f, "_Pulse", .35f);
+            var slab = "Assets/Academy/Art/Tex/monastery_stone_floor"; Setup.Mat("Stone/Clearing", "Academy/Clearing", "_A", Setup.Tex(slab + "_c.jpg"), "_AN", Setup.Tex(slab + "_nor.jpg"), "_AM", Setup.Tex(slab + "_arm.jpg"), "_AScale", .42f, "_ATint", C(.80f, .76f, .70f), "_ANormal", 1.2f, "_Edge", 0f, "_Var", 0f, "_Open", 0f);
+        }
+        static Mesh Make(string name, List<Vector3> v, List<int> t, float shade = 1) { var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 }; m.SetVertices(v); m.SetTriangles(t, 0); m.SetColors(v.Select(_ => new Color(shade, 0, .3f, .5f)).ToList()); m.SetUVs(0, v.Select(q => new Vector2(q.x + q.z, q.y)).ToList()); m.SetUVs(1, v.Select(q => new Vector4(q.x, q.y, q.z, 0)).ToList()); m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds(); return TreeMaker.Save(m, name); }
+        static GameObject Box(string n, Transform g, float x0, float x1, float y0, float y1, float z0, float z1, Material m, bool solid = true)
+        {
+            var v = new List<Vector3>(); var t = new List<int>(); var a = X(x0, y0, z0); var s = X(x1 - x0, y1 - y0, z1 - z0); foreach (var (o, u, w) in new[] { (X(0, 0, 0), X(0, 1, 0), X(1, 0, 0)), (X(1, 0, 1), X(0, 1, 0), X(-1, 0, 0)), (X(0, 0, 1), X(0, 1, 0), X(0, 0, -1)), (X(1, 0, 0), X(0, 1, 0), X(0, 0, 1)), (X(0, 1, 0), X(0, 0, 1), X(1, 0, 0)), (X(0, 0, 1), X(0, 0, -1), X(1, 0, 0)) }) { var k = v.Count; foreach (var q in new[] { o, o + u, o + u + w, o + w }) v.Add(a + Vector3.Scale(q, s)); t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 }); }
+            return Garden.Show(n, g, Make("outside_" + n.Replace(' ', '_').ToLower(), v, t), m, solid);
+        }
+        /// <summary>A round column, or anything else that is turned: (height, radius) from the bottom up.</summary>
+        static Mesh Turned(string name, params (float y, float r)[] line)
+        {
+            const int n = 28; var v = new List<Vector3>(); var t = new List<int>(); for (var j = 0; j + 1 < line.Length; j++) { var k = v.Count; for (var i = 0; i <= n; i++) { var a = i * 2 * Mathf.PI / n; foreach (var (y, r) in new[] { line[j], line[j + 1] }) v.Add(X(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r)); } for (var i = 0; i < n; i++) { var q = k + i * 2; t.AddRange(new[] { q, q + 1, q + 2, q + 2, q + 1, q + 3 }); } } return Make(name, v, t);
+        }
+        // ---- the ruined wall with three blind arches; the middle one is not what it seems
+        const float ArchW = 1.75f, Spring = 2.9f; static float Arch(float x, float y) { x = Mathf.Abs(x); if (y < Spring) return x - ArchW; var r = ArchW * 1.6f; return new Vector2(x + r - ArchW, y - Spring).magnitude - r; }      // below zero inside of a pointed arch
+        static float Front(float x, float y)
+        {
+            var d = Mathf.Min(Arch(x, y), Mathf.Min(Arch(x - 5.2f, y), Arch(x + 5.2f, y))); var z = d < 0 ? -.62f * S(0, .10f, -d) : .16f * (1 - S(.26f, .32f, d)); if (d > .34f) { var row = Mathf.Floor(y / .52f); var u = Mathf.Repeat(x + (row % 2) * .47f + 40, .94f); var joint = Mathf.Min(Mathf.Min(u, .94f - u), Mathf.Min(y - row * .52f, (row + 1) * .52f - y)); z += -.05f * (1 - S(.012f, .04f, joint)) + .05f * (Mathf.PerlinNoise(Mathf.Floor((x + (row % 2) * .47f + 40) / .94f) * 3.7f, row * 5.1f) - .5f); }
+            if (Mathf.Abs(y - 6.15f) < .17f) z = .22f; return z + .03f * (Mathf.PerlinNoise(x * 2.3f + 9, y * 2.3f) - .5f);
+        }
+        static float Ragged(float x) => 7.6f + 1.9f * N(x, 3, .23f) + .8f * N(x, 9, .9f) - 1.6f * S(6, 11, Mathf.Abs(x));
+        static void RuinedWall(Transform g, Outside o)
+        {
+            const float st = .065f; var nx = Mathf.RoundToInt(22 / st); var ny = Mathf.RoundToInt(9.4f / st); var v = new List<Vector3>(); var t = new List<int>(); for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) { float x = -11 + i * st, y = -.2f + j * st; v.Add(X(x, y, -Front(x, y))); }
+            for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { float x = -11 + (i + .5f) * st, y = -.2f + (j + .5f) * st; if (y > Ragged(x) || Arch(x, y) < -.13f) continue; var k = j * (nx + 1) + i; t.AddRange(new[] { k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2 }); }
+            var w = Garden.Show("Ruined wall", g, Make("outside_wall", v, t), Setup.Get("Stone/Wall"), true); w.transform.localPosition = X(0, Top, Wall);
+            // the piece that clears, and the same from behind so that the hall is closed
+            GameObject Pane(string n, float z, bool back, Material m) { var pv = new List<Vector3>(); var pt = new List<int>(); var mx = Mathf.RoundToInt(2 * ArchW / .1f) + 2; var my = 58; for (var j = 0; j <= my; j++) for (var i = 0; i <= mx; i++) pv.Add(X(-ArchW - .1f + i * .1f, j * .1f - .1f, 0)); for (var j = 0; j < my; j++) for (var i = 0; i < mx; i++) { if (Arch(-ArchW - .1f + (i + .5f) * .1f, (j + .5f) * .1f - .1f) > .08f) continue; var k = j * (mx + 1) + i; pt.AddRange(back ? new[] { k, k + 1, k + mx + 1, k + 1, k + mx + 2, k + mx + 1 } : new[] { k, k + mx + 1, k + 1, k + 1, k + mx + 1, k + mx + 2 }); } var q = Garden.Show(n, g, Make("outside_" + n.Replace(' ', '_').ToLower(), pv, pt), m, false); q.transform.localPosition = X(0, Top, z); return q; }
+            o.panel = Pane("Hidden way", Wall + .60f, false, Setup.Get("Stone/Clearing")).GetComponent<Renderer>(); Pane("Hidden way back", Wall + .66f, true, Setup.Get("Stone/Clearing"));
+            var bl = new GameObject("Closed way in").AddComponent<BoxCollider>(); bl.gameObject.layer = 9; bl.transform.SetParent(g, false); bl.transform.localPosition = X(0, Top + 3, Wall + .75f); bl.size = X(5, 7, .3f); o.panelBlock = bl;
+            var dark = Setup.Get("Stone/HallGold"); Box("Jamb left", g, -3, -ArchW, Top - .3f, Top + 7, Wall + .67f, Hall, dark); Box("Jamb right", g, ArchW, 3, Top - .3f, Top + 7, Wall + .67f, Hall, dark); Box("Jamb top", g, -3, 3, Top + Spring + 2.35f, Top + 7, Wall + .67f, Hall, dark, false); Box("Earth above", g, -3.4f, 3.4f, Top + 6.7f, Top + 10.5f, Wall + .70f, Wall + .95f, Setup.Get("Stone/GardenGround"), false);
+        }
+        static void GlassWall(Transform g, Outside o)
+        {
+            var at = X(0, 14.95f, Glass); var h = Kit.Group("Black glass", g, at); var r = new System.Random(5); float R(float a, float b) => a + (float)r.NextDouble() * (b - a); const int nx = 9, ny = 6; const float W = 4.6f, Y = 5.4f; var p = new Vector3[nx + 1, ny + 1]; for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) p[i, j] = X(-W + 2 * W * i / nx + (i % nx == 0 ? 0 : R(-.32f, .32f)), -.4f + Y * j / ny + (j == 0 ? 0 : R(-.28f, .28f)) + (j == ny ? .9f * N(i, 2, .7f) : 0), R(-.16f, .16f)); var mat = Setup.Get("Fx/BlackGlass"); var L = new List<Transform>(); var id = 0;
+            void Shard(Vector3 a, Vector3 b, Vector3 c) { var m = (a + b + c) / 3; var v = new List<Vector3>(); var t = new List<int>(); var back = Vector3.forward * .24f; void Tri(Vector3 q, Vector3 s, Vector3 u) { var k = v.Count; v.AddRange(new[] { q - m, s - m, u - m }); t.AddRange(new[] { k, k + 1, k + 2 }); } var peak = m + X(R(-.1f, .1f), R(-.1f, .1f), -R(.05f, .17f)); Tri(a, b, peak); Tri(b, c, peak); Tri(c, a, peak); Tri(a + back, c + back, b + back); foreach (var (q, s) in new[] { (a, b), (b, c), (c, a) }) { Tri(q, q + back, s); Tri(s, q + back, s + back); } var o1 = Garden.Show("Shard", h, Make("outside_shard_" + id++, v, t), mat, false); o1.transform.localPosition = m; o1.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; L.Add(o1.transform); }
+            for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; if ((i + j) % 2 == 0) { Shard(a, b, c); Shard(a, c, d); } else { Shard(a, b, d); Shard(b, c, d); } }
+            o.shards = L.ToArray(); var bc = new GameObject("Glass block").AddComponent<BoxCollider>(); bc.transform.SetParent(h, false); bc.transform.localPosition = X(0, 3, .1f); bc.size = X(2 * W + 1, 7, .7f); o.glassBlock = bc; o.glassAt = at; o.glassGlow = Kit.Lamp("Glass glow", h, X(0, 1.9f, -1.5f), C(.30f, .55f, 1f), 1.6f, 9, false, .2f);
+        }
+        static void GoldenHall(Transform g, Outside o)
+        {
+            var gold = Setup.Get("Prop/Gold"); var stone = Setup.Get("Stone/HallGold"); var floor = Setup.Get("Stone/HallFloor"); const float Y = Top, Sp = 5.2f; Box("Hall floor", g, -Half - .4f, Half + .4f, Y - .4f, Y, Wall + .3f, End + 3, floor); Box("Hall left", g, -Half - .5f, -Half, Y, Y + Sp, Hall, End, stone); Box("Hall right", g, Half, Half + .5f, Y, Y + Sp, Hall, End, stone);
+            Box("Front left", g, -Half, -3, Y, Y + 12, Hall - .4f, Hall, stone); Box("Front right", g, 3, Half, Y, Y + 12, Hall - .4f, Hall, stone); Box("Front top", g, -3, 3, Y + 6.9f, Y + 12, Hall - .4f, Hall, stone, false); Box("End left", g, -Half, -1.9f, Y, Y + 12, End, End + .5f, stone); Box("End right", g, 1.9f, Half, Y, Y + 12, End, End + .5f, stone); Box("End top", g, -1.9f, 1.9f, Y + 4.4f, Y + 12, End, End + .5f, stone, false); Box("End dark", g, -2.4f, 2.4f, Y, Y + 5, End + 3, End + 3.2f, Setup.Get("Stone/Dark"));
+            // the vault, with golden ribs
+            Mesh Vault(string n, float r, float z0, float z1, bool rib) { var v = new List<Vector3>(); var t = new List<int>(); const int k = 40; for (var i = 0; i <= k; i++) { var a = Mathf.PI * i / k; var c = Mathf.Cos(a); var s = Mathf.Sin(a); v.Add(X(c * r, s * r * .86f, z0)); v.Add(X(c * r, s * r * .86f, z1)); } for (var i = 0; i < k; i++) { var q = i * 2; t.AddRange(rib ? new[] { q, q + 2, q + 1, q + 1, q + 2, q + 3 } : new[] { q, q + 1, q + 2, q + 1, q + 3, q + 2 }); } if (rib) { var b = v.Count; for (var i = 0; i <= k; i++) { var a = Mathf.PI * i / k; foreach (var z in new[] { z0, z1 }) foreach (var rr in new[] { r, r + .5f }) v.Add(X(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr * .86f, z)); } for (var i = 0; i < k; i++) { var q = b + i * 4; t.AddRange(new[] { q, q + 1, q + 4, q + 4, q + 1, q + 5, q + 2, q + 6, q + 3, q + 3, q + 6, q + 7 }); } } return Make(n, v, t); }
+            var va = Garden.Show("Vault", g, Vault("outside_vault", Half + .05f, Hall - .2f, End + .2f, false), stone, false); va.transform.localPosition = X(0, Y + Sp, 0); var ri = Vault("outside_rib", Half - .28f, -.22f, .22f, true); var col = Turned("outside_column", (0, .52f), (.16f, .52f), (.20f, .44f), (.34f, .46f), (.42f, .36f), (.6f, .32f), (3.9f, .27f), (4.0f, .33f), (4.08f, .33f), (4.14f, .27f), (4.5f, .46f), (4.62f, .52f), (4.8f, .52f)); var ring = Turned("outside_ring", (0, .34f), (.05f, .37f), (.12f, .37f), (.17f, .33f));
+            for (var i = 0; i < 6; i++) { var z = Hall + 1.6f + i * 4.55f; var q = Garden.Show("Rib " + i, g, ri, gold, false); q.transform.localPosition = X(0, Y + Sp, z); foreach (var s in new[] { -1, 1 }) { var c = Garden.Show("Column", g, col, i % 2 == 0 ? gold : stone, false); c.transform.localPosition = X(s * 4.35f, Y, z); var cc = c.AddComponent<CapsuleCollider>(); cc.radius = .5f; cc.height = 5; cc.center = X(0, 2.4f, 0); foreach (var y in new[] { .72f, 2.1f, 3.5f }) { var e = Garden.Show("Ring", g, ring, gold, false); e.transform.localPosition = X(s * 4.35f, Y + y, z); } Box("Beam " + i + (s < 0 ? "l" : "r"), g, s < 0 ? -Half : 4.0f, s < 0 ? -4.0f : Half, Y + 4.8f, Y + 5.2f, z - .24f, z + .24f, gold, false); } }
+            foreach (var s in new[] { -1, 1 }) { Box("Cornice " + s, g, s < 0 ? -Half : Half - .22f, s < 0 ? -Half + .22f : Half, Y + Sp - .2f, Y + Sp + .12f, Hall, End, gold, false); Box("Skirting " + s, g, s < 0 ? -Half : Half - .12f, s < 0 ? -Half + .12f : Half, Y, Y + .34f, Hall, End, gold, false); }
+            Box("Golden way", g, -1.05f, -.93f, Y, Y + .012f, Hall, End, gold, false); Box("Golden way 2", g, .93f, 1.05f, Y, Y + .012f, Hall, End, gold, false);
+            // what was left here: statues between the columns, chests, vessels, light that never went out
+            for (var i = 0; i < 5; i++) foreach (var s in new[] { -1, 1 }) { var z = Hall + 3.9f + i * 4.55f; var at = X(s * 5.55f, Y, z); if (i % 2 == 0) { Box("Plinth " + i + s, g, at.x - .55f, at.x + .55f, Y, Y + .7f, z - .55f, z + .55f, gold); Kit.Scan(i == 2 ? "horse_statue_01" : "gothic_statue", g, at + Vector3.up * .7f, X(0, s > 0 ? -90 : 90, 0), i == 2 ? 1.7f : 1.15f, null, false); } else { if (s * (i - 2) > 0) { var ch = Kit.Group("Chest", g, at); ch.localRotation = Quaternion.Euler(0, s > 0 ? -90 : 90, 0); Kit.All("treasure_chest", ch); } else Kit.Scan("brass_vase_01", g, at, Vector3.zero, 2.6f, null, false); Chapter.Candles(g, at + X(-s * .2f, 0, 1.0f), "brass_candleholder_03", 2.4f); } }
+            for (var i = 0; i < 3; i++) { var z = Hall + 5.6f + i * 7.6f; Kit.Lamp("Hall light " + i, g, X(0, Y + 6.3f, z), C(1f, .82f, .56f), 22, 15, i == 1, .4f); Kit.Scan("lantern_chandelier_01", g, X(0, Y + 7.0f, z), Vector3.zero, 1.5f, null, false); }
+            var door = Kit.Group("Way on", g, X(0, Y, End + .2f)); Kit.Scan("large_castle_door", door, Vector3.zero, X(0, 180, 0), 1.6f, "large_castle_door_frame", false); o.exitZ = End + .5f;
+            var pr = new GameObject("Golden reflections").AddComponent<ReflectionProbe>(); pr.transform.SetParent(g, false); pr.transform.localPosition = X(0, Y + 2.6f, (Hall + End) / 2); pr.size = X(2 * Half + 1, 13, End - Hall + 4); pr.center = X(0, 3, 0); pr.resolution = 256; pr.hdr = true; pr.importance = 4; pr.boxProjection = true;
+        }
+        /// <summary>Rock faces along the uphill sides, blocks and broken walls, plants, and far mountains.</summary>
+        static void Rocks(Transform g)
+        {
+            var r = new System.Random(21); float R(float a, float b) => a + (float)r.NextDouble() * (b - a); var n = 0; var ids = new[] { "rock_face_01", "rock_face_02", "namaqualand_cliff_02", "namaqualand_cliff_01" }; var put = new List<Vector2>();
+            for (var i = 0; i + 1 < P.Length - 3; i++) { var a = P[i]; var e = P[i + 1] - a; var l = new Vector2(e.x, e.z).magnitude; if (l < 1) continue; var u = X(e.x / l, 0, e.z / l); var side = X(u.z, 0, -u.x); for (var s = 1.5f; s < l; s += 3.6f) foreach (var q in new[] { -1, 1 }) { var at = a + X(u.x, 0, u.z) * s + side * (q * R(3.3f, 3.8f)); Near(at.x, at.z, out var y, out var d, out _); if (d < 3 || Mathf.Abs(at.x) > 15.5f || at.z < -4 || at.z > 81 || H(at.x, at.z) - y < 2 || put.Any(k => (k - new Vector2(at.x, at.z)).magnitude < 3.1f)) continue; put.Add(new Vector2(at.x, at.z)); var id = ids[r.Next(ids.Length)]; var face = Kit.Scan(id, g, Vector3.zero, X(0, Mathf.Atan2(-side.x * q, -side.z * q) * Mathf.Rad2Deg + 180 + R(-18, 18), 0), 1, null, false, .006f); Fit(face, R(4.6f, 6.4f), X(at.x, y - .5f, at.z)); n++; } }
+            // both sides of the black glass and of the court
+            foreach (var (x, z, yaw, wide) in new[] { (-7.6f, 84.4f, 0f, 7.5f), (7.6f, 84.4f, 0f, 7.5f), (-10.4f, 90f, 90f, 7f), (10.4f, 90f, -90f, 7f), (-10.8f, 96.5f, 90f, 7f), (10.8f, 96.5f, -90f, 7f), (-11f, 103f, 90f, 7f), (11f, 103f, -90f, 7f) }) { var f = Kit.Scan(ids[n++ % 4], g, Vector3.zero, X(0, yaw + (yaw == 0 ? 0 : 180), 0), 1, null, true, .006f); Fit(f, wide, X(x, 14.4f, z)); }
+            foreach (var (x, z, s) in new[] { (-3.4f, 3.5f, 1f), (3.9f, 5.2f, 1.2f), (13.2f, 20f, .9f), (-10.6f, 40.2f, 1.1f), (9.7f, 61.6f, 1.2f), (-5f, 90f, .9f), (5.6f, 92.4f, 1f), (-6.6f, 101f, 1.1f) }) Kit.Scan("rock_moss_set_01", g, X(x, H(x, z) - .2f * s, z), X(0, x * 91, 0), s, "rock_moss_set_01_rock0" + (1 + n++ % 6), true, .004f);
+            foreach (var (k, x, z, yaw, s) in new[] { ("ruin0", -11.8f, 46f, 60f, 1.2f), ("ruin2", 16.2f, 22.5f, -30f, 1f), ("ruin1", 10.6f, 67.5f, 120f, 1.1f), ("ruin0", -6.6f, 89f, 80f, 1.2f), ("ruin2", 6.4f, 96f, -75f, 1.2f), ("ruin1", -6.2f, 102.6f, 20f, 1f) }) Kit.Piece("garden_ruins", k, g, X(x, H(x, z) - .12f, z), Quaternion.Euler(0, yaw, 0), s);
+            for (var i = 0; i < 26; i++) { var z = i < 10 ? R(86, 105) : R(4, 82); Near(0, z, out _, out _, out _); var x = i < 10 ? R(-7, 7) : R(-15, 15); Near(x, z, out _, out var d, out _); if (i >= 10 && (d < 1.6f || d > 3) || i < 10 && Mathf.Abs(x) < 2.2f || z > 93 && z < 99.6f) continue; Kit.Piece("garden_ruins", "block" + r.Next(5), g, X(x, H(x, z) + R(-.04f, .1f), z), Quaternion.Euler(R(-22, 22), R(0, 360), R(-22, 22)), R(.8f, 1.3f)); }
+            // what is left of the outer walls: an arch over the path, more broken walls, and trees on the banks
+            { var a = X(7.4f, 0, 74.3f); var u = U.Flat(P[16] - P[15]).normalized; Near(a.x, a.z, out var ay, out _, out _); var arch = Kit.Group("Old arch", g, X(a.x, ay - .15f, a.z)); arch.localRotation = Quaternion.LookRotation(u); foreach (var p in Kit.Set("gateway").pieces) if (Mathf.Abs(p.mesh.bounds.center.x) < 6.2f) Kit.Piece(p, arch, true); }
+            { var mats = new[] { Setup.Get("Tree/Bark"), Setup.Get("Tree/Amber") }; var i = 0; foreach (var (x, z, k, sc) in new[] { (-6.4f, 3f, 0, .9f), (6.6f, 6.5f, 1, .95f), (3.6f, 22.5f, 2, .8f), (15.8f, 34f, 0, .9f), (-1.2f, 43.5f, 1, 1f), (-15.6f, 36.5f, 2, .8f), (-1.8f, 62f, 0, .95f), (16.8f, 56f, 1, .9f), (4.2f, 67.5f, 2, .75f), (-6.2f, 74.5f, 1, .95f), (-8.2f, 98f, 0, .8f), (8.6f, 101.5f, 1, .8f) }) { var o = Garden.Show("Tree " + i++, g, Garden.Trees[k], mats[0], false); o.GetComponent<MeshRenderer>().sharedMaterials = mats; o.transform.localPosition = X(x, H(x, z) - .1f, z); o.transform.localRotation = Quaternion.Euler(0, i * 77, 0); o.transform.localScale = Vector3.one * sc; } }
+            // edges of the ledges, so that they read as something to climb
+            foreach (var (a, dir) in new[] { (P[7], P[8] - P[7]), (P[12], P[13] - P[12]) }) { var u = U.Flat(dir).normalized; var side = X(u.z, 0, -u.x); for (var i = -2; i <= 2; i++) { var q = a + side * (i * .98f) + u * .16f; var b = Kit.Piece("garden_ruins", "block" + (i + 7) % 5, g, Vector3.zero, Quaternion.identity, 1, true); b.name = "Ledge"; var m = b.GetComponent<MeshFilter>().sharedMesh.bounds; b.transform.localScale = X(1.02f / m.size.x, .42f / m.size.y, .62f / m.size.z); b.transform.localRotation = Quaternion.LookRotation(u); b.transform.localPosition = q + Vector3.down * .20f - b.transform.localRotation * Vector3.Scale(m.center, b.transform.localScale); } }
+            for (var i = 0; i < 17; i++) { var a = (90 + i * 11.5f) * Mathf.Deg2Rad; var d = R(420, 900); Kit.Piece("mountainside", "mountainside@1", g, X(Mathf.Sin(a) * d, -130, 30 + Mathf.Cos(a) * d), Quaternion.Euler(0, a * Mathf.Rad2Deg + R(-25, 25), 0), R(14, 25), false).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; }
+            foreach (var (x, z, yaw, s) in new[] { (0f, 150f, 180f, 5.5f), (-42f, 118f, 150f, 5.5f), (42f, 118f, 210f, 5.5f), (-64f, 62f, 120f, 5f), (66f, 60f, 240f, 5f) }) Kit.Piece("mountainside", "mountainside@1", g, X(x, 2, z), Quaternion.Euler(0, yaw + 180, 0), s, false).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+        /// <summary>Makes a rock as wide as wanted and puts its middle foot at a place.</summary>
+        static void Fit(GameObject g, float wide, Vector3 foot)
+        {
+            Bounds Of() { var rs = g.GetComponentsInChildren<Renderer>(); var b = rs[0].bounds; foreach (var q in rs) b.Encapsulate(q.bounds); return b; } var b0 = Of(); g.transform.localScale *= wide / Mathf.Max(b0.size.x, b0.size.z); var b1 = Of(); var p = g.transform.parent; g.transform.position += (p ? p.TransformPoint(foot) : foot) - X(b1.center.x, b1.min.y, b1.center.z);
+        }
+        public static Outside Put(out Transform land, out Transform hall)
+        {
+            Mats(); var root = Kit.Group("Outside", null, X(0, 0, B)); var o = root.gameObject.AddComponent<Outside>(); land = Kit.Group("Hillside", root); hall = Kit.Group("Golden hall", root); var r = new System.Random(4);
+            Garden.Show("Ground", land, Garden.Sheet("outside_ground", -30, 30, -16, 122, .4f, H, (x, z) => !(z > Wall + .1f && z < Hall + .2f && Mathf.Abs(x) < 3.1f && H(x, z) < Top + 6.8f), (x, z) => .4f), Setup.Get("Stone/GardenGround"), true);
+            Garden.Show("Path", land, Garden.Sheet("outside_path", -17, 17, -6, 93.4f, .11f, (x, z) => { Near(x, z, out _, out var d, out _); return H(x, z) + Mathf.Lerp(-.12f, .045f, 1 - S(.9f, 1.55f, d + N(x, z, 1.3f) * .5f)); }, (x, z) => { Near(x, z, out _, out var d, out _); return d < 1.7f; }, (x, z) => { Near(x, z, out _, out var d, out _); return 1 - S(.9f, 1.55f, d + N(x, z, 1.3f) * .5f); }), Setup.Get("Stone/Cobbles"), false);
+            for (var i = 0; i < 10; i++) Box("Step " + i, land, -7.2f, 7.2f, 14.4f, 15 + (i + 1) * .18f, 94 + i * .5f, 94 + (i + 1) * .5f + (i == 9 ? .3f : .02f), Setup.Get("Stone/Slab")); Box("Terrace", land, -9, 9, Top - .5f, Top + .012f, 99.2f, Wall + .5f, Setup.Get("Stone/Floor"));
+            { var pr = new GameObject("Slope reflections").AddComponent<ReflectionProbe>(); pr.transform.SetParent(land, false); pr.transform.localPosition = X(0, 19, 60); pr.size = X(60, 60, 130); pr.center = X(0, 0, -10); pr.resolution = 256; pr.hdr = true; pr.farClipPlane = 900; pr.importance = 3; pr.clearFlags = ReflectionProbeClearFlags.Skybox; }
+            RuinedWall(land, o); GlassWall(land, o); GoldenHall(hall, o); Rocks(land); bool Free(float x, float z, float w) { Near(x, z, out _, out var d, out _); return Off(x, z, d) > w * .9f && z < 92; }
+            Garden.Blades(land, new System.Random(17), "outside_blades_", -18, 18, -6, 93, H, (x, z, w) => { Near(x, z, out _, out var d, out _); return d > w - .1f && d < 7.5f; });
+            Garden.Plants(land, r, "outside_", .55f, -18, 18, -7, 92, H, Free);
+            void Stop(Vector3 p, Vector3 s) { var b = new GameObject("Edge").AddComponent<BoxCollider>(); b.gameObject.layer = 9; b.transform.SetParent(root, false); b.transform.localPosition = p; b.size = s; } Stop(X(-20, 14, 36), X(1, 40, 100)); Stop(X(20, 14, 36), X(1, 40, 100)); Stop(X(0, 10, -9.2f), X(44, 30, 1));
+            o.swirl = FlightBuild.Old(root, .95f, 14); o.swirlAt = X(0, Top + 1.45f, Wall - .15f); o.swirl.transform.localPosition = o.swirlAt; o.start = X(-.6f, H(-.6f, -1.5f) + .05f, -1.5f); o.startYaw = 12; o.inside = X(-.5f, Top + .05f, Hall + .9f); o.insideProf = X(.75f, Top + .02f, Hall + 1.3f);
+            Guide.Stop A(float x, float z, bool wait = false, float lx = 0, float ly = 0, float lz = 0) => new Guide.Stop { at = root.TransformPoint(x, 0, z), wait = wait, look = lz == 0 ? Vector3.zero : root.TransformPoint(lx, ly, lz) };
+            o.way = new[] { A(.4f, 7), A(4.4f, 12.6f), A(11.8f, 17.4f), A(14.4f, 23.6f, true, 40, 2, 20), A(10, 30), A(6.9f, 32.3f), A(3.6f, 33.9f, true, 6.3f, 7.7f, 32.7f), A(-6, 37.2f), A(-13.8f, 43, true, -40, 6, 40), A(-12.6f, 49), A(-7.1f, 52.2f), A(-3.4f, 54.1f, true, -6.3f, 12.3f, 52.7f), A(6, 57.8f), A(13, 64, true, 40, 6, 62), A(11.6f, 70.6f), A(3.2f, 77), A(1.3f, 80.4f, true, 0, 16.8f, Glass), A(.9f, 87.5f), A(1.4f, 93.2f), A(1.6f, 100), A(1.9f, 103.2f, true, 0, Top + 1.5f, Wall) }; o.glassStop = 16; o.wallStop = 20;
+            o.hallWay = new[] { A(.8f, Hall + 6), A(-.7f, Hall + 12, true, 0, Top + 6, Hall + 14), A(.5f, Hall + 19), A(.6f, End - 1.2f, true, 0, Top + 2, End + 2), A(0, End + 1.6f) }; Physics.SyncTransforms(); return o;
+        }
+        public static Grade.G Look() { var g = Garden.Look(); g.exposure = .72f; g.temp = -9; g.saturation = 4; g.analyticMax = 120; g.baseH = 0; g.maxH = 30; g.shadows = C(1.22f, 1.32f, 1.42f); g.contrast = 6; return g; }
+        public static Grade.G HallLook() { var g = PassageBuild.Look(); g.exposure = 1.45f; g.temp = 6; g.density = .016f; g.baseH = Top - 1; g.maxH = Top + 14; g.bloom = .55f; g.farColor = C(.20f, .13f, .05f); g.shadows = C(1.02f, .98f, .92f); return g; }
+        /// <summary>Only this place, for quick looks.</summary>
+        public static string Try() { UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single); Chapter.Mats(); Put(out _, out _); Garden.Sun(); Grade.Put("Outside", Look()); RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = Garden.Sky; RenderSettings.ambientEquatorColor = Garden.Mid; RenderSettings.ambientGroundColor = Garden.Low; RenderSettings.reflectionIntensity = .9f; return "outside up"; }
+    }
+}
+
+Shader "Academy/Crystal"
+{
+    Properties
+    {
+        [MainColor] _BaseColor("Colour", Color) = (.10,.35,.45,1)
+        [HDR] _GlowA("Light inside", Color) = (.25,1.6,2.0,1)
+        [HDR] _GlowB("Light at the edges", Color) = (.5,1.5,1.7,1)
+        _Shine("Reflections", Range(0,1)) = 1
+        _Power("Brightness", Float) = 1
+        _Pulse("Slow breathing", Range(0,1)) = .15
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+        Cull Back
+        HLSLINCLUDE
+        #define ACADEMY_SHADER
+        #include "Include/ATypes.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+        half4 _BaseColor, _GlowA, _GlowB; float _Power; half _Pulse, _Shine;
+        CBUFFER_END
+        
+
+        void ASurface(AVar i, float facing, inout ASurf s)
+        {
+            float3 V = GetWorldSpaceNormalizeViewDir(i.positionWS), N = normalize(i.normalWS); float3 R = TransformWorldToObjectDir(refract(-V, N, .70)); float3 p = i.rest.xyz; half a = 0;
+            [unroll] for (int k = 1; k <= 5; k++) { float3 q = p + R * (k * .055) + i.color.a * 9; half n = ANoise(q * float3(11, 2.6, 11)); a += pow(saturate(1 - abs(n * 2 - 1) * 1.5), 5) * (1.05 - k * .16); half m = ANoise(q * float3(3.2, 1.3, 3.2) + 4); a += m * m * .16; }
+            half fr = pow(1 - saturate(dot(N, V)), 2.6); half h = i.color.r; float2 e = abs(i.uv.xy * 2 - 1); half line_ = smoothstep(.86, .99, e.x) * .55; half br = 1 + _Pulse * sin(_Time.y * .8 + i.color.a * 20); half base = lerp(1.35, .28, sqrt(h));
+            half frost = ANoise(p * 23) * ANoise(p * 7 + 3); s.albedo = _BaseColor.rgb * (.35 + frost); s.metallic = 0; s.smoothness = lerp(.93, .55, frost); s.occlusion = _Shine * lerp(.55, 1, saturate(h * 4)); s.normalWS = N;
+            s.emission = _Power * br * (_GlowA.rgb * (a * .55 + .10) * base + _GlowB.rgb * (fr * .55 + line_ * .5) * lerp(.9, .5, h));
+        }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            ZWrite On ZTest LEqual
+            HLSLPROGRAM
+            #pragma vertex AForwardVert
+            #pragma fragment AForwardFrag
+            #include_with_pragmas "Include/APragmas.hlsl"
+            #include "Include/AForward.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On ZTest LEqual ColorMask 0
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex ADepthVert
+            #pragma fragment ADepthFrag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #define ACADEMY_SHADOW
+            #include "Include/ADepth.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On ColorMask R
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex ADepthVert
+            #pragma fragment ADepthFrag
+            #pragma multi_compile_instancing
+            #include "Include/ADepth.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex ADepthVert
+            #pragma fragment ADepthFrag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #pragma multi_compile _ _WRITE_SMOOTHNESS
+            #define ACADEMY_WRITE_NORMALS
+            #define ACADEMY_DETAIL_NORMALS
+            #include "Include/ADepth.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "Meta"
+            Tags { "LightMode" = "Meta" }
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex AMetaVert
+            #pragma fragment AMetaFrag
+            #pragma shader_feature EDITOR_VISUALIZATION
+            #include "Include/AMeta.hlsl"
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}
+
+warning: in the working copy of 'C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build/OutsideBuild.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.\started\OutsideBuild.cs.txt', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\addu3\\Desktop\\wizworld\\WizWorld\\Assets\\Academy\\Editor\\Build/OutsideBuild.cs" "b/.\\started\\OutsideBuild.cs.txt"
+index f9abd6c..c14f65c 100644
+--- "a/C:\\Users\\addu3\\Desktop\\wizworld\\WizWorld\\Assets\\Academy\\Editor\\Build/OutsideBuild.cs"
++++ "b/.\\started\\OutsideBuild.cs.txt"
+@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
+ namespace Academy.EditorTools
+ {
+     /// <summary>The mountainside below the ruins: a path that turns and climbs, a wall of black glass, broad stairs, a ruined wall, and the golden hall behind it.</summary>
+-    public static class OutsideBuild
++    public static partial class OutsideBuild
+     {
+         static Color C(float r, float g, float b, float a = 1) => new Color(r, g, b, a); static Vector3 X(float x, float y, float z) => new Vector3(x, y, z);
+         public const float B = -600, Top = 16.8f, Glass = 84, Wall = 106, Hall = 108.2f, End = 134, Half = 6.6f;
+@@ -36,7 +36,8 @@ namespace Academy.EditorTools
+             Like("Prop/Gold", "Prop/Brass", "Academy/Prop", "_ATint", C(2.5f, 1.72f, .62f), "_Metal", .92f, "_Rough", .62f, "_Edge", 1f, "_EdgeTint", C(1f, .80f, .42f), "_Emit", C(.045f, .026f, .006f), "_Var", .25f);
+             Like("Stone/HallGold", "Stone/Slab", "Academy/Stone", "_ATint", C(1.02f, .93f, .78f), "_Moss", 0f, "_MossOn", 0, "_MOSS", false);
+             Like("Stone/HallFloor", "Stone/Slab", "Academy/Stone", "_ATint", C(.58f, .53f, .48f), "_Moss", 0f, "_MossOn", 0, "_MOSS", false);
+-            Setup.Mat("Fx/BlackGlass", "Academy/Crystal", "_BaseColor", C(.006f, .007f, .010f), "_GlowA", C(.03f, .07f, .16f), "_GlowB", C(.06f, .20f, .50f), "_Shine", .10f, "_Power", .09f, "_Pulse", .35f);
++            Setup.Mat("Fx/BlackGlass", "Academy/Crystal", "_Obsidian", 1f, "_BaseColor", C(.007f, .009f, .012f),
++                "_GlowA", C(.075f, .54f, .94f), "_GlowB", C(.42f, .9f, 1.22f), "_Shine", .55f, "_Power", .88f, "_Pulse", .28f);
+             var slab = "Assets/Academy/Art/Tex/monastery_stone_floor"; Setup.Mat("Stone/Clearing", "Academy/Clearing", "_A", Setup.Tex(slab + "_c.jpg"), "_AN", Setup.Tex(slab + "_nor.jpg"), "_AM", Setup.Tex(slab + "_arm.jpg"), "_AScale", .42f, "_ATint", C(.80f, .76f, .70f), "_ANormal", 1.2f, "_Edge", 0f, "_Var", 0f, "_Open", 0f);
+         }
+         static Mesh Make(string name, List<Vector3> v, List<int> t, float shade = 1) { var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 }; m.SetVertices(v); m.SetTriangles(t, 0); m.SetColors(v.Select(_ => new Color(shade, 0, .3f, .5f)).ToList()); m.SetUVs(0, v.Select(q => new Vector2(q.x + q.z, q.y)).ToList()); m.SetUVs(1, v.Select(q => new Vector4(q.x, q.y, q.z, 0)).ToList()); m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds(); return TreeMaker.Save(m, name); }
+@@ -69,13 +70,6 @@ namespace Academy.EditorTools
+             var bl = new GameObject("Closed way in").AddComponent<BoxCollider>(); bl.gameObject.layer = 9; bl.transform.SetParent(g, false); bl.transform.localPosition = X(0, Top + 3, Wall + .75f); bl.size = X(5, 7, .3f); o.panelBlock = bl;
+             var dark = Setup.Get("Stone/HallGold"); Box("Jamb left", g, -3, -ArchW, Top - .3f, Top + 7, Wall + .67f, Hall, dark); Box("Jamb right", g, ArchW, 3, Top - .3f, Top + 7, Wall + .67f, Hall, dark); Box("Jamb top", g, -3, 3, Top + Spring + 2.35f, Top + 7, Wall + .67f, Hall, dark, false); Box("Earth above", g, -3.4f, 3.4f, Top + 6.7f, Top + 10.5f, Wall + .70f, Wall + .95f, Setup.Get("Stone/GardenGround"), false);
+         }
+-        static void GlassWall(Transform g, Outside o)
+-        {
+-            var at = X(0, 14.95f, Glass); var h = Kit.Group("Black glass", g, at); var r = new System.Random(5); float R(float a, float b) => a + (float)r.NextDouble() * (b - a); const int nx = 9, ny = 6; const float W = 4.6f, Y = 5.4f; var p = new Vector3[nx + 1, ny + 1]; for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) p[i, j] = X(-W + 2 * W * i / nx + (i % nx == 0 ? 0 : R(-.32f, .32f)), -.4f + Y * j / ny + (j == 0 ? 0 : R(-.28f, .28f)) + (j == ny ? .9f * N(i, 2, .7f) : 0), R(-.16f, .16f)); var mat = Setup.Get("Fx/BlackGlass"); var L = new List<Transform>(); var id = 0;
+-            void Shard(Vector3 a, Vector3 b, Vector3 c) { var m = (a + b + c) / 3; var v = new List<Vector3>(); var t = new List<int>(); var back = Vector3.forward * .24f; void Tri(Vector3 q, Vector3 s, Vector3 u) { var k = v.Count; v.AddRange(new[] { q - m, s - m, u - m }); t.AddRange(new[] { k, k + 1, k + 2 }); } var peak = m + X(R(-.1f, .1f), R(-.1f, .1f), -R(.05f, .17f)); Tri(a, b, peak); Tri(b, c, peak); Tri(c, a, peak); Tri(a + back, c + back, b + back); foreach (var (q, s) in new[] { (a, b), (b, c), (c, a) }) { Tri(q, q + back, s); Tri(s, q + back, s + back); } var o1 = Garden.Show("Shard", h, Make("outside_shard_" + id++, v, t), mat, false); o1.transform.localPosition = m; o1.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; L.Add(o1.transform); }
+-            for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; if ((i + j) % 2 == 0) { Shard(a, b, c); Shard(a, c, d); } else { Shard(a, b, d); Shard(b, c, d); } }
+-            o.shards = L.ToArray(); var bc = new GameObject("Glass block").AddComponent<BoxCollider>(); bc.transform.SetParent(h, false); bc.transform.localPosition = X(0, 3, .1f); bc.size = X(2 * W + 1, 7, .7f); o.glassBlock = bc; o.glassAt = at; o.glassGlow = Kit.Lamp("Glass glow", h, X(0, 1.9f, -1.5f), C(.30f, .55f, 1f), 1.6f, 9, false, .2f);
+-        }
+         static void GoldenHall(Transform g, Outside o)
+         {
+             var gold = Setup.Get("Prop/Gold"); var stone = Setup.Get("Stone/HallGold"); var floor = Setup.Get("Stone/HallFloor"); const float Y = Top, Sp = 5.2f; Box("Hall floor", g, -Half - .4f, Half + .4f, Y - .4f, Y, Wall + .3f, End + 3, floor); Box("Hall left", g, -Half - .5f, -Half, Y, Y + Sp, Hall, End, stone); Box("Hall right", g, Half, Half + .5f, Y, Y + Sp, Hall, End, stone);
+
+web search: 
+web search: Hogwarts Legacy path to Hogwarts ruins cliff ancient magic ice wall professor Fig screenshots walkthrough
+web search: 
+web search: The path to Hogwarts legacy Fig wall ruins vault 12 walkthrough pictures barrier Gringotts
+web search: 
+web search: https://cdn.staticneo.com/ew/b/be/HL_MQ01-01.jpg
+web search: 
+web search: "Hogwarts Legacy" destroy the magical barrier basic cast ice first spell cave dark strands screenshot
+web search: 
+web search: Hogwarts Legacy Gringotts bank lobby chandelier marble floor golden ArtStation environment lighting
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Content \""'$a/Scripts/World/Outside.cs","$s/Include/ATypes.hlsl","$s/Include/AForward.hlsl" -Raw; Select-String -Path "$b/Chapter.cs" -Pattern "See'"\\(|Build\\(|Outside|EditorSceneManager|SaveAssets|bake|shadererror\" -Context 1,3; Get-Content \""'$b/TreeMaker.cs" | Select-Object -First 35; Get-Date; Get-Process Unity | Select-Object Id,StartTime,MainWindowTitle' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ succeeded in 517ms:
+using System;
+using System.Collections;
+using UnityEngine;
+
+namespace Academy
+{
+    /// <summary>After the fall: a winding way up the mountain outside of the ruins, a wall of black glass that the professor breaks, and the wall that only lets the student through.</summary>
+    [DefaultExecutionOrder(60)]
+    public class Outside : MonoBehaviour
+    {
+        public const float From = -700, Door = -492, To = -440;      // from the hillside to the hidden wall, and the golden hall behind it
+        public Vector3 start; public float startYaw; public Guide.Stop[] way = new Guide.Stop[0], hallWay = new Guide.Stop[0]; public int glassStop, wallStop;
+        [Header("The black glass")] public Transform[] shards = new Transform[0]; public Collider glassBlock; public Light glassGlow; public Vector3 glassAt;
+        [Header("The hidden way in")] public Renderer panel; public Collider panelBlock; public OldMagic swirl; public Vector3 swirlAt, inside, insideProf; public float exitZ;
+        [NonSerialized] public bool on, glassDone, entered, left; float open, openWant, castT = -1; bool prompt; Vector3 aim; MaterialPropertyBlock mp; Material glassMat; Guide.Stop[] later; int stage; float stageT;
+        static readonly int Open = Shader.PropertyToID("_Open"); static readonly Color Cold = new Color(.45f, .78f, 1.5f);
+        Level L => Level.I; Guide G => Level.I.guide; Hints H => Level.I.hints; Vector3 W(Vector3 v) => transform.TransformPoint(v); static Vector3 X(float x, float y, float z) => new Vector3(x, y, z);
+
+        void Awake() { mp = new MaterialPropertyBlock(); Show(0); }
+        void Show(float metres) { open = metres; if (!panel) return; panel.GetPropertyBlock(mp); mp.SetFloat(Open, metres); mp.SetVector("_Mid", W(swirlAt)); panel.SetPropertyBlock(mp); }
+
+        /// <summary>Before the film, so that the student already lies here when it ends.</summary>
+        public void Ready(Player p) { on = true; later = G.way; p.Teleport(W(start), startYaw); }
+        /// <summary>The student stands again: the two talk, then the professor goes ahead.</summary>
+        public void Woke() { StartCoroutine(Story()); }
+        static Guide.Line P(string words, Face.Mood mood, string move = null) => new Guide.Line { words = words, time = 1.5f, mood = mood, move = move };
+        static Guide.Line S(string words) => Guide.Reply(words, 1.5f);
+        IEnumerator Say(params Guide.Line[] l) { while (G.Talking) yield return null; G.Tell(l); yield return null; while (G.Talking) yield return null; }
+        float Far(Vector3 at) => U.Flat(Player.I.transform.position - W(at)).magnitude;
+
+        IEnumerator Story()
+        {
+            var p = Player.I; H.Title("Below the Ruins", 5); L.GiveLanternIfNone();
+            yield return Say(P("Easy. Easy now. Don't sit up too fast.", Face.Mood.Warm), S("We fell. We fell all that way... how are we alive?"), P("I have no idea. Truly. Something caught us, and it wasn't me.", Face.Mood.Worried), S("Where's Mr. Pell?"), P("I didn't see him land. We'll find him. Come on, up you get.", Face.Mood.Worried, "m_gestic_talk_relaxed_01"));
+            G.Follow(way); stage = 1; stageT = 0; yield return AtGlass(); yield return AtWall();
+        }
+        /// <summary>The wall of black glass: he goes to his place before it, they talk, he breaks it.</summary>
+        IEnumerator AtGlass()
+        {
+            var p = Player.I; var spot = way[glassStop].at; for (var t = 0f; ; ) { var near = Far(glassAt) < (t > 0 ? 11 : 9); if (near && (G.At(glassStop) || t > 14)) break; t = near ? t + Time.deltaTime : 0; yield return null; }
+            stage = 2; H.Say("", 0); G.Hold(spot, W(glassAt)); for (var t = 0f; t < 5 && U.Flat(G.transform.position - spot).magnitude > .4f; t += Time.deltaTime) yield return null;
+            if (U.Flat(G.transform.position - spot).magnitude > 1) { spot.y = Physics.Raycast(new Vector3(spot.x, W(glassAt).y + 3, spot.z), Vector3.down, out var h, 9, ~(1 << 2 | 1 << 9 | 1 << G.gameObject.layer | 1 << p.gameObject.layer), QueryTriggerInteraction.Ignore) ? h.point.y : W(glassAt).y; G.Place(spot, W(glassAt)); }
+            p.face.mood = Face.Mood.Wonder; yield return Say(S("Is that... ice?"), P("Ice melts. No, that's an enchantment. An old one, too. Stand behind me.", Face.Mood.Stern), S("Can you break it?"), P("Let's find out, shall we?", Face.Mood.Warm)); while (Far(glassAt) > 16) yield return null; yield return Break(p); p.face.mood = Face.Mood.Calm;
+            yield return Say(P("Phew. I'm too old for this.", Face.Mood.Pain), S("How did you do that? Could I learn it?"), P("You'll have to. But a spell won't listen to you until you've earned it. These ruins ask questions, you see. Answer them, and they teach you.", Face.Mood.Warm, "m_gestic_talk_relaxed_01"), S("And if I get one wrong?"), P("Then you try again. That's rather the point of learning.", Face.Mood.Warm)); G.Free(); stage = 3; H.Say("Go up the stairs", 6);
+        }
+        /// <summary>The light on the ruined wall, which only the student sees. The stone turns clear the nearer the student comes.</summary>
+        IEnumerator AtWall()
+        {
+            var p = Player.I; while (Far(swirlAt) > 10.5f) yield return null; swirl.show = 1; Sfx.Play("crystal_hum", W(swirlAt), 1); for (var t = 0f; t < 1.2f; t += Time.deltaTime) yield return null; p.face.mood = Face.Mood.Wonder; stage = 4;
+            StartCoroutine(Look(W(swirlAt), 3.6f)); openWant = 1.35f; yield return Say(S("There. It's that light again. On the wall."), P("I see a wall. A perfectly ordinary wall.", Face.Mood.Wonder)); while (open < .55f) yield return null; yield return Say(S("No, there's something behind it. A hall, I think. It's all gold.")); prompt = true;
+            var warned = false; while (!entered) { if (!warned && Far(swirlAt) < 3.4f) { warned = true; G.Tell(P("Now wait a moment, don't touch any...", Face.Mood.Alert)); } yield return null; }
+        }
+        IEnumerator Look(Vector3 at, float time) { var rig = CamRig.I; for (var t = 0f; t < time; t += Time.deltaTime) { rig.focus = at; rig.focusWeight = Player.I.control && !Player.I.Aiming ? .7f * Mathf.Sin(Mathf.Clamp01(t / time) * Mathf.PI) : 0; yield return null; } rig.focusWeight = 0; }
+
+        /// <summary>Two blows of the professor's wand: the first only cracks it.</summary>
+        IEnumerator Break(Player p)
+        {
+            var rig = CamRig.I; var b = G.Body; var wand = b.GetComponentInChildren<Wand>(true); var tint = wand ? wand.colour : Color.white; G.Hold(G.transform.position, W(glassAt)); aim = W(glassAt + X(0, 1.9f, 0)); p.control = false; var g0 = G.transform.position; var to = U.Flat(W(glassAt) - g0).normalized; var side = Vector3.Cross(Vector3.up, to);
+            rig.Play(new CamRig.Shot(g0 - to * 1.9f + side * 1.5f + Vector3.up * 1.9f, aim, g0 - to * 1.3f + side * 1.2f + Vector3.up * 1.75f, aim, 5.5f, 52, 44), .8f); G.Look.mood = Face.Mood.Stern; for (var t = 0f; t < .7f; t += Time.deltaTime) yield return null;
+            for (var blow = 0; blow < 2; blow++)
+            {
+                castT = 0; Sfx.Play("wand_swish", b.transform.position, 1); for (var t = 0f; t < .62f; t += Time.deltaTime) yield return null; var tip = wand ? wand.transform.position : g0 + Vector3.up * 1.5f + to * .5f; Sfx.Play("bolt_fly", tip, .9f); var bolt = new GameObject("Bolt").AddComponent<LineRenderer>(); bolt.sharedMaterial = Fx.Get.ribbon; bolt.widthMultiplier = .16f; bolt.positionCount = 2; bolt.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                for (var t = 0f; t < .16f; t += Time.deltaTime) { var u = t / .16f; bolt.SetPosition(0, Vector3.Lerp(tip, aim, u * u)); bolt.SetPosition(1, Vector3.Lerp(tip, aim, Mathf.Sqrt(u))); yield return null; } Destroy(bolt.gameObject);
+                Fx.Burst(aim, -to, Cold, blow == 0 ? 1.1f : 1.9f); rig.Shake(blow == 0 ? .35f : 1.1f, blow == 0 ? .5f : 1.0f); Sfx.Play("stone_fall", aim, 1);
+                if (blow == 0) { StartCoroutine(Tremble(1.6f)); for (var t = 0f; t < 1.5f; t += Time.deltaTime) { if (t > .7f) castT = -1; yield return null; } }
+            }
+            Sfx.Play("coach_break", aim, .8f); Fx.Debris(aim, 1.6f); if (glassBlock) glassBlock.enabled = false; glassDone = true; yield return Fly(to);
+            castT = -1; b.wandWant = 0; b.gesture = null; if (wand) { wand.power = 0; wand.colour = tint; } rig.Behind(p.transform); rig.Release(1.0f); p.control = true;
+        }
+        IEnumerator Tremble(float time)
+        {
+            var home = Array.ConvertAll(shards, s => s.localPosition); for (var t = 0f; t < time; t += Time.deltaTime) { var k = .035f * Mathf.Exp(-t * 2.4f); for (var i = 0; i < shards.Length; i++) shards[i].localPosition = home[i] + X(U.Noise(t * 21, i), U.Noise(t * 23, i + 40), 0) * k; if (glassGlow) glassGlow.intensity = 9 + 22 * Mathf.Exp(-t * 3); yield return null; }
+            for (var i = 0; i < shards.Length; i++) shards[i].localPosition = home[i] + X(U.Noise(i * 3.1f, 2), U.Noise(i * 2.3f, 5), U.Noise(i * 1.7f, 9)) * .03f;
+        }
+        /// <summary>The pieces fly away from the blow, fall, and sink into the ground.</summary>
+        IEnumerator Fly(Vector3 to)
+        {
+            var n = shards.Length; var v = new Vector3[n]; var spin = new Vector3[n]; var p = Array.ConvertAll(shards, s => s.position); var low = new float[n]; var mask = ~(1 << 2 | 1 << 9 | 1 << Player.I.gameObject.layer | 1 << G.gameObject.layer);
+            for (var i = 0; i < n; i++) { var c = shards[i].GetComponent<Renderer>().bounds.center; var d = c - aim; v[i] = to * (3.2f + 4.5f / (1 + d.sqrMagnitude)) + d.normalized * (2.4f + 1.6f * U.Noise(i * 3.3f, 1)) + Vector3.up * (1.2f + 1.5f * U.Noise(i * 1.3f, 7)); spin[i] = X(U.Noise(i * 2.1f, 3), U.Noise(i * 2.7f, 4), U.Noise(i * 3.9f, 5)) * 420; low[i] = Physics.Raycast(c + to * 1.5f + Vector3.up, Vector3.down, out var h, 12, mask, QueryTriggerInteraction.Ignore) ? h.point.y - c.y + shards[i].position.y + .10f : -99; }
+            for (var t = 0f; t < 4.6f; t += Time.deltaTime)
+            {
+                var dt = Time.deltaTime; for (var i = 0; i < n; i++) { v[i] += Vector3.down * (9.8f * dt); p[i] += v[i] * dt; if (p[i].y < low[i] && t < 3.2f) { p[i].y = low[i]; v[i] = X(v[i].x * .55f, Mathf.Abs(v[i].y) * .22f, v[i].z * .55f); spin[i] *= .5f; } else if (t >= 3.2f) v[i] = Vector3.down * .35f; shards[i].position = p[i]; shards[i].Rotate(spin[i] * dt, Space.World); }
+                if (glassGlow) glassGlow.intensity = 34 * Mathf.Exp(-t * 2.2f); if (t > 1.7f) castT = -1; yield return null;
+            }
+            foreach (var s in shards) s.gameObject.SetActive(false); if (glassGlow) glassGlow.enabled = false;
+        }
+
+        void Update()
+        {
+            if (!on || !Level.I || !G) return; var dt = Time.deltaTime; var p = Player.I; stageT += dt; var b = G.Body;
+            if (castT >= 0) { castT += dt; b.gesture = Gesture.Low; b.gestureTime = Mathf.Min(castT, Gesture.Low.length); b.wandWant = 1; b.aimDir = Vector3.Slerp(b.aimDir, (aim - b.Eyes.position).normalized, 1 - Mathf.Exp(-9 * dt)); var w = b.GetComponentInChildren<Wand>(); if (w) { w.colour = Cold; w.power = Mathf.Clamp01(castT * 1.6f); } } else if (stage == 2 && b.gesture != null) { b.gesture = null; b.wandWant = 0; }
+            if (stage == 1 && stageT > 1.2f && stageT < 1.3f + dt) H.Say(Controls.PadInUse ? "Left stick to walk, right stick to look around" : "W A S D to walk, mouse to look, Shift to run", 7); if (stage == 1 && stageT > 9 && stageT < 9.1f + dt) H.Say("Follow the professor. Walk against a ledge to climb it", 8);
+            if (openWant > 0 && !entered) { var near = Mathf.InverseLerp(12f, 3.6f, Far(swirlAt)); Show(Mathf.MoveTowards(open, openWant * near, dt * .55f)); }
+            if (prompt && !entered && p.control && Far(swirlAt) < 2.3f) { H.Near(Controls.PadInUse ? "West button   Touch the light" : "E  Touch the light", 1); if (Controls.Interact) StartCoroutine(Enter(p)); }
+            if (entered && !left && p.transform.position.z > W(X(0, 0, exitZ)).z && p.control) { left = true; StartCoroutine(Leave(p)); }
+        }
+        /// <summary>A touch, a blink of light, and both stand on the other side of the stone.</summary>
+        IEnumerator Enter(Player p)
+        {
+            entered = true; prompt = false; p.control = false; var rig = CamRig.I; p.actor.upper.Play("q_Interact", .15f, .3f); for (var t = 0f; t < .45f; t += Time.deltaTime) { Show(open + Time.deltaTime * 2.5f); yield return null; }
+            Fx.Flash(W(swirlAt), new Color(.55f, .82f, 1f), 60, 14, 1f); Sfx.Play("shield_up", W(swirlAt), 1); rig.Shake(.5f, .5f); for (var t = 0f; t < .3f; t += Time.deltaTime) yield return null; H.Black(1, .16f); for (var t = 0f; t < .55f; t += Time.deltaTime) yield return null;
+            G.Quiet(); H.Talk("", "", 0); swirl.Clear(); Show(0); if (panelBlock) panelBlock.enabled = true; p.Teleport(W(inside), 0); G.Place(W(insideProf), W(inside + X(0, 0, 9))); G.Look.mood = Face.Mood.Wonder; p.face.mood = Face.Mood.Wonder;
+            // first their faces with the closed wall behind them, then what they see
+            rig.Play(new CamRig.Shot(W(inside + X(-.55f, 1.62f, 3.1f)), W(inside + X(-.55f, 1.5f, 0)), W(inside + X(-.5f, 1.66f, 2.6f)), W(inside + X(-.5f, 1.52f, 0)), 3.4f, 44, 40), 0); for (var t = 0f; t < .3f; t += Time.deltaTime) yield return null; H.Black(0, .7f); for (var t = 0f; t < 1.0f; t += Time.deltaTime) yield return null; StartCoroutine(Say(P("What in Merlin's name...", Face.Mood.Wonder))); for (var t = 0f; t < 2.1f; t += Time.deltaTime) yield return null;
+            rig.Play(new CamRig.Shot(W(inside + X(-.3f, 2.1f, -.55f)), W(inside + X(0, 2.6f, 12)), W(inside + X(-.2f, 4.2f, 5.5f)), W(inside + X(0, 2.6f, 18)), 5.2f, 58, 52), 0); H.Title("The Golden Hall", 5); for (var t = 0f; t < 5.0f; t += Time.deltaTime) yield return null;
+            rig.Behind(p.transform); rig.Release(1.2f); p.control = true; p.face.mood = Face.Mood.Calm; yield return Say(S("You really couldn't see it?"), P("No. And I'll be honest with you, that worries me more than the dragon does.", Face.Mood.Worried)); G.Follow(hallWay); H.Say("Follow the professor", 6);
+        }
+        /// <summary>Through the door at the far end: the buried passage.</summary>
+        IEnumerator Leave(Player p) { p.control = false; H.Black(1, .7f); for (var t = 0f; t < .9f; t += Time.deltaTime) yield return null; on = false; G.way = later; L.Below(); for (var t = 0f; t < .3f; t += Time.deltaTime) yield return null; H.Black(0, .9f); p.control = true; gameObject.SetActive(false); }
+        IEnumerator Late() { yield return AtGlass(); yield return AtWall(); }
+        /// <summary>For tests: 1 at the black glass, 2 at the hidden wall, 3 in the hall.</summary>
+        public void Skip(int to)
+        {
+            StopAllCoroutines(); var p = Player.I; L.GiveLanternIfNone(); G.Follow(way); if (to >= 2) { foreach (var s in shards) s.gameObject.SetActive(false); if (glassBlock) glassBlock.enabled = false; if (glassGlow) glassGlow.enabled = false; glassDone = true; stage = 4; swirl.show = 1; openWant = 1.35f; prompt = true; }
+            p.Teleport(W(to == 1 ? glassAt + X(-.6f, .3f, -9) : swirlAt + X(0, -1.2f, -7)), 0); CamRig.I.Behind(p.transform); if (to == 3) StartCoroutine(Enter(p)); if (to == 1) { G.Jump(glassStop); stage = 1; StartCoroutine(Late()); }
+        }
+    }
+}
+
+#ifndef ACADEMY_TYPES_INCLUDED
+#define ACADEMY_TYPES_INCLUDED
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+SAMPLER(sampler_TrilinearRepeatAniso4);
+
+struct AIn
+{
+    float4 positionOS : POSITION;
+    float3 normalOS   : NORMAL;
+    float4 tangentOS  : TANGENT;
+    float4 color      : COLOR;
+    float2 uv         : TEXCOORD0;
+    float4 rest       : TEXCOORD1;   // where this bit of stone was when it was carved (keeps the grain fixed when pieces move)
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+struct AVar
+{
+    float4 positionCS : SV_POSITION;
+    float2 uv         : TEXCOORD0;
+    float3 positionWS : TEXCOORD1;
+    float3 normalWS   : TEXCOORD2;
+    float4 tangentWS  : TEXCOORD3;
+    float4 color      : TEXCOORD4;
+    float4 rest       : TEXCOORD5;
+    float3 normalOS   : TEXCOORD6;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+struct ASurf
+{
+    half3 albedo; half metallic; half smoothness; half occlusion; float3 normalWS; half3 emission; half alpha; half3 scatter; half fuzz; half clip;
+};
+
+// ---------- noise
+float AHash(float3 p) { p = frac(p * .3183099 + .1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float ANoise(float3 x)
+{
+    float3 i = floor(x), f = frac(x); f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(lerp(AHash(i), AHash(i + float3(1,0,0)), f.x), lerp(AHash(i + float3(0,1,0)), AHash(i + float3(1,1,0)), f.x), f.y),
+                lerp(lerp(AHash(i + float3(0,0,1)), AHash(i + float3(1,0,1)), f.x), lerp(AHash(i + float3(0,1,1)), AHash(i + float3(1,1,1)), f.x), f.y), f.z);
+}
+float AFbm(float3 p) { return ANoise(p) * .5 + ANoise(p * 2.03 + 7.1) * .25 + ANoise(p * 4.11 + 3.7) * .125 + .0625; }
+
+// ---------- three-way projection
+struct ATri { float3 w; float2 x, y, z; float3 s; };
+ATri ATriSetup(float3 p, float3 n, float scale, float sharp)
+{
+    ATri t; t.w = pow(abs(n) + 1e-4, sharp); t.w /= dot(t.w, 1.0); t.s = float3(n.x < 0 ? -1 : 1, n.y < 0 ? -1 : 1, n.z < 0 ? -1 : 1);
+    t.x = p.zy * scale; t.y = p.xz * scale + .37; t.z = p.xy * scale + .71; t.x.x *= t.s.x; t.y.x *= t.s.y; t.z.x *= -t.s.z; return t;
+}
+half4 ATriTex(TEXTURE2D_PARAM(tx, sm), ATri t) { return SAMPLE_TEXTURE2D(tx, sm, t.x) * t.w.x + SAMPLE_TEXTURE2D(tx, sm, t.y) * t.w.y + SAMPLE_TEXTURE2D(tx, sm, t.z) * t.w.z; }
+float3 ATriNormal(TEXTURE2D_PARAM(tx, sm), ATri t, float3 n, half str)
+{
+    half3 a = UnpackNormalScale(SAMPLE_TEXTURE2D(tx, sm, t.x), str), b = UnpackNormalScale(SAMPLE_TEXTURE2D(tx, sm, t.y), str), c = UnpackNormalScale(SAMPLE_TEXTURE2D(tx, sm, t.z), str);
+    a.x *= t.s.x; b.x *= t.s.y; c.x *= -t.s.z;
+    a = half3(a.xy + n.zy, abs(a.z) * n.x); b = half3(b.xy + n.xz, abs(b.z) * n.y); c = half3(c.xy + n.xy, abs(c.z) * n.z);
+    return normalize(a.zyx * t.w.x + b.xzy * t.w.y + c.xyz * t.w.z);
+}
+half AHeightBlend(half mask, half h, half soft) { return saturate((mask - (1 - h) * .6) / max(soft, .001)); }
+// lamps held close to a body or a wall would burn it white; this softens only the last metre
+half ANear(half a) { return a / (1 + a * .62); }
+#endif
+
+#ifndef ACADEMY_FORWARD_INCLUDED
+#define ACADEMY_FORWARD_INCLUDED
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+#include "AHaze.hlsl"
+
+struct AFVar
+{
+    AVar v;
+    #if USE_VERTEX_SH_INTERPOLATOR
+    half3 vertexSH : TEXCOORD8;
+    #endif
+    #ifdef USE_APV_PROBE_OCCLUSION
+    float4 probeOcclusion : TEXCOORD9;
+    #endif
+};
+
+AVar AVertCommon(AIn i)
+{
+    AVar o = (AVar)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o);
+    #ifdef ACADEMY_VERTEX
+    AVertexMod(i);
+    #endif
+    VertexPositionInputs p = GetVertexPositionInputs(i.positionOS.xyz); VertexNormalInputs n = GetVertexNormalInputs(i.normalOS, i.tangentOS);
+    o.positionCS = p.positionCS; o.positionWS = p.positionWS; o.normalWS = n.normalWS; o.tangentWS = float4(n.tangentWS, i.tangentOS.w * GetOddNegativeScale());
+    o.uv = i.uv; o.color = i.color; o.rest = i.rest; o.normalOS = i.normalOS;
+    #ifdef ACADEMY_REST_OS
+    o.rest = float4(i.positionOS.xyz, 0);
+    #endif
+    #ifdef ACADEMY_REST_WS
+    o.rest = float4(p.positionWS, 0); o.normalOS = n.normalWS;
+    #endif
+    return o;
+}
+
+AFVar AForwardVert(AIn i)
+{
+    AFVar o = (AFVar)0; o.v = AVertCommon(i);
+    #if USE_VERTEX_SH_INTERPOLATOR
+        #ifdef USE_APV_PROBE_OCCLUSION
+        o.vertexSH = SampleProbeSHVertex(o.v.positionWS, o.v.normalWS, GetWorldSpaceNormalizeViewDir(o.v.positionWS), o.probeOcclusion);
+        #else
+        o.vertexSH = SampleProbeSHVertex(o.v.positionWS, o.v.normalWS, GetWorldSpaceNormalizeViewDir(o.v.positionWS));
+        #endif
+    #endif
+    return o;
+}
+
+// Unity's standard lighting, with two changes for lamp-lit places: lamps soften in the last metre, and each lamp also gives a little bounced light.
+#ifndef ACADEMY_NEARLAMP
+#define ACADEMY_NEARLAMP .62      // how strongly a lamp that is very close is held back; people hold theirs right beside the face
+#endif
+Light ASoft(Light l) { l.distanceAttenuation = l.distanceAttenuation / (1 + l.distanceAttenuation * ACADEMY_NEARLAMP); return l; }
+
+// ---------- sun shadows that are sharp where things touch and grow softer with distance (percentage-closer soft shadows)
+float4 _ASunSoft;   // x = how wide the sun looks, y = widest blur in metres, z = on
+#if defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS)
+half APcss(float3 p, float2 pix)
+{
+    half ci = _MAIN_LIGHT_SHADOWS_CASCADE ? ComputeCascadeIndex(p) : 0; if (ci > 3.5) return 1; float4x4 M = _MainLightWorldToShadow[ci]; float3 c = mul(M, float4(p, 1)).xyz; if (c.z <= 0 || c.z >= 1) return 1;
+    float perM = length(M[0].xyz), depM = length(M[2].xyz); float2 lo = 0, hi = 1; if (_MAIN_LIGHT_SHADOWS_CASCADE) { lo = float2(fmod(ci, 2), floor(ci * .5)) * .5; hi = lo + .5; } float e = _MainLightShadowmapSize.x * 1.5; lo += e; hi -= e;
+    float a0 = InterleavedGradientNoise(pix, (int)((uint)(_Time.y * 60) & 63u)) * 6.2831853; float wide = _ASunSoft.y * perM; float sum = 0, cnt = 0; float z = c.z;
+    [loop] for (int k = 0; k < 10; k++) { float r = sqrt((k + .5) / 10), a = a0 + k * 2.3999632; float d = SAMPLE_TEXTURE2D_LOD(_MainLightShadowmapTexture, sampler_PointClamp, clamp(c.xy + float2(cos(a), sin(a)) * r * wide, lo, hi), 0).r;
+        #if UNITY_REVERSED_Z
+        if (d > z + .0004) { sum += d - z; cnt++; }
+        #else
+        if (d < z - .0004) { sum += z - d; cnt++; }
+        #endif
+    }
+    if (cnt < .5) return 1; float gap = sum / cnt / max(depM, 1e-6); float blur = clamp(gap * _ASunSoft.x, .012, _ASunSoft.y) * perM; blur = max(blur, _MainLightShadowmapSize.x * 1.2); half lit = 0;
+    [loop] for (int j = 0; j < 14; j++) { float r = sqrt((j + .5) / 14), a = a0 + j * 2.3999632; lit += SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, float3(clamp(c.xy + float2(cos(a), sin(a)) * r * blur, lo, hi), z)); }
+    return lerp(lit / 14, 1, GetMainLightShadowFade(p));
+}
+#endif
+Light AMainLight(InputData d, half4 sm, AmbientOcclusionFactor ao)
+{
+    Light m = (Light)0;
+    #if defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS)
+    [branch] if (_ASunSoft.z > .5) { m = GetMainLight(); m.shadowAttenuation = 1; if (dot(m.color, 1) > .001) m.shadowAttenuation = lerp(1, APcss(d.positionWS, d.positionCS.xy), GetMainLightShadowParams().x); m.color *= ao.directAmbientOcclusion; }
+    else
+    #endif
+    m = GetMainLight(d, sm, ao, true, false);
+    return m;
+}
+// ---------- light bent by moving water: on the bed below it and, fainter, on rock beside it
+float4 _ACausticA[2], _ACausticB[2], _ACausticC[2];
+half AWeb(float2 q, float t)
+{
+    float2 w = float2(ANoise(float3(q * .7, t * .35)), ANoise(float3(q.yx * .7 + 9, t * .31))) * 1.5; half a = 1 - abs(ANoise(float3(q + w, t * .55)) * 2 - 1), b = 1 - abs(ANoise(float3(q * 1.31 - w.yx + 4, t * .47 + 7)) * 2 - 1); half m = min(a, b); m *= m; m *= m; return m * m * 3 + m * .35;
+}
+half3 ACaustics(float3 p, float3 n)
+{
+    // only one pool can be near a point, so the pattern is worked out once
+    float4 A = _ACausticA[0], B = _ACausticB[0]; half3 C = _ACausticC[0].rgb; float2 d = abs(p.xz - A.xy) - A.zw, d2 = abs(p.xz - _ACausticA[1].xy) - _ACausticA[1].zw; float edge = max(d.x, d.y), e2 = max(d2.x, d2.y); if (e2 < edge) { A = _ACausticA[1]; B = _ACausticB[1]; C = _ACausticC[1].rgb; edge = e2; }
+    float h = p.y - B.x; half w = h < 0 ? exp(h * .30) * saturate(n.y * .6 + .5) * smoothstep(0, -.12, h) : exp(-h / max(B.z, .01) * 2.2) * saturate(.75 - n.y) * .55; w *= saturate(1 - max(edge, 0) / max(B.z * 1.5, .01)) * step(.001, B.y); half3 o = 0;
+    [branch] if (w > .003) { float2 q = h < 0 ? p.xz : p.xz * .6 + float2(p.y, -p.y) * .8; o = AWeb(q * B.w, _Time.y) * w * B.y * C; }
+    return o;
+}
+half4 APbr(InputData inputData, SurfaceData u)
+{
+    BRDFData b = InitializeBRDFData(u, false, false); BRDFData none = CreateEmptyBRDFData(); half4 sm = CalculateShadowMask(inputData); AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(inputData, u, false); uint layers = GetMeshRenderingLayer();
+    Light ml = AMainLight(inputData, sm, ao); MixRealtimeAndBakedGI(ml, inputData.normalWS, inputData.bakedGI);
+    half3 c = GlobalIllumination(b, none, 0, inputData.bakedGI, ao.indirectAmbientOcclusion, inputData.positionWS, inputData.normalWS, inputData.viewDirectionWS, inputData.normalizedScreenSpaceUV, false, true);
+    c += LightingPhysicallyBased(b, none, ml, inputData.normalWS, inputData.viewDirectionWS, 0, true, false);
+    #if defined(_ADDITIONAL_LIGHTS)
+    uint cnt = GetAdditionalLightsCount();
+    #if USE_CLUSTER_LIGHT_LOOP
+    [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+    {
+        CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+        Light l = GetAdditionalLight(lightIndex, inputData, sm, ao, true, false); c += LightingPhysicallyBased(b, none, l, inputData.normalWS, inputData.viewDirectionWS, 0, true, false);
+    }
+    #endif
+    LIGHT_LOOP_BEGIN(cnt)
+        Light l = ASoft(GetAdditionalLight(lightIndex, inputData, sm, ao, true, false)); c += LightingPhysicallyBased(b, none, l, inputData.normalWS, inputData.viewDirectionWS, 0, true, false);
+        c += b.diffuse * l.color * l.distanceAttenuation * ao.indirectAmbientOcclusion * u.occlusion * (.055 + .035 * dot(inputData.normalWS, l.direction));
+    LIGHT_LOOP_END
+    #endif
+    c += b.diffuse * ACaustics(inputData.positionWS, inputData.normalWS) * u.occlusion;
+    return half4(min(c + u.emission, HALF_MAX), 1);
+}
+
+half4 AForwardFrag(AFVar f, bool front : SV_IsFrontFace) : SV_Target0
+{
+    AVar i = f.v; UNITY_SETUP_INSTANCE_ID(i);
+    ASurf s = (ASurf)0; s.alpha = 1; s.occlusion = 1; s.normalWS = normalize(i.normalWS); s.clip = 1;
+    ASurface(i, front ? 1.0 : -1.0, s);
+    #ifdef ACADEMY_CLIP
+    clip(s.clip - .5);
+    #endif
+    InputData d = (InputData)0; d.positionWS = i.positionWS; d.positionCS = i.positionCS; d.normalWS = normalize(s.normalWS); d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
+    d.shadowCoord = TransformWorldToShadowCoord(i.positionWS, false); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS); d.preExposureMultiplier = GetPreExposureMultiplier();
+    GIParams g = (GIParams)0; g.positionWS = d.positionWS; g.normalWS = d.normalWS; g.viewDirWS = d.viewDirectionWS; g.positionSS = i.positionCS.xy;
+    #if USE_VERTEX_SH_INTERPOLATOR
+    g.vertexSH = f.vertexSH;
+    #endif
+    #ifdef USE_APV_PROBE_OCCLUSION
+    g.vertexProbeOcclusion = f.probeOcclusion;
+    #endif
+    InitializeBakedGI(g, d.bakedGI, d.shadowMask);
+    #ifdef ACADEMY_GI
+    AGiMod(d, s);
+    #endif
+    half4 c;
+    #ifndef ACADEMY_ONLY_EXTRA
+    SurfaceData u = (SurfaceData)0; u.albedo = s.albedo; u.metallic = s.metallic; u.smoothness = s.smoothness; u.occlusion = s.occlusion; u.emission = s.emission; u.alpha = 1; u.normalTS = half3(0,0,1);
+    c = APbr(d, u);
+    #else
+    c = half4(d.bakedGI * s.albedo * s.occlusion + s.emission, 1);
+    #endif
+    #ifdef ACADEMY_EXTRA
+    {
+        SurfaceData q = (SurfaceData)0; q.occlusion = s.occlusion; q.alpha = 1; half4 sm = CalculateShadowMask(d); AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(d, q, false); InputData inputData = d;
+        Light ml = AMainLight(d, sm, ao); half3 e = ALight(ml, d, s);
+        #if defined(_ADDITIONAL_LIGHTS)
+        uint cnt = GetAdditionalLightsCount();
+        #if USE_CLUSTER_LIGHT_LOOP
+        [loop] for (uint li = 0; li < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); li++) { Light l = GetAdditionalLight(li, d, sm, ao, true, false); e += ALight(l, d, s); }
+        #endif
+        LIGHT_LOOP_BEGIN(cnt)
+            Light l = ASoft(GetAdditionalLight(lightIndex, d, sm, ao, true, false)); e += ALight(l, d, s);
+        LIGHT_LOOP_END
+        #endif
+        c.rgb += e;
+    }
+    #endif
+    [branch] if (_AStage.w > 0) { half4 hz = AHaze(i.positionWS); c.rgb = c.rgb * hz.a + hz.rgb; }
+    #ifdef SHADER_API_WEBGPU
+    else c.rgb = lerp(_AAir.rgb, c.rgb, exp(-distance(i.positionWS, _WorldSpaceCameraPos) * _AAir.a));      // browsers have no volumetric fog, so the caves get this plain haze
+    #endif
+    c.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(c.rgb, i.positionCS));
+    return half4(c.rgb, s.alpha);
+}
+#endif
+
+
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:31:            var water = 
+Setup.Mat("Fx/PoolWater", "Academy/Water"); water.CopyPropertiesFromMaterial(Setup.Get("Fx/LakeWater")); 
+Setup.Mat("Fx/PoolWater", "Academy/Water", "_Clear", 4.5f, "_Bump", .16f, "_Shallow", C(.05f, .20f, .19f), "_Deep", 
+C(.01f, .05f, .06f), "_GlowIn", C(0, 0, 0), "_Current", new Vector4(.2f, .8f, .22f, .9f), "_Mirror", 1f);
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:32:            
+Setup.Mat("Fx/LakeWater", "Academy/Water", "_Current", new Vector4(.3f, .6f, .14f, .8f)); AssetDatabase.SaveAssets();
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:33:        }
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:34:
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:35:        /// <summary>Ground-truth 
+ambient occlusion, the lighter renderer for mirror images, and shadow settings.</summary>
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:42:            var mr = 
+AssetDatabase.LoadAssetAtPath<UniversalRendererData>(mp); { var so = new SerializedObject(mr); 
+so.FindProperty("m_RendererFeatures").ClearArray(); so.FindProperty("m_RendererFeatureMap").ClearArray(); 
+so.ApplyModifiedPropertiesWithoutUndo(); }
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:43:            var o = new 
+SerializedObject(rp); var l = o.FindProperty("m_RendererDataList"); l.arraySize = 2; 
+l.GetArrayElementAtIndex(1).objectReferenceValue = mr; o.FindProperty("m_ShadowDistance").floatValue = 46; 
+o.FindProperty("m_ShadowCascadeCount").intValue = 3; o.FindProperty("m_Cascade3Split").vector2Value = new 
+Vector2(.12f, .40f); o.FindProperty("m_RenderScale").floatValue = 1; o.FindProperty("m_UpscalingFilter").intValue = 0; 
+o.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(rp); EditorUtility.SetDirty(rd); 
+EditorUtility.SetDirty(mr); AssetDatabase.SaveAssets(); return "pipeline ready";
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:44:        }
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:45:
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:46:        public static string 
+Build()
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:47:        {
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:48:            Mats(); Pipe(); 
+EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); CaveBuild.Ambient();
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:49:            var cave = 
+CaveBuild.Shell(null); var pass = PassageBuild.Shell(null); Physics.SyncTransforms(); Backing(pass); Fill(pass); 
+Physics.SyncTransforms(); Dress.Cave(cave); Dress.Passage(pass); Physics.SyncTransforms(); var garden = 
+Garden.Shell(null); Physics.SyncTransforms(); Dress.Cliffs(garden); Physics.SyncTransforms(); var beyond = 
+BridgeBuild.Shell(garden); Physics.SyncTransforms(); Dress.Nave(beyond.nave, BridgeBuild.Front, BridgeBuild.Up); 
+Physics.SyncTransforms();
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:50:            foreach (var r in 
+cave.GetComponentsInChildren<Renderer>().Concat(pass.GetComponentsInChildren<Renderer>())) if (r.shadowCastingMode == 
+ShadowCastingMode.On && !r.GetComponentInParent<LODGroup>() && !r.name.StartsWith("coach")) r.shadowCastingMode = 
+ShadowCastingMode.TwoSided;
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:51:            {   // the round 
+spell display, the spell menu, and loose stones that a spell can break
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:62:            var lantern = 
+Crash(cave); var gate = Gate(cave);
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:63:            var lv = new 
+GameObject("Level").AddComponent<Level>(); lv.lantern = lantern; lv.gate = gate; lv.hints = Words(); lv.bridge = 
+beyond.bridge; lv.riddle = beyond.riddle; lv.door = beyond.door; lv.bridgeEnd = BridgeBuild.Z + BridgeBuild.Len + .6f; 
+lv.doorAt = BridgeBuild.Front; lv.endAt = BridgeBuild.Front + BridgeBuild.Top + 1.3f; lv.beneath = 
+beyond.nave.GetComponent<Beneath>(); lv.watcher = beyond.nave.GetComponent<Watcher>(); lv.guide = Guiding(pr, lv); 
+lv.flight = FlightBuild.Put(); lv.outside = OutsideBuild.Put(out var slope, out var golden); lv.depths = 
+DepthsBuild.Put(lv, beyond.nave, cave, out var hall2, out var cavern2); lv.deep = DepthsBuild.Border; 
+Physics.SyncTransforms();
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:64:            var lc = 
+Grade.Put("Cave", CaveBuild.Look(), lv.transform); var lo = Grade.Put("Outside", OutsideBuild.Look(), lv.transform, 
+true, 0, 7); var lw = Grade.Put("Golden hall", OutsideBuild.HallLook(), lv.transform, true, 0, 8); var lp = 
+Grade.Put("Passage", PassageBuild.Look(), lv.transform, true, 0, 1); var lg = Grade.Put("Garden", Garden.Look(), 
+lv.transform, true, 0, 2); var ln = Grade.Put("Nave", BridgeBuild.NaveLook(), lv.transform, true, 0, 3); var lf = 
+Grade.Put("Flight", FlightBuild.Look(), lv.transform, true, 0, 4); var lh = Grade.Put("Sunken hall", 
+DepthsBuild.HallLook(), lv.transform, true, 0, 5); var ld = Grade.Put("Deep cavern", DepthsBuild.CavernLook(), 
+lv.transform, true, 0, 6); var bd = DepthsBuild.Border; var cf = DepthsBuild.CaveFrom;
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:65:            lv.zones = new[]
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:66:            {
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:67:                new Level.Zone { 
+name = "Cave", root = cave, look = lc, from = -200, to = 29.5f, blend = 5, seeFrom = -200, seeTo = 71, sky = C(.44f, 
+.58f, .70f), mid = C(.30f, .38f, .45f), ground = C(.20f, .185f, .165f), reflection = .5f, skyBoost = 4.5f, heroA = 
+C(.50f, 1.5f, 2.0f), heroB = C(1.7f, 1.0f, .52f), heroF = C(.38f, .38f, .38f) },
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:68:                new Level.Zone { 
+name = "Hillside", root = slope, look = lo, from = Outside.From, to = Outside.Door, blend = 5, seeFrom = -9999, seeTo 
+= Outside.Door + 4, sky = Garden.Sky, mid = Garden.Mid, ground = Garden.Low, reflection = .9f, heroA = C(2.6f, 1.75f, 
+1.0f), heroB = C(.70f, .90f, 1.2f), heroF = C(.46f, .43f, .40f) },
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:69:                new Level.Zone { 
+name = "Golden hall", root = golden, look = lw, from = Outside.Door, to = Outside.To, blend = 4, seeFrom = 
+Outside.Door - 32, seeTo = Outside.To, sky = C(.62f, .50f, .34f), mid = C(.50f, .38f, .24f), ground = C(.36f, .26f, 
+.15f), reflection = .8f, skyBoost = 1.4f, heroA = C(1.9f, 1.25f, .55f), heroB = C(.70f, .85f, 1.2f), heroF = C(.44f, 
+.37f, .28f) },
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:70:                new Level.Zone { 
+name = "Passage", root = pass, look = lp, from = 29.5f, to = 80f, blend = 5, seeFrom = -200, seeTo = bd, sky = C(.32f, 
+.36f, .43f), mid = C(.27f, .28f, .30f), ground = C(.21f, .18f, .15f), reflection = .55f, skyBoost = 1.7f, heroA = 
+C(.70f, 1.15f, 2.0f), heroB = C(2.0f, 1.12f, .52f), heroF = C(.42f, .38f, .34f) },
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:71:                new Level.Zone { 
+name = "Nave", root = beyond.nave, look = ln, from = BridgeBuild.Front + 2, to = bd, blend = 4, seeFrom = 84, seeTo = 
+bd, when = lv.door, sky = C(.62f, .70f, .80f), mid = C(.48f, .54f, .61f), ground = C(.35f, .35f, .36f), reflection = 
+.6f, skyBoost = 1.5f, heroA = C(.35f, .95f, 1.25f), heroB = C(1.0f, .75f, .50f), heroF = C(.30f, .31f, .32f) },
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:72:                new Level.Zone { 
+name = "Garden", root = garden, look = lg, from = 80f, to = BridgeBuild.Front + 2, blend = 5, seeFrom = 24, seeTo = 
+bd, sky = Garden.Sky, mid = Garden.Mid, ground = Garden.Low, reflection = .9f, heroA = C(2.6f, 1.75f, 1.0f), heroB = 
+C(.70f, .90f, 1.2f), heroF = C(.46f, .43f, .40f) },
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:80:            Sounds(lv, cave, st, 
+pr);
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:81:            
+lv.gameObject.AddComponent<SunSoft>(); Probe(lv, slope.Find("Slope reflections"), "SlopeReflections"); Probe(lv, 
+golden.Find("Golden reflections"), "GoldenReflections"); Probe(lv, cave.Find("Cave reflections"), "CaveReflections"); 
+Probe(lv, pass.Find("Hall reflections"), "HallReflections"); Probe(lv, garden.Find("Garden reflections"), 
+"GardenReflections"); { var mist = garden.GetComponentsInChildren<Light>(true).Where(l => l.name == "Mist 
+light").ToArray(); foreach (var l in mist) l.enabled = false; Probe(lv, beyond.nave.Find("Nave reflections"), 
+"NaveReflections"); Probe(lv, hall2.Find("Hall reflections 2"), "SunkenReflections"); Probe(lv, cavern2.Find("Cavern 
+reflections"), "CavernReflections"); foreach (var l in mist) l.enabled = true; } { var fr = lv.flight.transform; var 
+hide = new[] { lv.flight.coach.gameObject, lv.flight.drake.gameObject, lv.flight.shieldBall.gameObject }; foreach (var 
+o in hide) o.SetActive(false); var was = RenderSettings.skybox; RenderSettings.skybox = lv.flight.sky; 
+FlightBuild.Stage(1); Probe(lv, fr.Find("Flight reflections"), "FlightReflections"); FlightBuild.Stage(0); 
+RenderSettings.skybox = was; foreach (var o in hide) o.SetActive(true); } lv.Preview(st.transform.position.z); 
+EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), Scene); First(); return "level saved, renderers " + 
+Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include).Length;
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:82:        }
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:83:        /// <summary>What can 
+never be seen from the garden (the hall and passage below) and what can never be seen from the hall (everything low in 
+the garden).</summary>
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:84:        static Level.Veil[] 
+Veils(Transform pass, Transform garden)
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:110:        /// <summary>Pictures of 
+the level, each with the light and air of its place: "px,py,pz,tx,ty,tz,fov;..."</summary>
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:111:        public static string 
+See(string file, int w, int h, int cols, int frames, string views)
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:112:        {
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:113:            var lv = 
+Object.FindFirstObjectByType<Level>(); var vs = views.Split(';'); var rows = (vs.Length + cols - 1) / cols; var big = 
+new Texture2D(w * cols, h * rows, TextureFormat.RGB24, false);
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:114:            for (var i = 0; i < 
+vs.Length; i++)
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:124:        {
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:125:            var p = t ? 
+t.GetComponent<ReflectionProbe>() : null; if (!p) return; var f = "Assets/Academy/Settings/" + name + ".exr"; 
+lv.Preview(t.position.y > 1000 ? 5000 : t.position.z); p.mode = ReflectionProbeMode.Baked; if 
+(Lightmapping.BakeReflectionProbe(p, f)) { AssetDatabase.ImportAsset(f); p.mode = ReflectionProbeMode.Custom; 
+p.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(f); } else { p.mode = ReflectionProbeMode.Custom; 
+Debug.LogWarning("reflection picture not made: " + name); }
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:126:        }
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:127:
+> C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:128:        /// <summary>Solid earth 
+behind the walls, so a missing stone shows a rough core and never the outside.</summary>
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:129:        static void 
+Backing(Transform pass)
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:130:        {
+  C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\Chapter.cs:131:            var g = 
+Kit.Group("Behind the walls", pass); var m = Setup.Get("Stone/Mortar"); void Box(float x0, float x1, float y0, float 
+y1, float z0, float z1) { var b = GameObject.CreatePrimitive(PrimitiveType.Cube); b.name = "core"; 
+b.transform.SetParent(g, false); b.transform.localPosition = new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); 
+b.transform.localScale = new Vector3(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0), Mathf.Abs(z1 - z0)); 
+b.GetComponent<Renderer>().sharedMaterial = m; }
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Academy.EditorTools
+{
+    /// <summary>Grows trees by the fractal rule: every branch splits into smaller copies of itself, down to twigs that carry leaf cards.</summary>
+    public static class TreeMaker
+    {
+        const string OUT = "Assets/Academy/Art/Models/Grown/";
+        class B { public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public List<Vector4> t = new List<Vector4>(), rest = new List<Vector4>(); public List<Color> c = new List<Color>(); public List<Vector2> uv = new List<Vector2>(); public List<int> bark = new List<int>(), leaf = new List<int>(); }
+        public static Mesh Grow(string name, int seed, float height, int depth = 7, float spread = 34, float leafSize = 1.0f)
+        {
+            var r = new System.Random(seed); float R(float a, float b) => a + (float)r.NextDouble() * (b - a); var b = new B(); var crown = new Vector3(0, height * .72f, 0);
+            void Ring(Vector3 p, Vector3 dir, ref Vector3 side, float rad, int sides, float ao, float id) { side = Vector3.ProjectOnPlane(side, dir).normalized; var up = Vector3.Cross(dir, side); for (var i = 0; i <= sides; i++) { var a = i * Mathf.PI * 2 / sides; var o = side * Mathf.Cos(a) + up * Mathf.Sin(a); var bump = 1 + .10f * Mathf.Sin(a * 3 + id * 9) * Mathf.Clamp01(rad * 6); b.v.Add(p + o * rad * bump); b.n.Add(o); b.t.Add(new Vector4(dir.x, dir.y, dir.z, 1)); b.c.Add(new Color(ao, .25f, .5f, id)); b.uv.Add(new Vector2(i / (float)sides, 0)); b.rest.Add(p + o * rad); } }
+            void Leaf(Vector3 p, Vector3 dir, float s)
+            {
+                for (var q = 0; q < 2; q++)
+                {
+                    var side = Vector3.Cross(dir, Quaternion.Euler(R(0, 360), R(0, 360), 0) * Vector3.up).normalized; if (side.sqrMagnitude < .5f) side = Vector3.right; var up = (dir + Vector3.up * .25f).normalized; side = Vector3.ProjectOnPlane(side, up).normalized; var k = b.v.Count; var id = R(0, 1);
+                    for (var i = 0; i < 4; i++) { var u = i == 1 || i == 2 ? 1 : 0; var w = i >= 2 ? 1 : 0; var pos = p + side * (u - .5f) * s + up * (w - .06f) * s; b.v.Add(pos); b.n.Add(((pos - crown).normalized + Vector3.up * .35f).normalized); b.t.Add(new Vector4(side.x, side.y, side.z, 1)); b.c.Add(new Color(1, 0, .5f, id)); b.uv.Add(new Vector2(u, w)); b.rest.Add(pos); }
+                    b.leaf.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                }
+            }
+            void Branch(Vector3 p, Vector3 dir, float len, float rad, int d)
+            {
+                var sides = d == 0 ? 14 : d == 1 ? 10 : d == 2 ? 7 : d < 5 ? 5 : 3; var segs = d == 0 ? 7 : d < 3 ? 4 : 2; var side = Vector3.Cross(dir, Mathf.Abs(dir.y) > .9f ? Vector3.right : Vector3.up).normalized; var bend = new Vector3(R(-1, 1), R(-.2f, .5f), R(-1, 1)) * (d == 0 ? .10f : .22f); var end = rad * (d == 0 ? .62f : .66f); var id = R(0, 1); var first = b.v.Count; var q = p; var dd = dir;
+                for (var i = 0; i <= segs; i++) { var u = i / (float)segs; var w = Mathf.Lerp(rad, end, u); if (d == 0) w *= 1 + 1.1f * Mathf.Pow(1 - u, 7); Ring(q, dd, ref side, w, sides, d == 0 ? Mathf.Lerp(.55f, 1, Mathf.Clamp01(u * 4)) : 1, id); if (i < segs) { q += dd * len / segs; dd = (dd + bend / segs + Vector3.up * (d > 1 ? .05f : 0)).normalized; } }
+                for (var i = 0; i < segs; i++) for (var k = 0; k < sides; k++) { var a = first + i * (sides + 1) + k; var c = a + sides + 1; b.bark.AddRange(new[] { a, a + 1, c, a + 1, c + 1, c }); }
+                if (d >= depth - 2) Leaf(q, dd, leafSize * R(.75f, 1.15f)); if (d >= depth - 1) return;
+                var kids = d == 0 ? 4 : R(0, 1) < .45f ? 3 : 2; var turn = R(0, 360); for (var i = 0; i < kids; i++) { var ax = Quaternion.AngleAxis(turn + i * 360f / kids + R(-18, 18), dd) * Vector3.ProjectOnPlane(Vector3.right + Vector3.forward * .3f, dd).normalized; var nd = Quaternion.AngleAxis(spread * R(.7f, 1.25f) * (d == 0 ? 1.15f : 1), ax) * dd; Branch(q - dd * end * .4f, nd, len * R(.68f, .84f) * (d == 0 ? .82f : 1), end * R(.70f, .86f), d + 1); }
+                if (d > 0 && d < 4 && R(0, 1) < .5f) { var ax = Quaternion.AngleAxis(R(0, 360), dir) * Vector3.Cross(dir, Vector3.right + Vector3.forward * .2f).normalized; Branch(Vector3.Lerp(p, q, .55f), Quaternion.AngleAxis(spread * 1.4f, ax) * dir, len * .55f, end * .5f, d + 2); }
+            }
+            Branch(new Vector3(0, -.15f, 0), Vector3.up, height * .34f, height * .034f, 0);
+
+DisplayHint : DateTime
+Date        : 12/27/2026 12:00:00 AM
+Day         : 27
+DayOfWeek   : Sunday
+DayOfYear   : 361
+Hour        : 16
+Kind        : Local
+Millisecond : 669
+Minute      : 6
+Month       : 12
+Second      : 33
+Ticks       : 639339843936691926
+TimeOfDay   : 16:06:33.6691926
+Year        : 2026
+DateTime    : Sunday, December 27, 2026 4:06:33 PM
+
+
+Id              : 15496
+StartTime       : 
+MainWindowTitle : 
+
+
+Id              : 18420
+StartTime       : 
+MainWindowTitle : 
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Content \""'$s/Include/AForward.hlsl"; Get-Content "$b/Kit.cs"; Get-Content "$b/Chapter.cs" | Select-Object -Skip 109 -First 14; Get-Content "$b/TreeMaker.cs" | Select-Object -Last 10; Get-ChildItem "$a/Editor" -Recurse -Filter *.cs | Select-String -Pattern "ShaderUtil.GetShaderMessages|class .*Bridge|static Material Mat'"\\(\" | ForEach-Object { "'$_.Path+'"':'+"'$_.Line }; Get-ChildItem ../../WizWorld/Temp/bridge -File | Select-Object -First 10 Name,LastWriteTime; Get-Item "$b/OutsideBuild.cs","$s/Crystal.shader" | Get-FileHash | Format-List' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ succeeded in 498ms:
+#ifndef ACADEMY_FORWARD_INCLUDED
+#define ACADEMY_FORWARD_INCLUDED
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+#include "AHaze.hlsl"
+
+struct AFVar
+{
+    AVar v;
+    #if USE_VERTEX_SH_INTERPOLATOR
+    half3 vertexSH : TEXCOORD8;
+    #endif
+    #ifdef USE_APV_PROBE_OCCLUSION
+    float4 probeOcclusion : TEXCOORD9;
+    #endif
+};
+
+AVar AVertCommon(AIn i)
+{
+    AVar o = (AVar)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o);
+    #ifdef ACADEMY_VERTEX
+    AVertexMod(i);
+    #endif
+    VertexPositionInputs p = GetVertexPositionInputs(i.positionOS.xyz); VertexNormalInputs n = GetVertexNormalInputs(i.normalOS, i.tangentOS);
+    o.positionCS = p.positionCS; o.positionWS = p.positionWS; o.normalWS = n.normalWS; o.tangentWS = float4(n.tangentWS, i.tangentOS.w * GetOddNegativeScale());
+    o.uv = i.uv; o.color = i.color; o.rest = i.rest; o.normalOS = i.normalOS;
+    #ifdef ACADEMY_REST_OS
+    o.rest = float4(i.positionOS.xyz, 0);
+    #endif
+    #ifdef ACADEMY_REST_WS
+    o.rest = float4(p.positionWS, 0); o.normalOS = n.normalWS;
+    #endif
+    return o;
+}
+
+AFVar AForwardVert(AIn i)
+{
+    AFVar o = (AFVar)0; o.v = AVertCommon(i);
+    #if USE_VERTEX_SH_INTERPOLATOR
+        #ifdef USE_APV_PROBE_OCCLUSION
+        o.vertexSH = SampleProbeSHVertex(o.v.positionWS, o.v.normalWS, GetWorldSpaceNormalizeViewDir(o.v.positionWS), o.probeOcclusion);
+        #else
+        o.vertexSH = SampleProbeSHVertex(o.v.positionWS, o.v.normalWS, GetWorldSpaceNormalizeViewDir(o.v.positionWS));
+        #endif
+    #endif
+    return o;
+}
+
+// Unity's standard lighting, with two changes for lamp-lit places: lamps soften in the last metre, and each lamp also gives a little bounced light.
+#ifndef ACADEMY_NEARLAMP
+#define ACADEMY_NEARLAMP .62      // how strongly a lamp that is very close is held back; people hold theirs right beside the face
+#endif
+Light ASoft(Light l) { l.distanceAttenuation = l.distanceAttenuation / (1 + l.distanceAttenuation * ACADEMY_NEARLAMP); return l; }
+
+// ---------- sun shadows that are sharp where things touch and grow softer with distance (percentage-closer soft shadows)
+float4 _ASunSoft;   // x = how wide the sun looks, y = widest blur in metres, z = on
+#if defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS)
+half APcss(float3 p, float2 pix)
+{
+    half ci = _MAIN_LIGHT_SHADOWS_CASCADE ? ComputeCascadeIndex(p) : 0; if (ci > 3.5) return 1; float4x4 M = _MainLightWorldToShadow[ci]; float3 c = mul(M, float4(p, 1)).xyz; if (c.z <= 0 || c.z >= 1) return 1;
+    float perM = length(M[0].xyz), depM = length(M[2].xyz); float2 lo = 0, hi = 1; if (_MAIN_LIGHT_SHADOWS_CASCADE) { lo = float2(fmod(ci, 2), floor(ci * .5)) * .5; hi = lo + .5; } float e = _MainLightShadowmapSize.x * 1.5; lo += e; hi -= e;
+    float a0 = InterleavedGradientNoise(pix, (int)((uint)(_Time.y * 60) & 63u)) * 6.2831853; float wide = _ASunSoft.y * perM; float sum = 0, cnt = 0; float z = c.z;
+    [loop] for (int k = 0; k < 10; k++) { float r = sqrt((k + .5) / 10), a = a0 + k * 2.3999632; float d = SAMPLE_TEXTURE2D_LOD(_MainLightShadowmapTexture, sampler_PointClamp, clamp(c.xy + float2(cos(a), sin(a)) * r * wide, lo, hi), 0).r;
+        #if UNITY_REVERSED_Z
+        if (d > z + .0004) { sum += d - z; cnt++; }
+        #else
+        if (d < z - .0004) { sum += z - d; cnt++; }
+        #endif
+    }
+    if (cnt < .5) return 1; float gap = sum / cnt / max(depM, 1e-6); float blur = clamp(gap * _ASunSoft.x, .012, _ASunSoft.y) * perM; blur = max(blur, _MainLightShadowmapSize.x * 1.2); half lit = 0;
+    [loop] for (int j = 0; j < 14; j++) { float r = sqrt((j + .5) / 14), a = a0 + j * 2.3999632; lit += SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, float3(clamp(c.xy + float2(cos(a), sin(a)) * r * blur, lo, hi), z)); }
+    return lerp(lit / 14, 1, GetMainLightShadowFade(p));
+}
+#endif
+Light AMainLight(InputData d, half4 sm, AmbientOcclusionFactor ao)
+{
+    Light m = (Light)0;
+    #if defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS)
+    [branch] if (_ASunSoft.z > .5) { m = GetMainLight(); m.shadowAttenuation = 1; if (dot(m.color, 1) > .001) m.shadowAttenuation = lerp(1, APcss(d.positionWS, d.positionCS.xy), GetMainLightShadowParams().x); m.color *= ao.directAmbientOcclusion; }
+    else
+    #endif
+    m = GetMainLight(d, sm, ao, true, false);
+    return m;
+}
+// ---------- light bent by moving water: on the bed below it and, fainter, on rock beside it
+float4 _ACausticA[2], _ACausticB[2], _ACausticC[2];
+half AWeb(float2 q, float t)
+{
+    float2 w = float2(ANoise(float3(q * .7, t * .35)), ANoise(float3(q.yx * .7 + 9, t * .31))) * 1.5; half a = 1 - abs(ANoise(float3(q + w, t * .55)) * 2 - 1), b = 1 - abs(ANoise(float3(q * 1.31 - w.yx + 4, t * .47 + 7)) * 2 - 1); half m = min(a, b); m *= m; m *= m; return m * m * 3 + m * .35;
+}
+half3 ACaustics(float3 p, float3 n)
+{
+    // only one pool can be near a point, so the pattern is worked out once
+    float4 A = _ACausticA[0], B = _ACausticB[0]; half3 C = _ACausticC[0].rgb; float2 d = abs(p.xz - A.xy) - A.zw, d2 = abs(p.xz - _ACausticA[1].xy) - _ACausticA[1].zw; float edge = max(d.x, d.y), e2 = max(d2.x, d2.y); if (e2 < edge) { A = _ACausticA[1]; B = _ACausticB[1]; C = _ACausticC[1].rgb; edge = e2; }
+    float h = p.y - B.x; half w = h < 0 ? exp(h * .30) * saturate(n.y * .6 + .5) * smoothstep(0, -.12, h) : exp(-h / max(B.z, .01) * 2.2) * saturate(.75 - n.y) * .55; w *= saturate(1 - max(edge, 0) / max(B.z * 1.5, .01)) * step(.001, B.y); half3 o = 0;
+    [branch] if (w > .003) { float2 q = h < 0 ? p.xz : p.xz * .6 + float2(p.y, -p.y) * .8; o = AWeb(q * B.w, _Time.y) * w * B.y * C; }
+    return o;
+}
+half4 APbr(InputData inputData, SurfaceData u)
+{
+    BRDFData b = InitializeBRDFData(u, false, false); BRDFData none = CreateEmptyBRDFData(); half4 sm = CalculateShadowMask(inputData); AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(inputData, u, false); uint layers = GetMeshRenderingLayer();
+    Light ml = AMainLight(inputData, sm, ao); MixRealtimeAndBakedGI(ml, inputData.normalWS, inputData.bakedGI);
+    half3 c = GlobalIllumination(b, none, 0, inputData.bakedGI, ao.indirectAmbientOcclusion, inputData.positionWS, inputData.normalWS, inputData.viewDirectionWS, inputData.normalizedScreenSpaceUV, false, true);
+    c += LightingPhysicallyBased(b, none, ml, inputData.normalWS, inputData.viewDirectionWS, 0, true, false);
+    #if defined(_ADDITIONAL_LIGHTS)
+    uint cnt = GetAdditionalLightsCount();
+    #if USE_CLUSTER_LIGHT_LOOP
+    [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+    {
+        CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+        Light l = GetAdditionalLight(lightIndex, inputData, sm, ao, true, false); c += LightingPhysicallyBased(b, none, l, inputData.normalWS, inputData.viewDirectionWS, 0, true, false);
+    }
+    #endif
+    LIGHT_LOOP_BEGIN(cnt)
+        Light l = ASoft(GetAdditionalLight(lightIndex, inputData, sm, ao, true, false)); c += LightingPhysicallyBased(b, none, l, inputData.normalWS, inputData.viewDirectionWS, 0, true, false);
+        c += b.diffuse * l.color * l.distanceAttenuation * ao.indirectAmbientOcclusion * u.occlusion * (.055 + .035 * dot(inputData.normalWS, l.direction));
+    LIGHT_LOOP_END
+    #endif
+    c += b.diffuse * ACaustics(inputData.positionWS, inputData.normalWS) * u.occlusion;
+    return half4(min(c + u.emission, HALF_MAX), 1);
+}
+
+half4 AForwardFrag(AFVar f, bool front : SV_IsFrontFace) : SV_Target0
+{
+    AVar i = f.v; UNITY_SETUP_INSTANCE_ID(i);
+    ASurf s = (ASurf)0; s.alpha = 1; s.occlusion = 1; s.normalWS = normalize(i.normalWS); s.clip = 1;
+    ASurface(i, front ? 1.0 : -1.0, s);
+    #ifdef ACADEMY_CLIP
+    clip(s.clip - .5);
+    #endif
+    InputData d = (InputData)0; d.positionWS = i.positionWS; d.positionCS = i.positionCS; d.normalWS = normalize(s.normalWS); d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
+    d.shadowCoord = TransformWorldToShadowCoord(i.positionWS, false); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS); d.preExposureMultiplier = GetPreExposureMultiplier();
+    GIParams g = (GIParams)0; g.positionWS = d.positionWS; g.normalWS = d.normalWS; g.viewDirWS = d.viewDirectionWS; g.positionSS = i.positionCS.xy;
+    #if USE_VERTEX_SH_INTERPOLATOR
+    g.vertexSH = f.vertexSH;
+    #endif
+    #ifdef USE_APV_PROBE_OCCLUSION
+    g.vertexProbeOcclusion = f.probeOcclusion;
+    #endif
+    InitializeBakedGI(g, d.bakedGI, d.shadowMask);
+    #ifdef ACADEMY_GI
+    AGiMod(d, s);
+    #endif
+    half4 c;
+    #ifndef ACADEMY_ONLY_EXTRA
+    SurfaceData u = (SurfaceData)0; u.albedo = s.albedo; u.metallic = s.metallic; u.smoothness = s.smoothness; u.occlusion = s.occlusion; u.emission = s.emission; u.alpha = 1; u.normalTS = half3(0,0,1);
+    c = APbr(d, u);
+    #else
+    c = half4(d.bakedGI * s.albedo * s.occlusion + s.emission, 1);
+    #endif
+    #ifdef ACADEMY_EXTRA
+    {
+        SurfaceData q = (SurfaceData)0; q.occlusion = s.occlusion; q.alpha = 1; half4 sm = CalculateShadowMask(d); AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(d, q, false); InputData inputData = d;
+        Light ml = AMainLight(d, sm, ao); half3 e = ALight(ml, d, s);
+        #if defined(_ADDITIONAL_LIGHTS)
+        uint cnt = GetAdditionalLightsCount();
+        #if USE_CLUSTER_LIGHT_LOOP
+        [loop] for (uint li = 0; li < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); li++) { Light l = GetAdditionalLight(li, d, sm, ao, true, false); e += ALight(l, d, s); }
+        #endif
+        LIGHT_LOOP_BEGIN(cnt)
+            Light l = ASoft(GetAdditionalLight(lightIndex, d, sm, ao, true, false)); e += ALight(l, d, s);
+        LIGHT_LOOP_END
+        #endif
+        c.rgb += e;
+    }
+    #endif
+    [branch] if (_AStage.w > 0) { half4 hz = AHaze(i.positionWS); c.rgb = c.rgb * hz.a + hz.rgb; }
+    #ifdef SHADER_API_WEBGPU
+    else c.rgb = lerp(_AAir.rgb, c.rgb, exp(-distance(i.positionWS, _WorldSpaceCameraPos) * _AAir.a));      // browsers have no volumetric fog, so the caves get this plain haze
+    #endif
+    c.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(c.rgb, i.positionCS));
+    return half4(c.rgb, s.alpha);
+}
+#endif
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Academy.EditorTools
+{
+    /// <summary>Places modelled and scanned pieces, lights and fog in a scene.</summary>
+    public static class Kit
+    {
+        public static AMeshSet Set(string n) => People.Set(n);
+        public static Material[] Mats(AMeshSet.Piece p) => Array.ConvertAll(p.slots, People.MatOf);
+        public static GameObject Piece(AMeshSet.Piece p, Transform parent, bool collide = true, ShadowCastingMode shadows = ShadowCastingMode.On)
+        {
+            var g = new GameObject(p.name); if (parent) g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = p.mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterials = Mats(p); r.shadowCastingMode = shadows; if (collide) g.AddComponent<MeshCollider>().sharedMesh = p.mesh; return g;
+        }
+        public static GameObject Piece(string set, string name, Transform parent, Vector3 pos, Quaternion rot, float scale = 1, bool collide = true) { var p = Set(set).Find(name); if (p == null) { Debug.LogError("no piece " + set + "/" + name); return null; } var g = Piece(p, parent, collide); g.transform.localPosition = pos; g.transform.localRotation = rot; g.transform.localScale = Vector3.one * scale; return g; }
+        /// <summary>Every piece in a file, in place.</summary>
+        public static GameObject All(string set, Transform parent, bool collide = true, ShadowCastingMode shadows = ShadowCastingMode.On) { var root = new GameObject(set); if (parent) root.transform.SetParent(parent, false); foreach (var p in Set(set).pieces) if (!p.name.Contains("@")) Piece(p, root.transform, collide, shadows); return root; }
+
+        /// <summary>A scanned rock, statue or plant, with a simpler version for far away.</summary>
+        public static GameObject Scan(string id, Transform parent, Vector3 pos, Vector3 euler, float scale = 1, string piece = null, bool collide = true, float far = .012f, bool shadows = true)
+        {
+            var set = Set(id); var root = new GameObject(piece ?? id); if (parent) root.transform.SetParent(parent, false); root.transform.localPosition = pos; root.transform.localEulerAngles = euler; root.transform.localScale = Vector3.one * scale; var hi = new List<Renderer>(); var lo = new List<Renderer>();
+            foreach (var p in set.pieces)
+            {
+                var low = p.name.EndsWith("@1"); var nm = low ? p.name.Substring(0, p.name.Length - 2) : p.name; if (piece != null && nm != piece) continue; var g = new GameObject(low ? "far" : "near"); g.transform.SetParent(root.transform, false); g.AddComponent<MeshFilter>().sharedMesh = p.mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterials = Mats(p); r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off; (low ? lo : hi).Add(r); if (low && collide) root.AddComponent<MeshCollider>().sharedMesh = p.mesh;
+            }
+            if (hi.Count == 0) { Debug.LogError("nothing called " + piece + " in " + id + ": " + string.Join(",", set.pieces.Select(q => q.name))); return root; }
+            if (lo.Count > 0) { var lod = root.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.22f, hi.ToArray()), new LOD(far, lo.ToArray()) }); lod.RecalculateBounds(); } else if (collide) foreach (var h in hi) h.gameObject.AddComponent<MeshCollider>().sharedMesh = h.GetComponent<MeshFilter>().sharedMesh; return root;
+        }
+        public static string Names(string id) => string.Join(", ", Set(id).pieces.Where(p => !p.name.Contains("@")).Select(p => p.name + " " + p.mesh.bounds.size.ToString("F2")));
+
+        public static Light Lamp(string n, Transform parent, Vector3 pos, Color c, float power, float range, bool shadows = false, float fog = 1)
+        {
+            var l = new GameObject(n).AddComponent<Light>(); l.transform.SetParent(parent, false); l.transform.localPosition = pos; l.type = LightType.Point; l.color = c; l.intensity = power; l.range = range; l.shadows = shadows ? LightShadows.Soft : LightShadows.None; Fog(l, fog); return l;
+        }
+        public static Light Spot(string n, Transform parent, Vector3 pos, Vector3 at, Color c, float power, float range, float angle, float inner = .6f, bool shadows = true, float fog = 1)
+        {
+            var l = Lamp(n, parent, pos, c, power, range, shadows, fog); l.type = LightType.Spot; l.spotAngle = angle; l.innerSpotAngle = angle * inner; l.transform.rotation = Quaternion.LookRotation((parent ? parent.TransformPoint(at) : at) - l.transform.position); return l;
+        }
+#if VOLUMETRIC_FOG
+        public static void Fog(Light l, float k) { var d = l.gameObject.GetComponent<UniversalAdditionalLightData>(); if (!d) d = l.gameObject.AddComponent<UniversalAdditionalLightData>(); d.affectsVolumetricFog = k > 0; d.volumetricMultiplier = Mathf.Max(k, 0); }
+#else
+        public static void Fog(Light l, float k) { }      // browsers have no such fog
+#endif
+        public static Color C(float r, float g, float b, float a = 1) => new Color(r, g, b, a);
+        public static Transform Group(string n, Transform parent = null, Vector3? pos = null) { var g = new GameObject(n); if (parent) g.transform.SetParent(parent, false); if (pos != null) g.transform.localPosition = pos.Value; return g.transform; }
+        /// <summary>Height of the first solid thing below a point.</summary>
+        public static float Ground(float x, float z, float from = 6) => Physics.Raycast(new Vector3(x, from, z), Vector3.down, out var h, 60, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore) ? h.point.y : 0;
+        public static void Static(GameObject g) { foreach (var t in g.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic); }
+    }
+}
+        /// <summary>Pictures of the level, each with the light and air of its place: "px,py,pz,tx,ty,tz,fov;..."</summary>
+        public static string See(string file, int w, int h, int cols, int frames, string views)
+        {
+            var lv = Object.FindFirstObjectByType<Level>(); var vs = views.Split(';'); var rows = (vs.Length + cols - 1) / cols; var big = new Texture2D(w * cols, h * rows, TextureFormat.RGB24, false);
+            for (var i = 0; i < vs.Length; i++)
+            {
+                var f = System.Array.ConvertAll(vs[i].Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)); lv.Preview(f[1] > 1000 ? 5000 : f[2]); var air = lv.flight.gameObject; var was = air.activeSelf; /* the game puts the flight away as well once it is over */ air.SetActive(f[1] > 1000); var tmp = file + ".tmp.png"; Shot.Look(tmp, f[0], f[1], f[2], f[3], f[4], f[5], f.Length > 6 ? f[6] : 60, w, h, frames); var t = new Texture2D(2, 2); t.LoadImage(System.IO.File.ReadAllBytes(tmp)); System.IO.File.Delete(tmp); air.SetActive(was); big.SetPixels(i % cols * w, (rows - 1 - i / cols) * h, w, h, t.GetPixels()); Object.DestroyImmediate(t);
+            }
+            big.Apply(); System.IO.File.WriteAllBytes(file, big.EncodeToJPG(90)); Object.DestroyImmediate(big); return file;
+        }
+        static void First() { var l = EditorBuildSettings.scenes.Where(s => s.path != Scene).ToList(); l.Insert(0, new EditorBuildSettingsScene(Scene, true)); EditorBuildSettings.scenes = l.ToArray(); }
+
+        /// <summary>One picture of the surroundings for soft reflections, saved with the project.</summary>
+        static void Probe(Level lv, Transform t, string name)
+                if (d >= depth - 2) Leaf(q, dd, leafSize * R(.75f, 1.15f)); if (d >= depth - 1) return;
+                var kids = d == 0 ? 4 : R(0, 1) < .45f ? 3 : 2; var turn = R(0, 360); for (var i = 0; i < kids; i++) { var ax = Quaternion.AngleAxis(turn + i * 360f / kids + R(-18, 18), dd) * Vector3.ProjectOnPlane(Vector3.right + Vector3.forward * .3f, dd).normalized; var nd = Quaternion.AngleAxis(spread * R(.7f, 1.25f) * (d == 0 ? 1.15f : 1), ax) * dd; Branch(q - dd * end * .4f, nd, len * R(.68f, .84f) * (d == 0 ? .82f : 1), end * R(.70f, .86f), d + 1); }
+                if (d > 0 && d < 4 && R(0, 1) < .5f) { var ax = Quaternion.AngleAxis(R(0, 360), dir) * Vector3.Cross(dir, Vector3.right + Vector3.forward * .2f).normalized; Branch(Vector3.Lerp(p, q, .55f), Quaternion.AngleAxis(spread * 1.4f, ax) * dir, len * .55f, end * .5f, d + 2); }
+            }
+            Branch(new Vector3(0, -.15f, 0), Vector3.up, height * .34f, height * .034f, 0);
+            var m = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(b.v); m.SetNormals(b.n); m.SetTangents(b.t); m.SetColors(b.c); m.SetUVs(0, b.uv); m.SetUVs(1, b.rest); m.subMeshCount = 2; m.SetTriangles(b.bark, 0); m.SetTriangles(b.leaf, 1); m.RecalculateBounds(); return Save(m, name);
+        }
+        public static Mesh Save(Mesh m, string name) { Directory.CreateDirectory(OUT); var p = OUT + name + ".asset"; var old = AssetDatabase.LoadAssetAtPath<Mesh>(p); if (old) { old.Clear(); EditorUtility.CopySerialized(m, old); old.name = name; EditorUtility.SetDirty(old); Object.DestroyImmediate(m); return old; } AssetDatabase.CreateAsset(m, p); return m; }
+    }
+}
+C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Setup.cs:        public static Material Mat(string name, string shader, params object[] kv)
+C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Setup.cs:                var p = AssetDatabase.GUIDToAssetPath(g); var s = AssetDatabase.LoadAssetAtPath<Shader>(p); var ms = ShaderUtil.GetShaderMessages(s);
+C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Bridge\Bridge.cs:    public static class Bridge
+C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\BridgeBuild.cs:    public static class BridgeBuild
+
+Name      LastWriteTime        
+----      -------------        
+alive.txt 12/27/2026 3:50:32 PM
+
+
+
+
+Algorithm : SHA256
+Hash      : 546FFD5DBDF353F19D4C4E4FA9F7D51904FD6F43247575FC8DD705D3AC74D77B
+Path      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Editor\Build\OutsideBuild.cs
+
+Algorithm : SHA256
+Hash      : 7998AEEDFD7B1F1B249842C9AD6525D3135BAE0C35864600072EA08C82FA8CC6
+Path      : C:\Users\addu3\Desktop\wizworld\WizWorld\Assets\Academy\Shaders\Crystal.shader
+
+
+
+
+codex
+The current wall uses 108 triangular pieces with the same shallow peak. The screenshots also show a gap under the left bank and a flat, bright hall. I’ll start by replacing the glass geometry and checking it from the path and the professor’s casting angle.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Content \""'$a/Editor/Setup.cs" | Select-String -Pattern "static Material Mat|GetShaderMessages" -Context 8,19; Get-Content "$a/Editor/Bridge/Bridge.cs" | Select-Object -First 125; python u.py --wait 15 "call|Academy.EditorTools.Kit.Names|rock_face_01" "call|Academy.EditorTools.Kit.Names|namaqualand_cliff_01"; Get-Item "$a/Editor/Build/OutsideBuild.cs" | Format-List LastWriteTime' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ succeeded in 1951ms:
+
+              EditorUtility.SetDirty(rd); EditorUtility.SetDirty(rp); AssetDatabase.SaveAssets();
+              QualitySettings.renderPipeline = rp; GraphicsSettings.defaultRenderPipeline = rp;
+              return "quality " + QualitySettings.names[QualitySettings.GetQualityLevel()] + " features " + 
+string.Join(",", rd.rendererFeatures.Select(f => f ? f.name + ":" + f.isActive : "null"));
+          }
+  
+          public static Texture2D Tex(string p) { var t = AssetDatabase.LoadAssetAtPath<Texture2D>(p); if (!t) 
+Debug.LogWarning("missing texture " + p); return t; }
+  
+          /// <summary>Makes or updates a material. Values are name/value pairs; a bool switches a keyword.</summary>
+>         public static Material Mat(string name, string shader, params object[] kv)
+          {
+              var p = M + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); var sh = 
+Shader.Find(shader); if (!sh) throw new Exception("no shader " + shader);
+              if (!m) { m = new Material(sh); Directory.CreateDirectory(Path.GetDirectoryName(p)); 
+AssetDatabase.CreateAsset(m, p); } else if (m.shader != sh) m.shader = sh;
+              for (var i = 0; i < kv.Length; i += 2)
+              {
+                  var k = (string)kv[i];
+                  switch (kv[i + 1])
+                  {
+                      case Texture t: m.SetTexture(k, t); break; case float f: m.SetFloat(k, f); break; case int n: 
+m.SetFloat(k, n); break; case double q: m.SetFloat(k, (float)q); break; case Color c: m.SetColor(k, c); break; case 
+Vector4 v: m.SetVector(k, v); break; case Vector2 v2: m.SetVector(k, v2); break;
+                      case bool b: if (b) m.EnableKeyword(k); else m.DisableKeyword(k); break; case null: 
+m.SetTexture(k, null); break;
+                  }
+              }
+              m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+          }
+          public static Material Get(string name) => AssetDatabase.LoadAssetAtPath<Material>(M + name + ".mat");
+          public static Color C(float r, float g, float b, float a = 1) => new Color(r, g, b, a);
+  
+          public static string CharacterMats()
+          {
+              return o;
+          }
+  
+          public static string Shaders()
+          {
+              var o = "";
+              foreach (var g in AssetDatabase.FindAssets("t:Shader", new[] { "Assets/Academy/Shaders" }))
+              {
+>                 var p = AssetDatabase.GUIDToAssetPath(g); var s = AssetDatabase.LoadAssetAtPath<Shader>(p); var ms = 
+ShaderUtil.GetShaderMessages(s);
+                  o += s.name + (ms.Length == 0 ? " ok" : "\n  " + string.Join("\n  ", ms.Select(x => x.severity + " " 
++ x.message + " (" + Path.GetFileName(x.file) + ":" + x.line + ")").Distinct().Take(8))) + "\n";
+              }
+              return o;
+          }
+      }
+  }
+// Build helper used while making the level: runs editor methods named in a local text file under Temp/.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Compilation;
+using UnityEngine;
+
+namespace Academy.EditorTools
+{
+    [InitializeOnLoad]
+    public static class Bridge
+    {
+        static readonly string Dir = Path.GetFullPath("Temp/bridge");
+        static double next;
+        static readonly List<string> logs = new List<string>();
+
+        static Bridge()
+        { EditorApplication.playModeStateChanged += m => { if (m == PlayModeStateChange.EnteredEditMode) EditorUtility.audioMasterMute = false; };
+            Directory.CreateDirectory(Dir);
+            EditorApplication.update += Tick;
+            CompilationPipeline.compilationStarted += _ => { File.WriteAllText(Dir + "/compile.txt", ""); };
+            CompilationPipeline.assemblyCompilationFinished += (asm, msgs) =>
+            {
+                var sb = new StringBuilder();
+                foreach (var m in msgs.Where(m => m.type == CompilerMessageType.Error)) sb.AppendLine(m.message);
+                if (sb.Length > 0) File.AppendAllText(Dir + "/compile.txt", sb.ToString());
+            };
+            Application.logMessageReceivedThreaded += (c, s, t) =>
+            {
+                lock (logs)
+                {
+                    if (logs.Count > 400) logs.RemoveAt(0);
+                    logs.Add(t + ": " + c + ((t == LogType.Exception || t == LogType.Error) ? "\n" + s : ""));
+                }
+            };
+            File.WriteAllText(Dir + "/alive.txt", DateTime.Now.ToString("HH:mm:ss.fff"));
+        }
+
+        static void Tick()
+        {
+            if (EditorApplication.timeSinceStartup < next) return;
+            next = EditorApplication.timeSinceStartup + 0.05;
+            var f = Dir + "/cmd.txt";
+            if (!File.Exists(f)) return;
+            string[] lines;
+            try { lines = File.ReadAllLines(f); File.Delete(f); } catch { return; }
+            if (lines.Length < 2) return;
+            var id = lines[0].Trim();
+            var o = new StringBuilder();
+            foreach (var line in lines.Skip(1))
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                try { o.AppendLine(Run(line)); }
+                catch (Exception e) { o.AppendLine("EXCEPTION " + (e is TargetInvocationException ? e.InnerException : e)); }
+            }
+            File.WriteAllText(Dir + "/out_" + id + ".tmp", o.ToString());
+            File.Move(Dir + "/out_" + id + ".tmp", Dir + "/out_" + id + ".txt");
+        }
+
+        static string Run(string line)
+        {
+            var p = line.Split('|').Select(x => x.Trim()).ToArray();
+            switch (p[0])
+            {
+                case "ping": return "pong playing=" + EditorApplication.isPlaying + " compiling=" + EditorApplication.isCompiling + " updating=" + EditorApplication.isUpdating + " target=" + EditorUserBuildSettings.activeBuildTarget + " scene=" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().path + " dirty=" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty;
+                case "refresh": AssetDatabase.Refresh(); return "refreshed";
+                case "import": AssetDatabase.ImportAsset(p[1], ImportAssetOptions.ForceUpdate | ImportAssetOptions.ImportRecursive); return "imported " + p[1];
+                case "play": EditorUtility.audioMasterMute = true; EditorApplication.EnterPlaymode(); return "entering play";      // tests are silent; the speakers come back when play ends
+                case "stop": EditorApplication.ExitPlaymode(); return "leaving play";
+                case "logs":
+                    lock (logs) { var n = p.Length > 1 ? int.Parse(p[1]) : 60; var r = string.Join("\n", logs.Skip(Math.Max(0, logs.Count - n))); if (p.Length > 2) logs.Clear(); return r; }
+                case "clearlogs": lock (logs) logs.Clear(); return "cleared";
+                case "call": return Call(p[1], p.Skip(2).ToArray());
+                case "menu": return EditorApplication.ExecuteMenuItem(p[1]).ToString();
+            }
+            return "unknown " + p[0];
+        }
+
+        static string Call(string name, string[] args)
+        {
+            var i = name.LastIndexOf('.');
+            var tn = name.Substring(0, i); var mn = name.Substring(i + 1);
+            Type t = null;
+            foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { t = a.GetType(tn); if (t != null) break; }
+            if (t == null) return "no type " + tn;
+            var ms = t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(m => m.Name == mn).ToArray();
+            var me = ms.FirstOrDefault(m => m.GetParameters().Length == args.Length) ?? ms.FirstOrDefault(m => m.GetParameters().Length > args.Length && m.GetParameters().Skip(args.Length).All(q => q.HasDefaultValue));
+            if (me == null) return "no method " + name + " with " + args.Length + " args";
+            var ps = me.GetParameters();
+            var vals = ps.Select((q, k) => k < args.Length ? Convert.ChangeType(args[k], q.ParameterType, System.Globalization.CultureInfo.InvariantCulture) : q.DefaultValue).ToArray();
+            var r = me.Invoke(null, vals);
+            return r == null ? "ok" : r.ToString();
+        }
+    }
+}
+python : The term 'python' is not recognized as the name of a cmdlet, function, script file, or operable program. 
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:304
++ ... a/Editor/Bridge/Bridge.cs" | Select-Object -First 125; python u.py -- ...
++                                                            ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+
+
+
+LastWriteTime : 12/27/2026 3:54:02 PM
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Command python,py,python3,git -ErrorAction SilentlyContinue; Get-ChildItem ../.. -Name; Get-Content \""'$b/Chapter.cs" | Select-Object -First 34; Get-Content "$a/Editor/Setup.cs" | Select-Object -First 22; Get-ChildItem "$a" -Recurse -File -Include *.cs,*.shader,*.hlsl | Measure-Object' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ succeeded in 2271ms:
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     git.exe                                            2.54.0.1   C:\Program Files\Git\mingw64\bin\git.exe 
+Build
+codex_review
+codex_work
+WizWorld
+_downloads
+_tools
+before_after.jpg
+Carriage_Crash_Film.mp4
+Carriage_talk.jpg
+Chapter2_browser.jpg
+conversation.wav
+New_opening_first_look.jpg
+Opening_voices.wav
+Play WizWorld in browser.cmd
+Silver_letters.jpg
+Stage_music_sample.mp3
+Voice_sample.wav
+Voice_sample_2.wav
+Voice_sample_3.wav
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace Academy.EditorTools
+{
+    /// <summary>Puts the first level together: the cave, the gateway to mend, the buried passage, the hall, the stairs and the cliff garden.</summary>
+    public static class Chapter
+    {
+        public const string Scene = "Assets/Academy/Scenes/ForgottenPassage.unity"; const string CV = "Assets/Academy/Art/Tex/carve/";
+        static Color C(float r, float g, float b, float a = 1) => new Color(r, g, b, a);
+
+        public static void Mats()
+        {
+            Setup.StoneMats(); Setup.ScanMats(); Setup.CharacterMats(); var slab = Setup.Get("Stone/Slab");
+            foreach (var n in new[] { "wall_1", "wall_2", "mural_builders", "mural_guardian", "mural_winged", "riddle_3" })
+            {
+                var m = Setup.Mat("Carve/" + n, "Academy/Stone"); m.CopyPropertiesFromMaterial(slab); Setup.Mat("Carve/" + n, "Academy/Stone", "_Carve", Setup.Tex(CV + n + "_data.png"), "_Carved", 1, "_CARVED", true, "_CarveStr", 1.7f, "_CarveGlow", C(2.6f, 1.35f, .42f, 1), "_ATint", C(.78f, .74f, .68f), "_Moss", .10f, "_WorldGrain", 1, "ACADEMY_REST_WS", true, "_Var", .1f);
+            }
+            Setup.Mat("Prop/Paint", "Academy/Prop", "_A", Setup.Tex("Assets/Academy/Art/Tex/dark_wood_c.jpg"), "_AN", Setup.Tex("Assets/Academy/Art/Tex/dark_wood_nor.jpg"), "_AM", Setup.Tex("Assets/Academy/Art/Tex/dark_wood_arm.jpg"), "_AScale", 1.1f, "_ATint", C(.95f, .34f, .62f), "_ANormal", .8f, "_Rough", .62f, "_Edge", 1.25f, "_EdgeTint", C(.42f, .27f, .16f), "_Var", .45f);
+            Setup.Mat("Tree/Bark", "Academy/Prop", "_A", Setup.Tex("Assets/Academy/Art/Tex/m/dead_tree_trunk_02_c.jpg"), "_AN", Setup.Tex("Assets/Academy/Art/Tex/m/dead_tree_trunk_02_nor.jpg"), "_AM", Setup.Tex("Assets/Academy/Art/Tex/m/dead_tree_trunk_02_arm.jpg"), "_AScale", .55f, "_ATint", C(.78f, .72f, .68f), "_ANormal", 1.6f, "_Edge", .3f, "_Rough", 1.1f);
+            Setup.Mat("Tree/Amber", "Academy/Foliage", "_BaseMap", Setup.Tex(CV + "amber_leaf_c.png"), "_BumpMap", Setup.Tex(CV + "amber_nor.png"), "_Cut", .42f, "_Through", 1.1f, "_Wind", .30f, "_Stiff", 7f, "_Up", .15f, "_ANormal", .7f, "_BaseColor", C(1f, .92f, .85f));
+            object[] G(string a, string ground) => new object[] { "_A", Setup.Tex("Assets/Academy/Art/Tex/" + a + "_c.jpg"), "_AN", Setup.Tex("Assets/Academy/Art/Tex/" + a + "_nor.jpg"), "_AM", Setup.Tex("Assets/Academy/Art/Tex/" + a + "_arm.jpg"), "_WorldGrain", 1, "ACADEMY_REST_WS", true, "_Var", 0f, "_Edge", 0f, "_M", Setup.Tex("Assets/Academy/Art/Tex/coast_sand_rocks_02_c.jpg"), "_MTint", C(.36f, .44f, .20f) };
+            Setup.Mat("Stone/GardenGround", "Academy/Stone", Setup.J(G("forrest_ground_01", null), new object[] { "_AScale", .34f, "_Macro", 1, "_MACRO", true, "_MossOn", 1, "_MOSS", true, "_Moss", .42f, "_ATint", C(.62f, .60f, .46f) }));
+            Setup.Mat("Stone/Cobbles", "Academy/StoneDeep", Setup.J(G("mossy_cobblestone", null), new object[] { "_AScale", .42f, "_MossOn", 0, "_MOSS", false, "_Disp", .13f, "_ATint", C(.95f, .93f, .9f), "_ANormal", 1.2f }));
+            var water = Setup.Mat("Fx/PoolWater", "Academy/Water"); water.CopyPropertiesFromMaterial(Setup.Get("Fx/LakeWater")); Setup.Mat("Fx/PoolWater", "Academy/Water", "_Clear", 4.5f, "_Bump", .16f, "_Shallow", C(.05f, .20f, .19f), "_Deep", C(.01f, .05f, .06f), "_GlowIn", C(0, 0, 0), "_Current", new Vector4(.2f, .8f, .22f, .9f), "_Mirror", 1f);
+            Setup.Mat("Fx/LakeWater", "Academy/Water", "_Current", new Vector4(.3f, .6f, .14f, .8f)); AssetDatabase.SaveAssets();
+        }
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Academy.EditorTools
+{
+    public static class Setup
+    {
+        const string S = "Assets/Academy/Settings/", M = "Assets/Academy/Materials/", CT = "Assets/Academy/Characters/Textures/";
+
+        public static string Define()
+        {
+            var t = NamedBuildTarget.Standalone; var d = PlayerSettings.GetScriptingDefineSymbols(t).Split(';').Where(x => x != "").ToList();
+            if (!d.Contains("VOLUMETRIC_FOG")) { d.Add("VOLUMETRIC_FOG"); PlayerSettings.SetScriptingDefineSymbols(t, string.Join(";", d)); }
+            return string.Join(";", d);
+        }
+
+Count    : 128
+Average  : 
+Sum      : 
+Maximum  : 
+Minimum  : 
+Property : 
+
+
+
+
+apply patch
+2026-12-27T10:37:12.635141Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 1 seconds
+Output:
+Failed to write file C:\Users\addu3\Desktop\wizworld\codex_work\unity\u.ps1
+
+patch: failed
+C:\Users\addu3\Desktop\wizworld\codex_work\unity\u.ps1
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Location; Get-ChildItem -Force; Get-ExecutionPolicy; [IO.File]::WriteAllText((Join-Path (Get-Location) 'check.txt'),'test'); Get-Item .\\check.txt; Get-Command powershell" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+runner error: runner pipe closed before exit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Location; Get-ChildItem -Force; Get-ExecutionPolicy; Get-Command powershell; Get-Date' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+runner error: runner pipe closed before exit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command 'Get-Location; Get-ChildItem -Force' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+Failed to create unified exec process: wait for runner spawn_ready
+2026-12-27T10:37:27.849718Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: wait for runner spawn_ready\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Date; Get-Location; Get-ChildItem -Force; Get-ExecutionPolicy' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+Failed to create unified exec process: CreateProcessWithLogonW failed: 5
+2026-12-27T10:37:32.372013Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: CreateProcessWithLogonW failed: 5\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Date; Get-Location; Get-ChildItem -Name' in C:\Users\addu3\Desktop\wizworld\WizWorld
+ exited -1 in 0ms:
+runner error: runner pipe closed before exit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command 'Get-Date; Get-ChildItem -Name; Get-ExecutionPolicy' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+runner error: runner pipe closed before exit
+
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Location; Get-ChildItem -Name; Get-ExecutionPolicy; Get-Date' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+Failed to create unified exec process: timed out after 15000ms connecting runner pipe-in
+2026-12-27T10:38:20.013856Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: timed out after 15000ms connecting runner pipe-in\")" }
+apply patch
+2026-12-27T10:38:20.966887Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 0.9 seconds
+Output:
+Failed to write file C:\Users\addu3\Desktop\wizworld\codex_work\unity\REPORT.md
+
+patch: failed
+C:\Users\addu3\Desktop\wizworld\codex_work\unity\REPORT.md
+codex
+Python isn’t available in this shell, so I’ll use the same editor bridge through PowerShell. The workspace also just stopped accepting commands and file writes. I’ll check that access is back and the source files are unchanged before editing.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Location; Get-Date; Get-ChildItem -Name; Get-ExecutionPolicy; Get-PSDrive -Name C | Select-Object Free' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+Failed to create unified exec process: CreateProcessWithLogonW failed: 5
+2026-12-27T10:38:27.416217Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: CreateProcessWithLogonW failed: 5\")" }
+apply patch
+2026-12-27T10:38:40.830739Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 1 seconds
+Output:
+Failed to write file C:\Users\addu3\Desktop\wizworld\codex_work\unity\u.ps1
+
+patch: failed
+C:\Users\addu3\Desktop\wizworld\codex_work\unity\u.ps1
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Date; Get-ChildItem -Name; Get-PSDrive -Name C | Select-Object Free; Get-ExecutionPolicy" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+Failed to create unified exec process: CreateProcessWithLogonW failed: 5
+2026-12-27T10:38:42.685781Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: CreateProcessWithLogonW failed: 5\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'C:/Users/addu3/.codex/plugins/cache/openai-bundled/computer-use/26.1218.51550/skills/computer-use/SKILL.md' -Raw; Get-PSDrive -Name C | Select-Object Free; Get-Date" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+runner error: runner pipe closed before exit
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Command python,py -ErrorAction SilentlyContinue; Get-Date; Get-ChildItem -File" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 101ms:
+runner error: runner pipe closed before exit
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Date; Get-ChildItem -Name; Get-Command python,py -ErrorAction SilentlyContinue" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+Failed to create unified exec process: timed out after 15000ms connecting runner pipe-in
+2026-12-27T10:39:57.404077Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: timed out after 15000ms connecting runner pipe-in\")" }
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+I reached the open editor through its existing bridge and confirmed it’s in edit mode with a clean scene. The Unity sources are unchanged. I’ll check their timestamps before edits and stop if another program changes them.
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+codex
+The new wall has an interlocking core, a broken crown and smaller splinters at its foot. Each piece has its own pivot for the existing break sequence. I’ve also joined the blocker to the level edges above the banks. I’ll check the first render for gaps, glare and whether the cracks read at player distance.
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a = (Resolve-Path '"'..\\..\\WizWorld\\Assets\\Academy').Path; "'$b = Join-Path $a '"'Editor\\Build'; "'$s = Join-Path $a '"'Shaders'; Get-Date; Get-ChildItem -File; Get-ChildItem ../../WizWorld/Temp/bridge; Get-Command python,py -ErrorAction SilentlyContinue" in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 0ms:
+runner error: runner pipe closed before exit
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Date; Get-ChildItem pictures; Get-ChildItem ../../WizWorld/Temp/bridge | Select-Object Name,Length,LastWriteTime; Get-Command python -ErrorAction SilentlyContinue' in C:\Users\addu3\Desktop\wizworld\codex_work\unity
+ exited -1 in 13ms:
+runner error: runner pipe closed before exit
+
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+The first render came out bright blue because Unity had saved the new material switch off. Reapplying the material brought back the dark faces. The bevels still outline nearly every piece, and a sliver on the right looks unsupported. I’ll narrow the highlights, vary the glow and seat the outer pieces into the bank.
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+web search: 
+web search: https://www.gamepressure.com/hogwarts-legacy/gfx/word/1222290921.jpg
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+2026-12-27T10:45:21.317859Z ERROR codex_core::tools::router: error=unable to locate image at `C:\Users\addu3\Desktop\wizworld\codex_work\unity\pictures\glass_3.jpg`: The system cannot find the file specified. (os error 2)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)

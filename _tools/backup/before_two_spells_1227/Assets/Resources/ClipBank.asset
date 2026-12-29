@@ -1,0 +1,550 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0aa6829df77b784fb75ee97b314390b, type: 3}
+  m_Name: ClipBank
+  m_EditorClassIdentifier: Academy::Academy.ClipBank
+  items:
+  - name: m_crouch_gestic
+    clip: {fileID: 7400000, guid: 28e31f824ea608c45ad1afa13abd8c74, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_crouch_idle
+    clip: {fileID: 7400000, guid: 2f044849303beac47ac8f6966b3448d3, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_crouch_in
+    clip: {fileID: 7400000, guid: 3b550f1bd3d2b5e4386d30202af2e141, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_crouch_out
+    clip: {fileID: 7400000, guid: 32d5b8cde90f3314a8edd6a95ae057c0, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_gestic_listen_accept_01
+    clip: {fileID: 7400000, guid: 266dfc9d930e7c44eb6fd8619a81eb16, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_gestic_listen_accept_03
+    clip: {fileID: 7400000, guid: 6696b88cdfdf4724aa3338af581107e2, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_gestic_listen_deny_03
+    clip: {fileID: 7400000, guid: cacf9e8cc209e154a8525c04992a24d5, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_gestic_listen_neutral_01
+    clip: {fileID: 7400000, guid: 23c5ebab307ae804f8a82f406771d517, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_listen_neutral_02
+    clip: {fileID: 7400000, guid: 605af90a12dd62741aabc2fdf8f72443, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_presentation_right_01
+    clip: {fileID: 7400000, guid: 8feef085b0bb134419f23a442af2d3a4, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_gestic_shrug_01
+    clip: {fileID: 7400000, guid: 48e7c4758c2b1384e9aab45f3ca632f7, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_gestic_talk_excited_01
+    clip: {fileID: 7400000, guid: 77ac59389bf5829458cdef907de70280, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_talk_nervous_01
+    clip: {fileID: 7400000, guid: 8d68b9a5bd1812e40903e884dfdcfe87, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_talk_neutral_01
+    clip: {fileID: 7400000, guid: 13049789028652a46a81ebb9e14aeb80, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_talk_neutral_05
+    clip: {fileID: 7400000, guid: 3a9edb059e499514390f25bbd1525a52, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_talk_relaxed_01
+    clip: {fileID: 7400000, guid: 937cdb62e9b7805458dd07e019deec25, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_talk_relaxed_02
+    clip: {fileID: 7400000, guid: db5c3bbd31e121744b4ca58d8604883c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_talk_sad_01
+    clip: {fileID: 7400000, guid: 3f60ed1e6914b26488c8fdaada522910, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_talk_self_assured_01
+    clip: {fileID: 7400000, guid: 7bbc436161b86ad4dbcebad8daca7ae7, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_gestic_thoughtful_01
+    clip: {fileID: 7400000, guid: c7b9c14fde0c02c459139f77d5a3ac1a, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_idle_breathe_02
+    clip: {fileID: 7400000, guid: 6345f541fcdca014c99987ddfaef5a3a, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_idle_breathe_03
+    clip: {fileID: 7400000, guid: c8c8fb19cbc016c4aa728fc4571f3b3c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_idle_cough_01
+    clip: {fileID: 7400000, guid: 3a8cf77e886d2b3418b833f6d445b77b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_idle_dust_01
+    clip: {fileID: 7400000, guid: 330ae3ddd94b9ae479f9c58627ac501c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_idle_look_around_01
+    clip: {fileID: 7400000, guid: 8e745a0b49952c74f9e56afc93e0a83d, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_idle_look_around_02
+    clip: {fileID: 7400000, guid: 0b1252db639b1b641801b3f0f161432c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_idle_look_around_03
+    clip: {fileID: 7400000, guid: fe1c22d3747bfb64aa70e73fbb826ab5, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_idle_nervous_03
+    clip: {fileID: 7400000, guid: 52a55fff3bbc39d438eb99c5541f42dc, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_idle_neutral_01
+    clip: {fileID: 7400000, guid: 6ff32acf6831bfe438d9ba375e34e448, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_idle_neutral_02
+    clip: {fileID: 7400000, guid: 4ba39a9af34d2e845a175768eff0df2c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_idle_neutral_03
+    clip: {fileID: 7400000, guid: b3473187324d0e54a8c1082d89283b0c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_listen_door
+    clip: {fileID: 7400000, guid: 6fb46e835dfa71e4bb61c97c421bd29e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_run_fast_01
+    clip: {fileID: 7400000, guid: b8ba43df5c7a0414fb80ba3af5a5ad82, type: 2}
+    speed: 5.839
+    phase: 0.7216588
+    loop: 1
+  - name: m_run_injured
+    clip: {fileID: 7400000, guid: 76d316e4bd7ed954dab73e01b914988d, type: 2}
+    speed: 3.452
+    phase: 0.26555738
+    loop: 0
+  - name: m_run_neutral
+    clip: {fileID: 7400000, guid: 9a8e2add05728434eb4badea884e6091, type: 2}
+    speed: 3.075
+    phase: 0.24858955
+    loop: 1
+  - name: m_run_slow_01
+    clip: {fileID: 7400000, guid: bab11d401a8749a42bc4ad5b392db6d1, type: 2}
+    speed: 2.411
+    phase: 0.7293273
+    loop: 1
+  - name: m_run_start
+    clip: {fileID: 7400000, guid: 51acb2430b7de0a44a0ae898bd8d3227, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_run_stop
+    clip: {fileID: 7400000, guid: cc26b81e71f302f428ec6df35882fd42, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_run_to_walk
+    clip: {fileID: 7400000, guid: 6a01d5e3a98bef049aa520749f6228e9, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_sit_chair_breathe_01
+    clip: {fileID: 7400000, guid: 8da2b4523582aad4d8a488c69c7575ee, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_sit_chair_gestic_thoughtful
+    clip: {fileID: 7400000, guid: 1df36912eb106244d8a95d8720b22c68, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_sit_chair_idle_look_around
+    clip: {fileID: 7400000, guid: 95d37c00e84165d42b8cd37bed2b5390, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_sit_chair_idle_neutral_01
+    clip: {fileID: 7400000, guid: bb7a24b9af77990499131191977f3e72, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_sit_chair_idle_relaxed_01
+    clip: {fileID: 7400000, guid: 5b1d4da24601d5e4c9a4f15aec928da9, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: m_sit_down_chair_01
+    clip: {fileID: 7400000, guid: 149d2e76d3928ac46bf07d555cade927, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_sit_stand_up_chair_01
+    clip: {fileID: 7400000, guid: c7b7a417e91893148b86807079f45ebc, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_try_door_inwards
+    clip: {fileID: 7400000, guid: 8c36ea7afada11a45a0d3d8306ffe1b1, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_turn_left_180
+    clip: {fileID: 7400000, guid: e31d0c038b69dfe40873a49dac760292, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_turn_left_90
+    clip: {fileID: 7400000, guid: bc495479ec1693744950837e2b517b6b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_turn_right_180
+    clip: {fileID: 7400000, guid: b982c1a64d2613b43b3d32063145ceab, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_turn_right_90
+    clip: {fileID: 7400000, guid: 2853b38b473ba3f4990af9a789d85145, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_walk_bruised
+    clip: {fileID: 7400000, guid: 1c95e4505e95aae4abd3d42073ac4b0e, type: 2}
+    speed: 0.713
+    phase: 0.21784931
+    loop: 1
+  - name: m_walk_fast_01
+    clip: {fileID: 7400000, guid: 192ed4662e6c9cd499b4296aead946c0, type: 2}
+    speed: 1.495
+    phase: 0.73849195
+    loop: 1
+  - name: m_walk_neutral
+    clip: {fileID: 7400000, guid: 25992d824ed44704cbd487448232a5bf, type: 2}
+    speed: 1.402
+    phase: 0.23232935
+    loop: 1
+  - name: m_walk_neutral_02
+    clip: {fileID: 7400000, guid: 54ac60bd03cc30144af7097ab46c822d, type: 2}
+    speed: 1.348
+    phase: 0.26235262
+    loop: 1
+  - name: m_walk_slow_01
+    clip: {fileID: 7400000, guid: 6cdd8b97242e10f48b423506759da43d, type: 2}
+    speed: 0.821
+    phase: 0.2839055
+    loop: 1
+  - name: m_walk_start
+    clip: {fileID: 7400000, guid: b43296ecdeb54444c9ff23c3ba549c0e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_walk_stop
+    clip: {fileID: 7400000, guid: 07532d3342b36674f9648d3a8ac75994, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_walk_to_run
+    clip: {fileID: 7400000, guid: 4db22675949838744b8cf16f89cbdd91, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: m_wave_01
+    clip: {fileID: 7400000, guid: 70f884cceaf2d77419eef3a6a7b39d1e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Walk_Loop
+    clip: {fileID: 7400000, guid: 53e64de30a0f0974e8e87d0fd96275b9, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Sprint_Loop
+    clip: {fileID: 7400000, guid: a840aacc0c075854fa9c29f9ac31100c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Spell_Simple_Shoot
+    clip: {fileID: 7400000, guid: d2d9ad70ebf436c458d9981e00b0c21b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Spell_Simple_Shoot_M
+    clip: {fileID: 7400000, guid: 8ec3d45d280555f48b4d7de7524ff0fe, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Spell_Simple_Idle_Loop
+    clip: {fileID: 7400000, guid: 4a5b9f54831a45a45a1f869e18adc1ce, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Spell_Simple_Idle_Loop_M
+    clip: {fileID: 7400000, guid: 34a56d59647d2f04ab1a97f7e0121815, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Spell_Simple_Exit
+    clip: {fileID: 7400000, guid: de2d777ddacec694ba43af206f6016b8, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Spell_Simple_Exit_M
+    clip: {fileID: 7400000, guid: 6cf3aa4d05c6853409c7525522159c1e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Spell_Simple_Enter
+    clip: {fileID: 7400000, guid: 35b0ed3165be1f14c933f16534382111, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Spell_Simple_Enter_M
+    clip: {fileID: 7400000, guid: 1a413acbd7cfc18428e28cc075277b31, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Sitting_Talking_Loop
+    clip: {fileID: 7400000, guid: be3faf7b2c03a514ab2007c1a2447e07, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Sitting_Idle_Loop
+    clip: {fileID: 7400000, guid: c1fb1eb1f8d9bc5458b13cac18b722bd, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Roll
+    clip: {fileID: 7400000, guid: b79ccc0b12aa2ba48a2f2e59e04140a5, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Push_Loop
+    clip: {fileID: 7400000, guid: 8551b99dcab32f847bcde121b694040b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_PickUp_Table
+    clip: {fileID: 7400000, guid: 3d77150c0c5ba484c942df3622800bb6, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_PickUp_Table_M
+    clip: {fileID: 7400000, guid: 35b34fc954e06c64aab2017d5874ce95, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Jump_Start
+    clip: {fileID: 7400000, guid: ca40c5fa77917574db140af90e5b5d09, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Jump_Loop
+    clip: {fileID: 7400000, guid: f695e9c373355f342a1d1cdef64720a8, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Jump_Land
+    clip: {fileID: 7400000, guid: 2f676e93a5c65154e897da512f790a94, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Jog_Fwd_Loop
+    clip: {fileID: 7400000, guid: da16836ba24d0f94ba090e664da88f35, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Interact
+    clip: {fileID: 7400000, guid: af1378fd0c60c6643b0ee82412861bab, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Interact_M
+    clip: {fileID: 7400000, guid: 19c99ff41ce657645b7c5366b6bccc46, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Idle_Torch_Loop
+    clip: {fileID: 7400000, guid: ded97c66628fa0b4a8d35d07401ab21b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Idle_Loop
+    clip: {fileID: 7400000, guid: 057db33d0e6a07b40a7cb8467630458b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Hit_Head
+    clip: {fileID: 7400000, guid: fc2335cbe12ead34d830828348d9413c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Hit_Chest
+    clip: {fileID: 7400000, guid: 9eb8cfe89377d2543b4a62e1a43c4477, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Fixing_Kneeling
+    clip: {fileID: 7400000, guid: ad0a68e9567c38944a005a8d1b5b793c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Crouch_Idle_Loop
+    clip: {fileID: 7400000, guid: 493184064ebca174193bc286b846b0e5, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Crouch_Fwd_Loop
+    clip: {fileID: 7400000, guid: f08b84bff226ad44692a31ede0462e7b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Yes
+    clip: {fileID: 7400000, guid: 340b1d86e13e58843811fc8d01173afb, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Shield_OneShot
+    clip: {fileID: 7400000, guid: 7f00b564a4df4aa4aba046d027b4528e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Shield_OneShot_M
+    clip: {fileID: 7400000, guid: a287e961fa796fe4b8800eaa0991928e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_OverhandThrow
+    clip: {fileID: 7400000, guid: 458c382d6edaa024a8dc1bf3fa1b15f0, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_LayToIdle
+    clip: {fileID: 7400000, guid: 5531ab2cb194e8c4e9452304ca1f75cf, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Idle_Shield_Loop
+    clip: {fileID: 7400000, guid: 5cc300f36debda14a8965bd268baaccf, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Idle_Shield_Loop_M
+    clip: {fileID: 7400000, guid: e196c2c536cd6ce429861864add6540c, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Idle_Shield_Break
+    clip: {fileID: 7400000, guid: 88abc9186c4e2564981f5978baf16abb, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Idle_No_Loop
+    clip: {fileID: 7400000, guid: 4fe004311de58a842a1c938900a90dd3, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Idle_Lantern_Loop
+    clip: {fileID: 7400000, guid: 91e8648238f8b5949b94bca5a3aab9c7, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Idle_Lantern_Loop_M
+    clip: {fileID: 7400000, guid: 6eedab5063a2a8446a1d2c3d2e7685c8, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Idle_FoldArms_Loop
+    clip: {fileID: 7400000, guid: e2b93c29497df0c44abadb7056ed2a0e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 1
+  - name: q_Hit_Knockback
+    clip: {fileID: 7400000, guid: cb5150eed4ef3984e9a8032620bed67b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Consume
+    clip: {fileID: 7400000, guid: 06a28880e6fcef4439816b253e9bb15e, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_ClimbUp_1m_RM
+    clip: {fileID: 7400000, guid: f5211491a75c3754b8eda25f87eab5de, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Chest_Open
+    clip: {fileID: 7400000, guid: ddf0f5ed8d0d7d64c8a63a78739a5f8b, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  - name: q_Chest_Open_M
+    clip: {fileID: 7400000, guid: 3131ceb97b5bef3449bfa65491e6b560, type: 2}
+    speed: 0
+    phase: 0
+    loop: 0
+  upper: {fileID: 31900000, guid: 443b5891dea38894a8da3dbde80f87a3, type: 2}
+  rightArm: {fileID: 31900000, guid: a2e904c67a5b5154a8b5bf1ef7ffa1c4, type: 2}
+  leftArm: {fileID: 31900000, guid: 04bc76fb36e79df4cb5d7812b1595fce, type: 2}
+  rightFingers: {fileID: 31900000, guid: 8da36755201c4dc4b82c8defc8fabfa9, type: 2}
+  leftFingers: {fileID: 31900000, guid: 50b164148798e02458042b3313f2f2a3, type: 2}

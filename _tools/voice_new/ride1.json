@@ -1,0 +1,14 @@
+[
+ {
+  "speaker": "Professor",
+  "text": "So this is the one who's starting late.",
+  "start": 0.0,
+  "end": 3.1
+ },
+ {
+  "speaker": "Pell",
+  "text": "Late, yes. Slow, no. You'd be surprised.",
+  "start": 3.1,
+  "end": 7.0
+ }
+]

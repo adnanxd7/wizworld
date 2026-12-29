@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mortar
+  m_Shader: {fileID: 4800000, guid: f561a25adf762c84fa609006a55ccac3, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - ACADEMY_REST_WS
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _A:
+        m_Texture: {fileID: 2800000, guid: 71930682eaf36f948ac34a1a0bbee2fd, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AM:
+        m_Texture: {fileID: 2800000, guid: afdc98d2ab523604e88bb204b6b7b1f4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AN:
+        m_Texture: {fileID: 2800000, guid: 64ebbb99685d81c4f8fe1cb5d48ab5ec, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _B:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BM:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BN:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Carve:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _M:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ANormal: 1
+    - _AScale: 0.6
+    - _BScale: 0.4
+    - _CarveStr: 1
+    - _Carved: 0
+    - _Edge: 0
+    - _Glow: 0
+    - _Ground: 0
+    - _MScale: 0.8
+    - _Macro: 0
+    - _MacroScale: 0.18
+    - _Moss: 0.4
+    - _MossOn: 0
+    - _MossUp: 1
+    - _Rough: 1
+    - _Shift: 0
+    - _Var: 0
+    - _Wet: 0
+    - _WetY: -1000
+    - _WorldGrain: 1
+    m_Colors:
+    - _ATint: {r: 0.3, g: 0.28, b: 0.25, a: 1}
+    - _BSlope: {r: 0.62, g: 0.86, b: 0, a: 0}
+    - _BTint: {r: 1, g: 1, b: 1, a: 1}
+    - _CarveGlow: {r: 0, g: 0, b: 0, a: 0}
+    - _DirtTint: {r: 0.31999996, g: 0.28999996, b: 0.24999997, a: 1}
+    - _GlowColor: {r: 3, g: 1.9, b: 0.6, a: 1}
+    - _MTint: {r: 1, g: 1, b: 1, a: 1}
+    - _TintHi: {r: 1.12, g: 1.08, b: 1, a: 1}
+    - _TintLo: {r: 0.72, g: 0.7, b: 0.68, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

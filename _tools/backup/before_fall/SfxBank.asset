@@ -1,0 +1,447 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c0fd3324622fe248b0e0109c7553c89, type: 3}
+  m_Name: SfxBank
+  m_EditorClassIdentifier: Academy::Academy.SfxBank
+  entries:
+  - name: aperis_cast
+    clips:
+    - {fileID: 8300000, guid: 09250848daf9f084b87629c1ad43a13d, type: 3}
+    volume: 0.55
+    pitchSpread: 0.015
+    near: 4
+    far: 45
+  - name: beast_growl
+    clips:
+    - {fileID: 8300000, guid: b4449b78cb3e067478f11e3a560ceabe, type: 3}
+    - {fileID: 8300000, guid: 0b04d16ea46258148a4039e89b4e4c56, type: 3}
+    - {fileID: 8300000, guid: e1b9ac2815bbad64f9627978339c2e6b, type: 3}
+    volume: 0.85
+    pitchSpread: 0.05
+    near: 5
+    far: 60
+  - name: beast_roar
+    clips:
+    - {fileID: 8300000, guid: 0d7c0c1c65649b44aac593078db72e43, type: 3}
+    - {fileID: 8300000, guid: ed747c5539c5ef642b1f6965c201210f, type: 3}
+    volume: 1
+    pitchSpread: 0.03
+    near: 8
+    far: 90
+  - name: beast_step
+    clips:
+    - {fileID: 8300000, guid: d1bccfea664550241bcd47ff1d329550, type: 3}
+    - {fileID: 8300000, guid: e5a16eaef9f17c440a43b1c55085eedd, type: 3}
+    - {fileID: 8300000, guid: 2d40ab7530148cb4db0c59024330c5af, type: 3}
+    - {fileID: 8300000, guid: 5fb42e07910fbff439c5e1bd10facbfb, type: 3}
+    volume: 0.62
+    pitchSpread: 0.08
+    near: 3
+    far: 40
+  - name: birds
+    clips:
+    - {fileID: 8300000, guid: d26207025ceb68843a32fe7aaff912ec, type: 3}
+    volume: 0.6
+    pitchSpread: 0.05
+    near: 14
+    far: 160
+  - name: bolt_fly
+    clips:
+    - {fileID: 8300000, guid: f7055a19fd718f641beb2fec647cfa23, type: 3}
+    - {fileID: 8300000, guid: 93186191f57c16442860d79eb8746d63, type: 3}
+    - {fileID: 8300000, guid: 3b7cff85d7cb4de46b41d1bb5ce045b2, type: 3}
+    volume: 0.42
+    pitchSpread: 0.06
+    near: 3
+    far: 40
+  - name: cloth_roll
+    clips:
+    - {fileID: 8300000, guid: 41a413661174ea44e990017d72008475, type: 3}
+    - {fileID: 8300000, guid: ed77926ceb1eaad409a74167acc891ec, type: 3}
+    volume: 0.5
+    pitchSpread: 0.06
+    near: 1.5
+    far: 14
+  - name: cloth_step
+    clips:
+    - {fileID: 8300000, guid: fd5053a0d28311544910ec6bdbf9a060, type: 3}
+    - {fileID: 8300000, guid: d407fa00d49ed0b4992492ac2c246943, type: 3}
+    - {fileID: 8300000, guid: c000ed842be7eee49b778fa6fa0e35ab, type: 3}
+    - {fileID: 8300000, guid: 35710a067bf6cad4fad3b1bd9d532b05, type: 3}
+    volume: 0.2
+    pitchSpread: 0.1
+    near: 1.2
+    far: 12
+  - name: coach_break
+    clips:
+    - {fileID: 8300000, guid: ab0acfbb4538f384b8804ab33aff1264, type: 3}
+    volume: 1
+    pitchSpread: 0.02
+    near: 12
+    far: 120
+  - name: crash
+    clips:
+    - {fileID: 8300000, guid: c832ec4b014ac804e9a1066d2ef20f41, type: 3}
+    volume: 1
+    pitchSpread: 0
+    near: 12
+    far: 120
+  - name: crystal_hum
+    clips:
+    - {fileID: 8300000, guid: 5739726d4d7538f43b20813dba3bc250, type: 3}
+    volume: 0.2
+    pitchSpread: 0.02
+    near: 1.4
+    far: 11
+  - name: deep_move
+    clips:
+    - {fileID: 8300000, guid: 11e9e3501e7c4e049b0d149cecd5c392, type: 3}
+    volume: 1
+    pitchSpread: 0
+    near: 12
+    far: 90
+  - name: dragon_far
+    clips:
+    - {fileID: 8300000, guid: ff3b4c9fa1f8adc478f8fc672c815748, type: 3}
+    volume: 0.85
+    pitchSpread: 0.02
+    near: 60
+    far: 500
+  - name: dragon_fire
+    clips:
+    - {fileID: 8300000, guid: c949f081b7afb894dafa7a534e6d12e1, type: 3}
+    - {fileID: 8300000, guid: acffb10a294cf1647938dffa600d68b6, type: 3}
+    - {fileID: 8300000, guid: d0529f8363799c04ea16541b48caa848, type: 3}
+    volume: 1
+    pitchSpread: 0.03
+    near: 30
+    far: 400
+  - name: dragon_inhale
+    clips:
+    - {fileID: 8300000, guid: 62950e74d3144b84d971ce2a493d7ae9, type: 3}
+    volume: 0.9
+    pitchSpread: 0.03
+    near: 30
+    far: 400
+  - name: dragon_roar
+    clips:
+    - {fileID: 8300000, guid: 7ee0ceb6835104d4c913eab0ee953f8f, type: 3}
+    - {fileID: 8300000, guid: da836dd5ab36a384395de96d60987e18, type: 3}
+    volume: 1
+    pitchSpread: 0.03
+    near: 30
+    far: 400
+  - name: dragon_wing
+    clips:
+    - {fileID: 8300000, guid: 2db3b88c0a87acf4e9f51c6082996108, type: 3}
+    - {fileID: 8300000, guid: 5b1e0ec8ba0d8b44ca988c7847848bf3, type: 3}
+    - {fileID: 8300000, guid: 1ee3b3bd08fc3564f87b6a0c3c51fdc7, type: 3}
+    volume: 0.8
+    pitchSpread: 0.06
+    near: 14
+    far: 170
+  - name: drip
+    clips:
+    - {fileID: 8300000, guid: 6e6ccdf2a9ed9b9449c47543434ad234, type: 3}
+    - {fileID: 8300000, guid: e66ba605e34ca98439f3a1913f637b54, type: 3}
+    - {fileID: 8300000, guid: 75217031be21fa246b101465ff58e4d0, type: 3}
+    - {fileID: 8300000, guid: c43daf6201ff3854cb27e17d6318a382, type: 3}
+    - {fileID: 8300000, guid: 3d58e1e13b8c76441bc505dc7f498603, type: 3}
+    - {fileID: 8300000, guid: d233bbd4b4f895349903eae847379fc8, type: 3}
+    volume: 0.55
+    pitchSpread: 0.22
+    near: 3.5
+    far: 45
+  - name: fizzle
+    clips:
+    - {fileID: 8300000, guid: 03b0e243bfee31f4c94d3bb4cadc6665, type: 3}
+    volume: 0.4
+    pitchSpread: 0.08
+    near: 2.5
+    far: 30
+  - name: land
+    clips:
+    - {fileID: 8300000, guid: 5f0ce8567ffb8c345bcbbb7a66f4c9af, type: 3}
+    - {fileID: 8300000, guid: 761fe75d01727534492a19114930fa16, type: 3}
+    volume: 0.6
+    pitchSpread: 0.06
+    near: 2
+    far: 24
+  - name: lantern_off
+    clips:
+    - {fileID: 8300000, guid: c172e78d1a6a8a34183155dff34d36c6, type: 3}
+    volume: 0.45
+    pitchSpread: 0.04
+    near: 1.5
+    far: 14
+  - name: lantern_on
+    clips:
+    - {fileID: 8300000, guid: 13aba84a3d444b8438a3af853046c3e8, type: 3}
+    volume: 0.5
+    pitchSpread: 0.04
+    near: 1.5
+    far: 14
+  - name: loop_cave
+    clips:
+    - {fileID: 8300000, guid: 2424874e59ae8c14d98ca0f3669535ed, type: 3}
+    - {fileID: 8300000, guid: 014b621d66d837847a8d7717a350c160, type: 3}
+    volume: 0.6
+    pitchSpread: 0
+    near: 1
+    far: 10
+  - name: loop_coach
+    clips:
+    - {fileID: 8300000, guid: 91bda9217f852de4aac7425a3fb4315a, type: 3}
+    volume: 0.55
+    pitchSpread: 0
+    near: 1
+    far: 10
+  - name: loop_flight
+    clips:
+    - {fileID: 8300000, guid: cda4da80cee730c4097b078e5ebc963a, type: 3}
+    volume: 0.62
+    pitchSpread: 0
+    near: 1
+    far: 10
+  - name: loop_garden
+    clips:
+    - {fileID: 8300000, guid: bdffd1962809474489ca9e5e25bc04c4, type: 3}
+    volume: 0.55
+    pitchSpread: 0
+    near: 1
+    far: 10
+  - name: loop_lake
+    clips:
+    - {fileID: 8300000, guid: 120b0d82663bf944dbc53f979cf6df52, type: 3}
+    volume: 0.5
+    pitchSpread: 0
+    near: 6
+    far: 40
+  - name: loop_passage
+    clips:
+    - {fileID: 8300000, guid: bd62f3bd17929254899bac4818149ef7, type: 3}
+    volume: 0.5
+    pitchSpread: 0
+    near: 1
+    far: 10
+  - name: loop_ward
+    clips:
+    - {fileID: 8300000, guid: 5bb614d4bcebe80479342a3f5bcfcc71, type: 3}
+    volume: 0.45
+    pitchSpread: 0
+    near: 2.5
+    far: 26
+  - name: loop_wind
+    clips:
+    - {fileID: 8300000, guid: 7cc4fae265de88646a825996fdd041fa, type: 3}
+    - {fileID: 8300000, guid: fda68000f3f69e147b3c1972d65c22c1, type: 3}
+    - {fileID: 8300000, guid: 356f26aca361e104396a9539a9ac8465, type: 3}
+    volume: 0.5
+    pitchSpread: 0
+    near: 1
+    far: 10
+  - name: mend_rumble
+    clips:
+    - {fileID: 8300000, guid: 27b529cb2a08f7541aebf7a7f00e4bde, type: 3}
+    volume: 0.95
+    pitchSpread: 0
+    near: 8
+    far: 80
+  - name: music_cave
+    clips:
+    - {fileID: 8300000, guid: 349628be10304e643a2f78ee3bf645e1, type: 3}
+    volume: 0.5
+    pitchSpread: 0.03
+    near: 2.5
+    far: 30
+  - name: music_flight
+    clips:
+    - {fileID: 8300000, guid: d844ed7678c85ac41ab7c50c98780b58, type: 3}
+    volume: 0.5
+    pitchSpread: 0.03
+    near: 2.5
+    far: 30
+  - name: music_garden
+    clips:
+    - {fileID: 8300000, guid: 62968e984e9d50a4985c91a47142804b, type: 3}
+    volume: 0.5
+    pitchSpread: 0.03
+    near: 2.5
+    far: 30
+  - name: music_mend
+    clips:
+    - {fileID: 8300000, guid: 9b2e3ad96493f07428dc3f909b07268a, type: 3}
+    volume: 0.5
+    pitchSpread: 0.03
+    near: 2.5
+    far: 30
+  - name: pickup
+    clips:
+    - {fileID: 8300000, guid: 6697cdebb1d27394cb7a5cf22a677c9f, type: 3}
+    - {fileID: 8300000, guid: 6129664ba320fa54dbf5d1045360036b, type: 3}
+    volume: 0.38
+    pitchSpread: 0.04
+    near: 2
+    far: 16
+  - name: restora_cast
+    clips:
+    - {fileID: 8300000, guid: 1a195509a2d48124596c7b24d269cc89, type: 3}
+    volume: 0.62
+    pitchSpread: 0.015
+    near: 4
+    far: 50
+  - name: shield_break
+    clips:
+    - {fileID: 8300000, guid: 51f564d4b286ac247a40e19910fc6962, type: 3}
+    volume: 1
+    pitchSpread: 0
+    near: 10
+    far: 90
+  - name: shield_crack
+    clips:
+    - {fileID: 8300000, guid: be53fc4d4257e1640b7705db066de7f7, type: 3}
+    - {fileID: 8300000, guid: 8d69768f71fe3be41960a32a87c09700, type: 3}
+    - {fileID: 8300000, guid: a1a1e4ba005cb5c448609c9a7518670a, type: 3}
+    volume: 0.85
+    pitchSpread: 0.05
+    near: 6
+    far: 70
+  - name: shield_hit
+    clips:
+    - {fileID: 8300000, guid: 3fe12cbd565852648ac8294e762eac2c, type: 3}
+    - {fileID: 8300000, guid: 67f2cea5dd0796c45b198298a214e1d1, type: 3}
+    - {fileID: 8300000, guid: 82fc6a172ed033a4e8e6f8a692efb748, type: 3}
+    volume: 0.9
+    pitchSpread: 0.04
+    near: 6
+    far: 70
+  - name: shield_up
+    clips:
+    - {fileID: 8300000, guid: 8b8f55bedd4f1544eaa46635dbd2fb7c, type: 3}
+    volume: 0.62
+    pitchSpread: 0
+    near: 5
+    far: 60
+  - name: spell_hit
+    clips:
+    - {fileID: 8300000, guid: 9d0b88ea6b95eb74cb1ea5b820b26183, type: 3}
+    - {fileID: 8300000, guid: fee5cc79767a7fb4faf3d49176d6b1bc, type: 3}
+    - {fileID: 8300000, guid: 453b4b752aad7f541ae5ba8233c29077, type: 3}
+    volume: 0.7
+    pitchSpread: 0.05
+    near: 5
+    far: 60
+  - name: step_grass
+    clips:
+    - {fileID: 8300000, guid: 4fe217964ab465a45a78d6fcec1b33af, type: 3}
+    - {fileID: 8300000, guid: 65e12b5e679c3dc47b78640dfde6dfce, type: 3}
+    - {fileID: 8300000, guid: 45af31c93dfdb90408a04ede58d91152, type: 3}
+    - {fileID: 8300000, guid: 2debe5e6ad02667408272190aea9170d, type: 3}
+    - {fileID: 8300000, guid: 52d7eac860d066543a973c2722d02bc6, type: 3}
+    - {fileID: 8300000, guid: fd07efa289372b94eaef71b7aaf59a3a, type: 3}
+    - {fileID: 8300000, guid: a940d01504f79af49b6ed72e95f5e588, type: 3}
+    - {fileID: 8300000, guid: 0611cc06f1bc2a24f812a6dfe93dd692, type: 3}
+    volume: 0.42
+    pitchSpread: 0.1
+    near: 1.5
+    far: 18
+  - name: step_gravel
+    clips:
+    - {fileID: 8300000, guid: 7e0ffe00ca9d0614899af6f0047a7a71, type: 3}
+    - {fileID: 8300000, guid: 1c2013d174a0920498811f0e4f1fe884, type: 3}
+    - {fileID: 8300000, guid: 850fc47fe9dacb744b7dfc806af8f9ab, type: 3}
+    - {fileID: 8300000, guid: db2f2526d01c8de4fa6dc2f621a7e738, type: 3}
+    - {fileID: 8300000, guid: 5e630e274e041424f840c84fbfcab9b4, type: 3}
+    - {fileID: 8300000, guid: 8726a7ffba8720b49a50973315750b94, type: 3}
+    volume: 0.38
+    pitchSpread: 0.08
+    near: 1.6
+    far: 24
+  - name: step_stone
+    clips:
+    - {fileID: 8300000, guid: 99d91616d91b9a04cadc405e99d7f507, type: 3}
+    - {fileID: 8300000, guid: f589d1c0643f551498026d7e2eb314e5, type: 3}
+    - {fileID: 8300000, guid: c3ef713a644209347a02a91f4382e56e, type: 3}
+    - {fileID: 8300000, guid: 9b14d8c5a4de7dd4e84cc50e6b277a87, type: 3}
+    - {fileID: 8300000, guid: 7467fe074e69f63408c1aa8b4e6792fe, type: 3}
+    - {fileID: 8300000, guid: 6bdbcebf65b36ba419de6583724c6882, type: 3}
+    volume: 0.42
+    pitchSpread: 0.07
+    near: 1.6
+    far: 26
+  - name: step_water
+    clips:
+    - {fileID: 8300000, guid: 12792336442de944ca4dba143185af39, type: 3}
+    - {fileID: 8300000, guid: 876b7c18f61df9849b709e085324444c, type: 3}
+    - {fileID: 8300000, guid: bdd7c25c518673f4a8021db7cd799fce, type: 3}
+    - {fileID: 8300000, guid: 122ae110a88818846bf713f029fe7f6b, type: 3}
+    - {fileID: 8300000, guid: 2e46c47315e270a4cb78502408266b2c, type: 3}
+    volume: 0.3
+    pitchSpread: 0.1
+    near: 1.6
+    far: 24
+  - name: stone_fall
+    clips:
+    - {fileID: 8300000, guid: c71def9dd458eaa44bc66f0560cb54be, type: 3}
+    - {fileID: 8300000, guid: bd486230b94a83a488d0bb2ef9a231dd, type: 3}
+    - {fileID: 8300000, guid: c2fb2bf72c768734bb206f25146631b8, type: 3}
+    - {fileID: 8300000, guid: f4a04e9a418078148aae73109f1d5bd7, type: 3}
+    - {fileID: 8300000, guid: 8f965e523ba383b47a77ab41fa0c4674, type: 3}
+    volume: 0.55
+    pitchSpread: 0.1
+    near: 5
+    far: 60
+  - name: stone_set
+    clips:
+    - {fileID: 8300000, guid: dc3a2befc16ae3e4085043a83b9b0c6d, type: 3}
+    - {fileID: 8300000, guid: 2321921ce4ef37d4288f0b7c2019b4e1, type: 3}
+    - {fileID: 8300000, guid: a56fa5f9ffd66bd4d9a9810e1c1d7001, type: 3}
+    - {fileID: 8300000, guid: fcab46a4fe5e9104e9888f192a669036, type: 3}
+    - {fileID: 8300000, guid: 443b0b8041fdccb4fb1e4db5aaa2359e, type: 3}
+    - {fileID: 8300000, guid: 51e528c1c6444ae4d8f16c2c7db62183, type: 3}
+    - {fileID: 8300000, guid: dfb17c2a4a2e68142b4d76bb81e02a40, type: 3}
+    - {fileID: 8300000, guid: ff82957e34e1b1d468e70d8d0d0439fd, type: 3}
+    - {fileID: 8300000, guid: 5c0edb637f161a04e807536fc2542352, type: 3}
+    volume: 0.7
+    pitchSpread: 0.14
+    near: 5
+    far: 60
+  - name: ui_spell
+    clips:
+    - {fileID: 8300000, guid: e4dcea5e97e1bd84ea4c3b533aa4647e, type: 3}
+    volume: 0.4
+    pitchSpread: 0
+    near: 1
+    far: 10
+  - name: wand_swish
+    clips:
+    - {fileID: 8300000, guid: e363606113fcae34aac7fe0de0611edc, type: 3}
+    - {fileID: 8300000, guid: d4d4cdfdbc520034ba6c0a125465d545, type: 3}
+    - {fileID: 8300000, guid: d99885b2ee136a146ac62aaf1cacea00, type: 3}
+    volume: 0.28
+    pitchSpread: 0.08
+    near: 1.5
+    far: 16
+  - name: ward_turn
+    clips:
+    - {fileID: 8300000, guid: 46ac3de3f5d7e114ea8c79754f8c0045, type: 3}
+    volume: 0.75
+    pitchSpread: 0
+    near: 5
+    far: 60
+  - name: wreck_settle
+    clips:
+    - {fileID: 8300000, guid: 447d9051620047a4fbb21e76796992b3, type: 3}
+    volume: 0.75
+    pitchSpread: 0
+    near: 12
+    far: 120

@@ -1,0 +1,26 @@
+[
+ {
+  "speaker": "Pell",
+  "text": "Wait, wait. Oh, thank goodness. Room for one more?",
+  "start": 0.0,
+  "end": 5.2
+ },
+ {
+  "speaker": "Professor",
+  "text": "Pell, you look dreadful. What's happened?",
+  "start": 5.2,
+  "end": 10.0
+ },
+ {
+  "speaker": "Pell",
+  "text": "Not here. Please, can we just go?",
+  "start": 10.0,
+  "end": 13.2
+ },
+ {
+  "speaker": "Professor",
+  "text": "Well, get in then, before the fog changes its mind.",
+  "start": 13.2,
+  "end": 17.0
+ }
+]

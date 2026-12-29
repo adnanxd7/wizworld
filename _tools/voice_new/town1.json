@@ -1,0 +1,32 @@
+[
+ {
+  "speaker": "Professor",
+  "text": "Easy with that wand. It isn't a stick.",
+  "start": 0.0,
+  "end": 3.9
+ },
+ {
+  "speaker": "Student",
+  "text": "Sorry, sir. It feels, I don't know, like it was always mine.",
+  "start": 4.0,
+  "end": 9.8
+ },
+ {
+  "speaker": "Professor",
+  "text": "Does it? Hmm. That took me about two years.",
+  "start": 10.0,
+  "end": 14.5
+ },
+ {
+  "speaker": "Student",
+  "text": "Is that good?",
+  "start": 14.5,
+  "end": 15.9
+ },
+ {
+  "speaker": "Professor",
+  "text": "It's unusual. Let's leave it at that for now.",
+  "start": 16.0,
+  "end": 20.0
+ }
+]

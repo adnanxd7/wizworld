@@ -1,0 +1,209 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Academy
+{
+    /// <summary>How the story begins: a carriage flies between mountains above a sea of clouds, the academy shows far away, and something follows. Everything is worked out from one clock, so any moment can be looked at.</summary>
+    [DefaultExecutionOrder(40)]
+    public class Flight : MonoBehaviour
+    {
+        public static bool On; public static Flight I; public const float Far = 5000;       // while it runs, the level takes its light from here
+        public Transform coach, mid, clouds, shieldBall; public Transform[] sails = new Transform[0], wheels = new Transform[0], birds = new Transform[0], planks = new Transform[0]; public Drake drake; public Actor student, teacher; public Renderer shield; public Light shieldLight, inside; public Material sky; public GameObject land; public Texture reflections; public DragonFire fire; public ParticleSystem puffs; public Quaternion sunTurn = Quaternion.identity;
+        [NonSerialized] public float T; [NonSerialized] public bool done; Material oldSky; float oldFar, oldNear, shieldUp, shieldWant, hitT = 99, wind; Vector3 hitAt; Quaternion drakeTurn = Quaternion.identity; MaterialPropertyBlock mp; Vector3 s0, t0; AudioSource air, creak, tune; GameObject box; float beatWas; bool torn, wheelOff; Hints h; CamRig rig; float jolt;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { On = false; I = null; Shader.SetGlobalVector("_AStage", Vector4.zero); }
+        void Awake() { I = this; if (!On) Show(false); }
+        /// <summary>Everything the flight needs, once, so that it can be made ready.</summary>
+        public void ShowAll() => Show(true);
+        void Show(bool on) { land.SetActive(on); foreach (Transform t in transform) if (t != land.transform) t.gameObject.SetActive(on); }
+        // ---------------------------------------------------------------- where everything is at a moment
+        static float K(float t, params float[] k)
+        {
+            var n = k.Length / 2; if (t <= k[0]) return k[1]; if (t >= k[2 * n - 2]) return k[2 * n - 1]; var i = 0; while (k[2 * i + 2] < t) i++; float a = k[2 * i], b = k[2 * i + 2], u = (t - a) / (b - a); float S(int j) { if (j <= 0) return (k[3] - k[1]) / (k[2] - k[0]); if (j >= n - 1) return (k[2 * n - 1] - k[2 * n - 3]) / (k[2 * n - 2] - k[2 * n - 4]); return (k[2 * j + 3] - k[2 * j - 1]) / (k[2 * j + 2] - k[2 * j - 2]); }
+            float m0 = S(i) * (b - a), m1 = S(i + 1) * (b - a), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * k[2 * i + 1] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * k[2 * i + 3] + (u3 - u2) * m1;
+        }
+        public const float End = 64;
+        static float Along(float t) => K(t, 0, -330, 10, -102, 20, 126, 30, 354, 39, 560, 46, 752, 50, 880, 54, 1018, 58, 1165, 61, 1278, End, 1391);
+        static float Side(float t) => K(t, 0, 0, 44, 0, 47, 9, 50, -9, 53, 5, 55.6f, 2, 58, -5, 61, 3, End, 0);
+        static float High(float t) => K(t, 0, 2, 8, -1, 16, 1, 24, -1, 32, 1, 40, 0, 46, 4, 50, 0, 54, 5, 55.8f, 4, 57.5f, -6, 59.5f, -7, 62, -20, End, -34);
+        // the fire chase is put in between: while it runs, T stands still and L counts instead (leg 1 at T = 50.2, leg 2 at T = 52)
+        static int leg; static float L; public const float Beat1 = 9.3f / 22, L1 = 36 * Beat1, L2 = 8 * Beat1; const float C1 = 50.2f, C2 = 52; float late;       // late = how much the chase has added
+        static float FSide(float f) => K(f, 0, 0, 2.0f, 1, 3.5f, -14, 5.0f, -13, 6.9f, 7, 8.2f, 13, 9.4f, 9, 10.8f, -5, 12.2f, -13, 13.6f, -2, L1, 1);
+        static float FHigh(float f) => K(f, 0, 5, 2.0f, 3, 3.6f, 10, 5.4f, 6, 7.4f, -12, 9.2f, -24, 11.0f, -20, 12.8f, -4, L1, 5);
+        static Vector3 Rail(float f) { var z = 300 + 36 * f; return new Vector3(26 * Mathf.Sin(z * .0042f), 0, z); }
+        static Vector3 LegWay(float f) { if (leg == 2) { var z = 838 + 34 * f; return new Vector3(26 * Mathf.Sin(z * .0042f) + 3 * Mathf.Sin(f * 1.3f), 2 + Mathf.Sin(f), z); } return Rail(f) + new Vector3(FSide(f), FHigh(f), 0); }
+        static readonly float[] DF = { 0, 9, 15, -50, 1.6f, 4, 10, -37, 3.6f, 6, 10, -34, 5.2f, 9, 12, -36, 7.4f, -5, 19, -36, 9.4f, -5, 17, -31, 11.4f, 4, 12, -30, 13.4f, 5, 11, -29, 15.3f, 6.5f, 8, -31 }, DG = { 0, 6, 8, -31, 1.7f, 4.5f, 5.5f, -25, 3.4f, 3.8f, 4, -20 };
+        static readonly float[] Bursts = { 1.5f, 3.7f, 4.9f, 6.9f, 8.2f, 11.1f, 11.6f, 14.2f }, Bursts2 = { .35f, 2.9f };
+        static bool Burning(float f, float before = 0) { var b = leg == 2 ? Bursts2 : Bursts; for (var i = 0; i < b.Length; i += 2) if (f > b[i] - before && f < b[i + 1]) return true; return false; }
+        static Vector3 FoeWay(float f) { if (leg == 2) return LegWay(f) + V(DG, f); var a = LegWay(f - .55f); return new Vector3(a.x, a.y, LegWay(f).z) + V(DF, f); }
+        static Vector3 Way(float t) { if (leg > 0) return LegWay(t); var z = Along(t); return new Vector3(26 * Mathf.Sin(z * .0042f) + Side(t), High(t), z); }
+        Vector3 CoachAt(float t) => Way(t) + new Vector3(.25f * Mathf.Sin(t * .9f), .14f * Mathf.Sin(t * 5.6f) + .3f * Mathf.Sin(t * .7f), 0);
+        // the dragon: first over the shoulder of the mountain, later measured from the carriage
+        static readonly float[] DW = { 38, -560, 40, 318, 39.4f, -522, 126, 338, 40.4f, -462, 186, 370, 41.5f, -390, 226, 408, 42.5f, -318, 212, 446, 43.6f, -205, 140, 508, 45, -90, 60, 600 };
+        static readonly float[] DB = { 42.6f, -40, 40, -122, 43.4f, -32, 32, -100, 45.2f, -14, 14, -50, 46, -10, 10, -40 }, DR = { 44.4f, -20, 24, -78, 45.2f, -6, 20, -68, 46.6f, 2, 14, -55, 48.4f, 6, 9.5f, -42, 50.4f, 6.5f, 6.5f, -30, 51.8f, 4, 4.2f, -21, 52.7f, 1.4f, 1.2f, -13.4f, 53.4f, 2, 4.5f, -17, 54.4f, -3, 13, -20, 55.2f, -2, 11, -11, 55.8f, -.4f, 4.7f, -2.2f, 56.6f, 1, 9, 9, 58, 9, 16, 30, 60, 26, 26, 40 };
+        static readonly float[] DE = { 59.4f, -42, 40, -84, 60.5f, -33, 32, -70, 61.7f, -24, 24, -54, 63, -13, 16, -36, 65, -8, 12, -26 };
+        static Vector3 V(float[] k, float t) { var n = k.Length / 4; float C(int c) { var q = new float[n * 2]; for (var i = 0; i < n; i++) { q[2 * i] = k[4 * i]; q[2 * i + 1] = k[4 * i + 1 + c]; } return K(t, q); } return new Vector3(C(0), C(1), C(2)); }
+        public const float Leap = 43.4f, Shoulder = 45.2f, Turn = 60.5f, Hold = 56.6f;       // the picture changes here, and the dragon may stand somewhere else
+        static float Size(float t) => t < Leap ? 2.7f : 1.5f;
+        Vector3 DrakeAt(float t, int part) => part == 0 ? V(DW, t) : Way(t) + V(part == 1 ? DB : part == 2 ? DR : DE, t);
+        static int Part(float t) => t < Leap ? 0 : t < Shoulder ? 1 : t < Turn ? 2 : 3;
+        Vector3 W(Vector3 v) => transform.TransformPoint(v);
+
+        void Place(float dt)
+        {
+            var t = leg > 0 ? L : T; var p = CoachAt(t); var v = (Way(t + .15f) - Way(t - .15f)) / .3f; var v2 = (Way(t + .6f) - Way(t + .3f)) / .3f; var yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; var turn = Mathf.DeltaAngle(yaw, Mathf.Atan2(v2.x, v2.z) * Mathf.Rad2Deg);
+            var roll = -turn * 2.6f + 1.6f * Mathf.Sin(t * .8f) + K(t, 0, 0, 52.6f, 0, 53, 9, 53.8f, -5, 54.8f, 0, 55.7f, 0, 56.1f, -36, 57.2f, 24, 58.4f, -15, 59.6f, 8, 61, -14, 62.6f, -34, End, -58); var pitch = -Mathf.Atan2(v.y, v.z) * Mathf.Rad2Deg * .8f + 1.2f * Mathf.Sin(t * 1.1f) + K(t, 0, 0, 55.6f, 0, 56.1f, 13, 57.4f, -7, 59, 4, 61, 8, End, 16);
+            jolt = Mathf.MoveTowards(jolt, 0, dt * 1.4f); var j = jolt * jolt; roll += j * 9 * U.Noise(t * 9, 3); pitch += j * 7 * U.Noise(t * 8, 4); p += j * .35f * new Vector3(U.Noise(t * 9, 5), U.Noise(t * 10, 6), 0);
+            coach.localPosition = p; coach.localRotation = Quaternion.Euler(pitch, yaw, roll); mid.localPosition = Way(t); mid.localRotation = Quaternion.Euler(0, Mathf.Atan2((Way(t + .8f) - Way(t - .8f)).x, (Way(t + .8f) - Way(t - .8f)).z) * Mathf.Rad2Deg, 0);
+            // sails beat like slow wings, the back pair a little later
+            var rate = leg > 0 ? 1.35f : Mathf.Lerp(.72f, 1.25f, U.Smooth(43, 47, t)); if (leg > 0) roll = Mathf.Clamp(roll, -62, 62); beatWas += dt * rate; for (var i = 0; i < sails.Length; i++) { var a = beatWas * Mathf.PI * 2 - (i / 2) * 1.1f; var up = 12 + 24 * Mathf.Sin(a); var back = -6 + 9 * Mathf.Cos(a); var hang = i == 1 && torn ? U.Smooth(55.8f, 56.6f, t) : 0; sails[i].localRotation = Quaternion.Euler(-9 * Mathf.Cos(a), Mathf.Lerp(back, 58, hang), Mathf.Lerp(up, -52 + 16 * U.Noise(t * 5, 9), hang)); }
+            for (var i = 0; i < wheels.Length; i++) if (i != 0 || !wheelOff) wheels[i].localRotation = Quaternion.Euler(t * (14 + i * 3), 0, 0);
+            if (wheelOff) Fly(wheels[0], 55.8f, wheelFrom, new Vector3(-7.5f, 5.5f, 24), new Vector3(290, 60, 130)); for (var i = 0; i < planks.Length; i++) { var on = torn && t < 60; if (planks[i].gameObject.activeSelf != on) planks[i].gameObject.SetActive(on); if (on) { var r = new System.Random(i * 7 + 1); float R(float x, float y) => x + (float)r.NextDouble() * (y - x); Fly(planks[i], 55.8f, plankFrom + new Vector3(R(-.9f, .9f), R(-.3f, 1.2f), R(-1.2f, 1.2f)), new Vector3(R(-9, 7), R(0, 10), R(12, 29)), new Vector3(R(-400, 400), R(-400, 400), R(-400, 400))); } }
+            // the dragon
+            var see = leg == 0 && t > 38.15f && t < End; if (leg == 0) if (drake.gameObject.activeSelf != see) drake.gameObject.SetActive(see); if (see)
+            {
+                var pt = Part(t); var d = DrakeAt(t, pt); var dv = (DrakeAt(t + .12f, pt) - DrakeAt(t - .12f, pt)) / .24f; var flat = new Vector3(dv.x, dv.y * .55f, dv.z); var acc = ((DrakeAt(t + .5f, pt) - DrakeAt(t + .25f, pt)) / .25f - dv) / .37f; var side = Vector3.Cross(Vector3.up, flat.normalized); var bank = Mathf.Clamp(-Vector3.Dot(acc, side) * 2.1f, -62, 62) * Mathf.Clamp01(1 - (t - 51.4f) * 1.2f) + (t > 56.4f ? -24 : 0); var q = Quaternion.LookRotation(flat) * Quaternion.Euler(0, 0, bank); drakeTurn = dt > 0 && pt == wasPart ? Quaternion.Slerp(drakeTurn, q, 1 - Mathf.Exp(-6 * dt)) : q; wasPart = pt; var size = Size(t); drake.claws = U.Smooth(54.8f, 55.5f, t) * (1 - U.Smooth(56.6f, 57.8f, t)); drake.transform.localScale = Vector3.one * size; drake.transform.localPosition = pt == 0 ? d : d + (size - 1) * (drake.claws * 2.1f * Vector3.up - (1 - drake.claws) * 8.15f * (drakeTurn * Vector3.forward)); drake.transform.localRotation = drakeTurn;
+                drake.look = coach.TransformPoint(0, 1.4f, 0); drake.power = K(t, 37, .9f, 40.6f, .95f, 42, .45f, 43.2f, .30f, 44.6f, .9f, 51.8f, 1, 52.6f, .6f, 54.4f, .9f, 55.4f, .35f, 56.6f, 1.1f, 64, 1); drake.beat = K(t, 37, .75f, 41, .62f, 43, .5f, 47, .85f, 52, .95f, 64, .8f); drake.spread = 1 - .30f * U.Smooth(42.2f, 43.2f, t) * (1 - U.Smooth(43.4f, 44.4f, t));
+                drake.jawWant = (t > 41.2f && t < 43.0f) || (t > 48.6f && t < 50.4f) || (t > 52.2f && t < 53.0f) || (t > 54.9f && t < 56.4f) ? 1 : .08f;
+            }
+            if (leg > 0) FoeInFire(dt);
+            Birds(T);
+            // the professor's shield
+            hitT += dt; shieldUp = Mathf.MoveTowards(shieldUp, shieldWant, dt / (shieldWant > shieldUp ? .9f : .16f)); shield.enabled = shieldUp > .001f; if (shield.enabled) { mp ??= new MaterialPropertyBlock(); mp.Clear(); mp.SetFloat("_Show", shieldUp); var a = coach.TransformPoint(hitAt); mp.SetVector("_Hit", new Vector4(a.x, a.y, a.z, Mathf.Min(hitT, 90))); mp.SetVector("_From", coach.TransformDirection(toFoe)); shield.SetPropertyBlock(mp); shieldBall.position = coach.TransformPoint(0, 1.35f, .1f); shieldBall.rotation = mid.rotation; }
+            if (shieldLight) shieldLight.intensity = 9 * shieldUp * (1 + 5 * Mathf.Exp(-hitT * 5)); if (inside) inside.intensity = insidePower * (1 - .75f * shade); shade = Mathf.MoveTowards(shade, 0, dt * 1.6f);
+        }
+        /// <summary>The dragon while it breathes fire, and the fire itself.</summary>
+        void FoeInFire(float dt)
+        {
+            var f = L; if (!drake.gameObject.activeSelf) drake.gameObject.SetActive(true); var d = FoeWay(f); var dv = (FoeWay(f + .12f) - FoeWay(f - .12f)) / .24f; var on = Burning(f); var aimAt = coach.TransformPoint(0, 1.3f, leg == 2 ? -1.5f : -3); var flat = new Vector3(dv.x, dv.y * .5f, dv.z); var acc = ((FoeWay(f + .5f) - FoeWay(f + .25f)) / .25f - dv) / .37f; var side = Vector3.Cross(Vector3.up, flat.normalized); var q = Quaternion.LookRotation(flat) * Quaternion.Euler(0, 0, Mathf.Clamp(-Vector3.Dot(acc, side) * 1.7f, -48, 48));
+            drakeTurn = dt > 0 && wasPart == 9 + leg ? Quaternion.Slerp(drakeTurn, q, 1 - Mathf.Exp(-6 * dt)) : q; var fresh = wasPart != 9 + leg; wasPart = 9 + leg; const float size = 1.5f; drake.claws = 0; drake.transform.localScale = Vector3.one * size; drake.transform.localPosition = d - (size - 1) * 8.15f * (drakeTurn * Vector3.forward); drake.transform.localRotation = drakeTurn; drake.look = aimAt; drake.spread = 1; drake.power = on ? .55f : 1; drake.beat = on ? .8f : 1.05f; drake.jawWant = Burning(f, .55f) ? 1 : .08f;
+            if (!fire) return; if (fresh) aim = aimAt; aim = Vector3.Lerp(aim, aimAt, 1 - Mathf.Exp(-(leg == 2 ? 20 : 2.6f) * dt)); aim.z = aimAt.z; var m = drake.Mouth; fire.Tick(on, m, (aim - m).normalized, transform.TransformVector(dv), dt, shield && shield.enabled ? shieldBall : null, shieldUp);
+        }
+        Vector3 aim; Light sun; Quaternion oldTurn; Color oldColour; float oldPower;
+        void Leave() { leg = 0; L = 0; wasPart = -1; }
+        int wasPart = -1; float shade, insidePower; Vector3 wheelFrom, plankFrom;
+        /// <summary>Something that broke off: keeps some of the speed, falls behind and tumbles.</summary>
+        void Fly(Transform o, float from, Vector3 at, Vector3 v, Vector3 spin) { var t = T - from; if (o.parent != transform) o.SetParent(transform, true); var slow = (1 - Mathf.Exp(-t * .5f)) / .5f; o.localPosition = Way(from) + at + v * slow + Vector3.down * (3.4f * t * t); o.localRotation = Quaternion.Euler(spin * t); }
+        void Birds(float t)
+        {
+            // two flocks: one that crosses under the first picture, one near the academy
+            for (var i = 0; i < birds.Length; i++)
+            {
+                var two = i >= birds.Length / 2; var k = two ? i - birds.Length / 2 : i; var r = new System.Random(i * 13 + 5); float R(float a, float b) => a + (float)r.NextDouble() * (b - a); var lane = (k + 1) / 2 * (k % 2 == 0 ? 1 : -1); var off = new Vector3(lane * 3.4f + R(-1, 1), R(-1.2f, 1.2f), -Mathf.Abs(lane) * 3.1f + R(-1, 1)); Vector3 c, dir;
+                if (!two) { dir = new Vector3(.80f, .03f, .60f); c = new Vector3(-46, -3.5f, -262) + dir * ((t - 1.2f) * 13.5f); } else { dir = new Vector3(-.55f, .02f, .83f); c = new Vector3(96, 17, 330) + dir * ((t - 27) * 11); }
+                var q = Quaternion.LookRotation(dir); var b = birds[i]; b.localPosition = c + q * off + Vector3.up * (.5f * Mathf.Sin(t * .8f + i)); b.localRotation = q * Quaternion.Euler(0, 0, 8 * Mathf.Sin(t * .5f + i)); var g = Mathf.Clamp01(Mathf.Sin(t * .55f + i * 1.7f) * 3 + 2); var f = Mathf.Sin(t * (15 + R(-1, 2)) + i * 2) * 38 * g + 10; if (b.childCount > 1) { b.GetChild(0).localRotation = Quaternion.Euler(0, 0, f); b.GetChild(1).localRotation = Quaternion.Euler(0, 0, f); }
+            }
+        }
+
+        // ---------------------------------------------------------------- the play
+        /// <summary>Runs the whole opening, or ends at once when the player holds the skip key.</summary>
+        public IEnumerator Play(Hints words)
+        {
+            h = words; rig = CamRig.I; On = true; Show(true); if (Level.I && (sun = Level.I.sun)) { oldTurn = sun.transform.rotation; oldColour = sun.color; oldPower = sun.intensity; sun.transform.rotation = sunTurn; sun.color = new Color(1, .79f, .55f); sun.intensity = 5.6f; } Scatter(); insidePower = inside ? inside.intensity : 0; oldSky = RenderSettings.skybox; if (sky) RenderSettings.skybox = sky; oldFar = rig.cam.farClipPlane; oldNear = rig.cam.nearClipPlane; rig.cam.farClipPlane = 4300; Shader.SetGlobalVector("_AStage", new Vector4(transform.position.x, transform.position.y, transform.position.z, 1)); s0 = student.transform.localPosition; t0 = teacher.transform.localPosition; wheelFrom = new Vector3(-.90f, .62f, -1.14f); plankFrom = new Vector3(-.3f, 1.6f, -.4f);
+            foreach (var a in new[] { student, teacher }) { a.feet = false; a.speed = 0; a.elbows = 16; a.full.Play("q_Sitting_Idle_Loop", 0, .2f, 1, a == student ? 0 : 1.3f); a.Snap(); } box = new GameObject("Opening sound"); air = Sfx.Loop("loop_flight", box, 1, false); creak = Sfx.Loop("loop_coach", box, 1, false); tune = Sfx.Loop("music_flight", box, 1, false); foreach (var a in new[] { air, creak, tune }) if (a) { a.volume = 0; a.reverbZoneMix = 0; } if (tune) tune.loop = false; drake.Down += Beat; h.Black(1, 0); h.Black(0, 2.6f); Begin(from);
+            while (T < End + 13 && !Controls.SkipHeld) yield return null; StopCoroutine(run); Finish();
+        }
+        void Finish()
+        {
+            drake.Down -= Beat; from = 0; Leave(); if (fire) fire.Stop(); if (sun) { sun.transform.rotation = oldTurn; sun.color = oldColour; sun.intensity = oldPower; } h.Black(1, 0); h.Say("", 0); h.Talk("", "", 0); h.talk.text = ""; h.Title("", 0); rig.Release(0); rig.cam.farClipPlane = oldFar; rig.cam.nearClipPlane = oldNear; RenderSettings.skybox = oldSky; Shader.SetGlobalVector("_AStage", Vector4.zero); if (box) box.AddComponent<FadeAway>(); if (Ambience.I) Ambience.I.Restart(); On = false; done = true; Show(false); gameObject.SetActive(false);
+        }
+        Coroutine run; float from;
+        /// <summary>Starts the film at one moment of it.</summary>
+        void Begin(float t) { if (run != null) StopCoroutine(run); T = t; Leave(); late = (t >= C1 ? L1 : 0) + (t >= C2 ? L2 : 0); if (fire) fire.Stop(); if (t == C1 || t == C2) late -= t == C1 ? L1 : L2; torn = wheelOff = false; cast = -1; shieldUp = shieldWant = 0; hitT = 99; jolt = shade = 0; student.transform.localPosition = s0; teacher.transform.localPosition = t0; student.spineAdd = teacher.spineAdd = Vector3.zero; teacher.wandWant = 0; if (tune && tune.clip) { tune.Stop(); tune.time = Mathf.Clamp(t + late, 0, tune.clip.length - .1f); tune.Play(); } Place(0); run = StartCoroutine(Scene()); }
+        /// <summary>Loose clouds along the way.</summary>
+        void Scatter()
+        {
+            if (!puffs) return; puffs.Clear(); var r = new System.Random(8); float R(float a, float b) => a + (float)r.NextDouble() * (b - a); void P(Vector3 at, float size, float a) => puffs.Emit(new ParticleSystem.EmitParams { position = W(at), velocity = Vector3.zero, startSize = size, startLifetime = 9999, rotation = R(-25, 25), startColor = new Color(R(0, 1), R(0, 1), 1, a), applyShapeToPosition = false }, 1);
+            for (var i = 0; i < 44; i++) { var z = R(-290, 1180); var s = R(40, 90); var side = R(0, 1) < .5f ? -1 : 1; P(new Vector3(26 * Mathf.Sin(z * .0042f) + side * R(16, 60), R(-46, -30), z), s, R(.3f, .6f)); }
+            for (var i = 0; i < 16; i++) { var z = R(290, 860); P(new Vector3(26 * Mathf.Sin(z * .0042f) + R(-16, 16), R(-32, -23), z), R(20, 40), R(.3f, .55f)); }
+        }
+        void Beat() { if (T > 38 && T < End - .5f) Sfx.Play("dragon_wing", drake.transform.position, 1); }
+        /// <summary>For tests: go to a moment of the flight.</summary>
+        public static void At(string t) { var f = I; f.from = float.Parse(t, System.Globalization.CultureInfo.InvariantCulture); if (On) { f.h.Black(0, 0); f.Begin(f.from); } else { f.done = false; f.gameObject.SetActive(true); Level.I.Again(); } }
+        void Update()
+        {
+            if (!On || !h) return; { var step = Mathf.Min(Time.deltaTime, .06f); if (leg > 0) L += step; else T += step; if (leg == 0 && fire) fire.Tick(false, drake.Mouth, Vector3.forward, Vector3.zero, Time.deltaTime); } Place(Time.deltaTime); var fast = K(T, 0, .5f, 40, .55f, 47, .9f, 56, 1, 64, 1.1f); var hush = T > End ? 0 : 1; if (air) { air.volume = Mathf.MoveTowards(air.volume, hush * fast * indoor * Voice.Room * Sfx.Volume * .8f, Time.deltaTime * (T > End ? 6 : .8f)); air.pitch = .9f + .25f * fast; } if (tune) tune.volume = .54f * Voice.Room * Sfx.Volume * (Ambience.I ? Ambience.I.music : 1); if (creak) creak.volume = Mathf.MoveTowards(creak.volume, hush * (.22f + .3f * (1 - indoor)) * Sfx.Volume, Time.deltaTime);
+            var pr = teacher; if (!stick) stick = pr.GetComponentInChildren<Wand>(true); if (stick && stick.gameObject.activeSelf != cast >= 0) stick.gameObject.SetActive(cast >= 0);      // the wand comes out when he needs it
+            if (cast >= 0) { cast += Time.deltaTime; pr.gesture = Gesture.Low; pr.gestureTime = Mathf.Min(cast, Gesture.Low.length); pr.wandWant = 1; var foe = coach.InverseTransformPoint(drake.gameObject.activeSelf ? drake.Head : coach.TransformPoint(0, 3, -9)) - ProfHand; foe = foe.normalized; var side = Mathf.Clamp(Mathf.Atan2(foe.x, -foe.z) * Mathf.Rad2Deg, -34, 34); var up = Mathf.Clamp(Mathf.Asin(foe.y) * Mathf.Rad2Deg, -8, 34); toFoe = Vector3.Slerp(toFoe, Quaternion.Euler(0, 180 - side, 0) * (Quaternion.Euler(-up, 0, 0) * Vector3.forward), 1 - Mathf.Exp(-9 * Time.deltaTime)); pr.aimDir = coach.TransformDirection(toFoe).normalized; pr.lookPoint = coach.TransformPoint(ProfHand + toFoe * 9); pr.lookWant = 1; if (T < 57.3f) pr.spineAdd = new Vector3(7, -side * .5f, 0); pr.strain = T > 52.7f ? 1.2f : .4f; var w = pr.GetComponentInChildren<Wand>(true); if (w) { w.colour = new Color(.34f, .72f, 1f); w.power = shieldWant > 0 ? .9f : 0; } }
+        }
+        void LateUpdate() { if (On && h && clouds) { clouds.position = rig.cam.transform.position; clouds.localScale = Vector3.one * 60; } }
+        Wand stick; float indoor = 1, cast = -1; static readonly Vector3 ProfHand = new Vector3(0, 1.75f, .3f); Vector3 toFoe = Vector3.back;
+        void S(float at, string n, Vector3? where = null, float vol = 1, float pitch = 1) { if (T - at > .6f) return; if (where == null) Sfx.Flat(n, vol, pitch); else Sfx.Play(n, where.Value, vol, pitch); }
+        CamRig.Shot Shot(Transform on, Vector3 a, Vector3 la, Vector3 b, Vector3 lb, float from, float to, float f, float f2 = -1, float near = .1f, float hand = .5f, Transform lookOn = null) { rig.cam.nearClipPlane = near; var s = new CamRig.Shot(a, la, b, lb, to - from, f, f2) { on = on, ease = false, hand = hand, lookOn = lookOn }; rig.Play(s, 0); return s; }
+        static Vector3 X(float x, float y, float z) => new Vector3(x, y, z);
+
+        void Roar(int k) { Sfx.Play("dragon_fire", rig.cam.transform.position + (drake.Head - rig.cam.transform.position).normalized * 9, 1, k == 0 ? 1 : .94f + .05f * k); rig.Shake(.8f, 2.2f); }
+        CamRig.Shot Film(float from, float to, float f, float f2, float hand, Func<float, (Vector3, Vector3)> path, float near = .3f) { var s = Shot(null, Vector3.zero, Vector3.forward, Vector3.zero, Vector3.forward, from, to, f, f2, near, hand); s.path = path; return s; }
+        /// <summary>It breathes fire four times, and the carriage gets out of the way each time.</summary>
+        IEnumerator Chase(Face sf, Face tf, string who)
+        {
+            if (T > C1 + .5f) yield break; T = C1; leg = 1; L = 0; indoor = 1; Vector3 At(float side, float high, float ahead) => W(Rail(L + ahead / 36) + X(side, high, 0)); var n = 0; IEnumerator Until(float t) { while (L < t) { if (n < 4 && L > Bursts[2 * n] - .55f && !gulp) { gulp = true; Sfx.Play("dragon_inhale", rig.cam.transform.position + (drake.Head - rig.cam.transform.position).normalized * 8, .9f); } if (n < 4 && L > Bursts[2 * n]) { Roar(n); n++; gulp = false; } yield return null; } } gulp = false;
+            // a --- from the front: the throat glows, the carriage throws itself aside
+            Film(0, 4.1f, 42, 50, .9f, u => (At(Mathf.Lerp(7.5f, 9.5f, u), Mathf.Lerp(3.2f, 5.5f, u), Mathf.Lerp(20, 16, u)), Vector3.Lerp(coach.TransformPoint(0, 1.6f, 0), drake.Head, Mathf.Lerp(.34f, .42f, u)))); { var e = Until(4.1f); while (e.MoveNext()) yield return e.Current; }
+            // b --- from the side, with the whole stream in the picture
+            Film(4.1f, 7.0f, 56, 52, .7f, u => (At(Mathf.Lerp(-50, -42, u), Mathf.Lerp(16, 9, u), Mathf.Lerp(4, -2, u)), Vector3.Lerp(coach.position, drake.Head, .52f))); { var e = Until(7.0f); while (e.MoveNext()) yield return e.Current; }
+            // c --- inside
+            indoor = .45f; sf.mood = Face.Mood.Alert; tf.mood = Face.Mood.Stern; jolt = .9f; Shot(coach, X(-2.46f, 1.84f, .06f), X(0, 1.70f, .02f), X(-2.44f, 1.82f, .0f), X(0, 1.68f, 0), 7.0f, 9.5f, 33, 31, 2.0f, 1.3f).stick = .5f; h.Talk("Student", "It's breathing fire!", 1.3f); var said = false; while (L < 9.5f) { if (!said && L > 8.35f) { said = true; h.Talk(who, "Keep your head down!", 1.3f); } var u = U.Smooth(7.0f, 7.4f, L) * (1 - U.Smooth(9.2f, 9.5f, L)); var duck = U.Smooth(8.4f, 8.8f, L) * u; student.spineAdd = X(8 * u + 22 * duck, 0, 7 * u * Mathf.Sin(L * 3.4f)); teacher.spineAdd = X(9 * u, 0, -6 * u * Mathf.Sin(L * 3.4f)); student.lookPoint = coach.TransformPoint(-1.5f, 2.2f - duck, -4); student.lookWant = 1; teacher.lookPoint = L < 8.3f ? coach.TransformPoint(-1.4f, 2.3f, -4) : student.head.position; teacher.lookWant = 1; if (n < 3 && L > Bursts[4]) { Roar(2); n = 3; jolt = 1; } yield return null; } student.spineAdd = teacher.spineAdd = Vector3.zero;
+            // d --- over the dragon's shoulder, down on the clouds
+            indoor = 1; Film(9.5f, 11.3f, 58, 54, .9f, u => (drake.transform.TransformPoint(Vector3.Lerp(X(-4.2f, 6.0f, -6.0f), X(-3.6f, 5.0f, -3.6f), u)), Vector3.Lerp(drake.Head, coach.TransformPoint(0, 1.4f, 0), .86f))); { var e = Until(11.3f); while (e.MoveNext()) yield return e.Current; }
+            // e --- low over the clouds, the carriage climbs out with the fire behind it
+            Film(11.3f, L1, 50, 60, 1.0f, u => (At(Mathf.Lerp(-3, 5, u), Mathf.Lerp(-19, 1, u), Mathf.Lerp(25, 11, u)), Vector3.Lerp(coach.TransformPoint(0, 1.6f, 0), drake.Head, .30f))); { var e = Until(L1); while (e.MoveNext()) yield return e.Current; }
+            late += L1; Leave();
+        }
+        bool gulp;
+        /// <summary>One more breath, straight at them, and the shield holds.</summary>
+        IEnumerator Against(Face sf, Face tf)
+        {
+            if (T > C2 + .5f) yield break; T = C2; if (cast < 0) { cast = 0; } shieldWant = 1; shieldUp = 1; leg = 2; L = 0; indoor = 1; var went = false; Shot(mid, X(11.5f, 4.6f, 5.5f), X(0, 1.8f, -5), X(10.4f, 3.4f, 7.5f), X(0, 1.6f, -4.2f), 0, 2.0f, 54, 50, .3f, 1.0f);
+            while (L < 2.0f) { if (!went && L > .35f) { went = true; Roar(1); hitAt = X(.5f, 1.6f, -4.1f); } if (went && hitT > .32f && L > .75f) { hitT = 0; hitAt = X(.5f + .9f * U.Noise(L * 5, 2), 1.7f + .8f * U.Noise(L * 5, 7), -4.1f); jolt = Mathf.Max(jolt, .55f); } yield return null; }
+            indoor = .5f; Shot(coach, X(-.16f, 1.84f, -.50f), X(.0f, 1.96f, .62f), X(-.12f, 1.86f, -.42f), X(.0f, 1.98f, .62f), 2.0f, L2, 52, 48, .06f, 1.4f); while (L < L2) { if (hitT > .4f) { hitT = 0; jolt = Mathf.Max(jolt, .6f); } yield return null; }
+            late += L2; Leave();
+        }
+
+        IEnumerator Scene()
+        {
+            var sf = student.GetComponent<Face>(); var tf = teacher.GetComponent<Face>(); sf.mood = Face.Mood.Calm; tf.mood = Face.Mood.Calm; string who = Level.I && Level.I.guide ? Level.I.guide.title : "Professor"; void Look(Actor a, Vector3 at, float w = 1) { a.lookPoint = at; a.lookWant = w; }
+            // 1 --- mountains, clouds, a small thing flying
+            Shot(transform, X(-37, 5.5f, -300), X(-12, 1.5f, -230), X(-33, 13, -236), X(4, -1, -60), 0, 9.2f, 58, 46, .3f); while (T < 1.4f) yield return null; if (T < 6) h.Say("Tab to skip", 4); while (T < 2.4f) yield return null; S(2.4f, "birds", W(X(-30, -2, -245)), .8f); while (T < 9.2f) yield return null;
+            // 2 --- beside it: the sails work
+            Shot(mid, X(-7.6f, 1.2f, 6.4f), X(0, 1.5f, .2f), X(-8.6f, 2.6f, -2.4f), X(0, 1.4f, .4f), 9.2f, 15, 44, 42, .3f); while (T < 15) yield return null;
+            // 3 --- inside: nearly there
+            indoor = .35f; Look(student, coach.TransformPoint(.05f, 1.92f, .62f)); Look(teacher, coach.TransformPoint(.02f, 1.86f, -.6f)); Shot(coach, X(-2.46f, 1.80f, .04f), X(0, 1.70f, 0), X(-2.42f, 1.78f, -.06f), X(0, 1.72f, -.04f), 15, 21.4f, 33, 31, 1.95f, .3f); while (T < 15.8f) yield return null; h.Talk(who, "Our journey is almost complete. Beyond those peaks lies the academy.", 5.2f); teacher.full.Play("q_Sitting_Talking_Loop", .4f, .4f, .9f); while (T < 21.4f) { Look(student, coach.TransformPoint(.05f, 1.92f, .62f)); Look(teacher, coach.TransformPoint(.02f, 1.86f, -.6f)); yield return null; }
+            // 4 --- the student cannot stop looking out
+            sf.mood = Face.Mood.Wonder; teacher.full.Play("q_Sitting_Idle_Loop", .4f, .4f, 1, 1.3f); Shot(coach, X(.30f, 1.96f, .42f), X(.02f, 1.84f, -.62f), X(.36f, 1.92f, .34f), X(.03f, 1.85f, -.62f), 21.4f, 26.4f, 36, 33, .06f, .3f); var said = false; while (T < 26.4f) { if (!said && T > 21.9f) { said = true; h.Talk("Student", "I've read about it all my life. I never thought I'd see it.", 4.4f); } Look(student, W(X(440, 210, 1690))); yield return null; }
+            // 5 --- the academy, barely there
+            indoor = .8f; Shot(mid, X(3.6f, 2.2f, 1.0f), X(0, 0, 0), X(4.2f, 2.6f, 2.0f), X(0, 0, 0), 26.4f, 33, 27, 22, .3f, .4f).path = null; { var s = rig.Current; s.on = null; s.path = u => (mid.TransformPoint(Vector3.Lerp(X(3.6f, 2.2f, 1), X(4.6f, 3.0f, 2.4f), u)), W(Vector3.Lerp(X(400, 176, 1690), X(432, 206, 1690), u))); } while (T < 33) yield return null;
+            // 6 --- a sound that does not belong here
+            indoor = .3f; tf.mood = Face.Mood.Alert; S(33, "dragon_far", W(X(-300, 60, 300)), 1); jolt = .8f; shade = 1; Shot(coach, X(-.30f, 1.90f, -.36f), X(.02f, 1.92f, .62f), X(-.27f, 1.92f, -.22f), X(.02f, 1.94f, .62f), 33, 39.4f, 40, 35, .06f, .5f); while (T < 34.2f) { Look(teacher, coach.TransformPoint(-1.2f, 2.0f, -4)); yield return null; } sf.mood = Face.Mood.Worried; while (T < 35.2f) { Look(teacher, coach.TransformPoint(-1.6f, 2.0f, -4)); yield return null; } tf.mood = Face.Mood.Stern; h.Talk(who, "Stay inside. Something is following us.", 2.9f); said = false; while (T < 39.4f) { if (!said && T > 38.42f) { said = true; h.Talk("Student", "What is it?", 1.3f); } Look(teacher, T < 37.6f ? student.head.position : coach.TransformPoint(-1.6f, 2.1f, -4)); Look(student, teacher.head.position); yield return null; }
+            // 7 --- it comes over the shoulder of the mountain
+            indoor = 1; { var ridge = X(-392, 200, 404); Shot(null, Vector3.zero, Vector3.forward, Vector3.zero, Vector3.forward, 39.4f, Leap, 13.5f, 17, .3f, .35f).path = u => (mid.TransformPoint(Vector3.Lerp(X(-9, 3.4f, 4), X(-9, 4.0f, 6), u)), W(Vector3.Lerp(ridge, transform.InverseTransformPoint(drake.transform.position) + X(0, 6, 0), .15f + .75f * U.Smooth(.30f, .75f, u)))); } while (T < 41.2f) yield return null; S(41.2f, "dragon_roar", rig.cam.transform.position + (drake.transform.position - rig.cam.transform.position).normalized * 14, 1); while (T < Leap) yield return null;
+            // 7b --- it dives after the carriage
+            Shot(null, Vector3.zero, Vector3.forward, Vector3.zero, Vector3.forward, Leap, 45.2f, 44, 38, .3f, .8f).path = u => (mid.TransformPoint(Vector3.Lerp(X(5.2f, .6f, 13.5f), X(4.2f, 1.2f, 15.5f), u)), Vector3.Lerp(coach.TransformPoint(0, 1.6f, 0), drake.transform.position, .10f)); while (T < 45.2f) yield return null;
+            // 8 --- on its shoulder, the carriage grows
+            Shot(null, Vector3.zero, Vector3.forward, Vector3.zero, Vector3.forward, 45.2f, 50.2f, 52, 46, .3f, .8f).path = u => (drake.transform.TransformPoint(Vector3.Lerp(X(-3.9f, 4.5f, -5.0f), X(-3.3f, 3.7f, -2.4f), u)), Vector3.Lerp(drake.Head, coach.TransformPoint(0, 1.4f, 0), .88f)); while (T < 48.6f) yield return null; S(48.6f, "dragon_roar", drake.Head, 1, 1.06f); while (T < 50.2f) yield return null;
+            // 8b --- fire
+            { var e = Chase(sf, tf, who); while (e.MoveNext()) yield return e.Current; }
+            // 9 --- the shield
+            indoor = .4f; cast = 0; Look(teacher, coach.TransformPoint(-1, 2.6f, -4)); sf.mood = Face.Mood.Alert; Shot(coach, X(-2.46f, 1.86f, .10f), X(0, 1.80f, .08f), X(-2.44f, 1.88f, .04f), X(0, 1.86f, .02f), 50.2f, 52, 30, 26, 2.0f, .6f); while (T < 50.8f) { Look(student, teacher.head.position); yield return null; } shieldWant = 1; { var w = teacher.GetComponentInChildren<Wand>(true); if (w && w.tip) { Fx.Flash(w.tip.position, new Color(.34f, .72f, 1f), 16, 5, .7f); } } S(50.8f, "shield_up", coach.position, 1); while (T < 52) yield return null;
+            // 9b --- the fire breaks on it
+            { var e = Against(sf, tf); while (e.MoveNext()) yield return e.Current; }
+            indoor = 1; Shot(mid, X(7.4f, 2.9f, 7.6f), X(0, 1.2f, -3.2f), X(8.2f, 2.5f, 6.0f), X(0, 1.4f, -4.4f), 52, 54.7f, 52, 50, .3f, .9f); while (T < 52.68f) yield return null; hitAt = X(.3f, .3f, -4.1f); hitT = 0; jolt = 1; S(52.7f, "shield_hit", coach.position, 1); S(52.7f, "dragon_roar", drake.Head, .7f, 1.15f); rig.Shake(1.1f, 1.1f); Fx.Flash(coach.TransformPoint(0, 1.5f, -4.4f), new Color(.34f, .72f, 1f), 40, 22, .4f); while (T < 54.7f) yield return null;
+            // 10 --- it strikes from above
+            Shot(mid, X(-11.5f, .5f, 8.0f), X(0, 4.6f, -1.5f), X(-10.6f, 1.6f, 10.8f), X(0, 3.0f, 1.0f), 54.7f, 57.3f, 60, 54, .3f, .9f); while (T < 55.75f) yield return null;
+            shieldWant = 0; hitT = 0; hitAt = X(0, 3.6f, -.6f); torn = wheelOff = true; jolt = 1.5f; rig.Shake(1.7f, 1.6f); S(55.8f, "shield_hit", coach.position, 1, .8f); S(55.8f, "coach_break", coach.position, 1); S(55.8f, "dragon_roar", drake.Head, 1, .95f); Fx.Burst(coach.TransformPoint(0, 3.2f, -.4f), Vector3.up, new Color(.34f, .72f, 1f), 3.2f); while (T < 57.3f) yield return null;
+            // 11 --- inside, everything slides
+            indoor = .6f; sf.mood = Face.Mood.Pain; tf.mood = Face.Mood.Stern; h.Talk(who, "Hold on!", 1.8f); Shot(coach, X(-2.46f, 1.85f, .02f), X(0, 1.66f, 0), X(-2.43f, 1.75f, .06f), X(0, 1.62f, 0), 57.3f, Turn, 34, 31, 2.03f, 1.1f).stick = .2f; rig.Shake(1.3f, 3.4f); said = false; while (T < Turn) { if (!said && T > 58.9f) { said = true; h.Talk("Student", "Professor Varen!", 2.0f); } var u = U.Smooth(57.3f, 58.0f, T); var sway = Mathf.Sin((T - 57.3f) * 4.2f); student.transform.localPosition = s0 + X((.10f + .12f * sway) * u, -.04f * u, .10f * u); student.spineAdd = X(20 * u, 26 * u * sway, -30 * u * sway); teacher.transform.localPosition = t0 + X((.06f - .10f * sway) * u, 0, .02f); teacher.spineAdd = X(10 * u, -14 * u * sway, 24 * u * sway); Look(student, coach.TransformPoint(1, 1.4f, .4f)); Look(teacher, coach.TransformPoint(-1.4f, 2.4f, -1.5f)); yield return null; }
+            // 12 --- the mountainside, seen from the rock it is coming to
+            indoor = 1;             { var hit = Way(End); Shot(null, Vector3.zero, Vector3.forward, Vector3.zero, Vector3.forward, Turn, End, 13, 60, .3f, .7f).path = u => (W(hit + X(3.2f, 1.5f, -2.5f)), Vector3.Lerp(coach.TransformPoint(0, 1.6f, 0), drake.transform.position, .12f * (1 - u))); } while (T < 61.4f) yield return null; S(61.4f, "dragon_roar", rig.cam.transform.position + (drake.transform.position - rig.cam.transform.position).normalized * 20, .7f, .9f); while (T < End - .10f) { if (T > 63) rig.Shake(.5f + (T - 63), .5f); yield return null; }
+            h.Black(1, 0); S(End, "crash", null, .7f); while (T < End + 1.6f) yield return null; S(End + 1.6f, "wreck_settle", null, 1); while (T < End + 2.6f) yield return null; h.Card("Mission updated", "Survive the Crash", 3.8f); while (T < End + 4.6f) yield return null; S(End + 4.6f, "dragon_far", null, .5f, .85f); while (T < End + 7.4f) yield return null; h.Card("The Academy", "Chapter 1:  The Forgotten Passage", 4.6f); while (true) yield return null;
+        }
+    }
+    /// <summary>Lets the sounds on this object die away, then removes it.</summary>
+    public class FadeAway : MonoBehaviour
+    {
+        AudioSource[] a; float[] v; float t = 1;
+        void Start() { a = GetComponents<AudioSource>(); v = System.Array.ConvertAll(a, x => x.volume); }
+        void Update() { t -= Time.unscaledDeltaTime / .7f; for (var i = 0; i < a.Length; i++) if (a[i]) a[i].volume = v[i] * Mathf.Max(t, 0); if (t <= 0) Destroy(gameObject); }
+    }
+}

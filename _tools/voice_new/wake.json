@@ -1,0 +1,32 @@
+[
+ {
+  "speaker": "Professor",
+  "text": "Easy. Easy now. Don't sit up too fast.",
+  "start": 0.0,
+  "end": 4.1
+ },
+ {
+  "speaker": "Student",
+  "text": "We fell. We fell all that way. How are we alive?",
+  "start": 4.1,
+  "end": 9.1
+ },
+ {
+  "speaker": "Professor",
+  "text": "I have no idea. Truly. Something caught us. And it wasn't me.",
+  "start": 9.1,
+  "end": 16.8
+ },
+ {
+  "speaker": "Student",
+  "text": "Where's Mr. Pell?",
+  "start": 16.8,
+  "end": 18.4
+ },
+ {
+  "speaker": "Professor",
+  "text": "I didn't see him land. We'll find him. Come on, up you get.",
+  "start": 18.4,
+  "end": 23.0
+ }
+]

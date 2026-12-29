@@ -1,0 +1,5 @@
+exec(open('fix1.py',encoding='utf8').read().split("s=open('people.py'")[0])
+ed('people.py',[("-.40+.96*sm(.10,-.55,v.y)","-.40+.86*sm(.10,-.55,v.y)")])
+ed('film.py',[("8:210,","8:170,"),("r.inputs[1].default_value=.10; r.inputs[2].default_value=.95; r.inputs[3].default_value=.80;","r.inputs[1].default_value=0; r.inputs[2].default_value=.92; r.inputs[3].default_value=.62;"),("s.cycles.transparent_max_bounces=28","s.cycles.transparent_max_bounces=18; oi=[q for q in n if q.type=='OBJECT_INFO'][0]; l.new(oi.outputs['Color'],n['Principled BSDF'].inputs['Emission Color']); n['Principled BSDF'].inputs['Emission Strength'].default_value=.38"),
+ ("[(0,(1,.72,.35)),(.10,(.72,.50,.33)),(.8,(.52,.42,.36))]","[(0,(1,.62,.25)),(.12,(.86,.62,.42)),(.8,(.74,.60,.48))]"),("k_**.6,(.62,.50,.42)","k_**.6,(.74,.60,.48)")])
+s=open('film.py',encoding='utf8').read(); s=s.replace("s.frame_set(f); s.render.filepath=p; bpy.ops.render.render(write_still=True)","s.frame_set(f); s.render.filepath=p; t1=time.time(); bpy.ops.render.render(write_still=True); print('F',f,round(time.time()-t1,1),flush=True)"); open('film.py','w',encoding='utf8',newline='\n').write(s)

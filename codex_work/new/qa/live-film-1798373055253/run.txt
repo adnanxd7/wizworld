@@ -1,0 +1,139 @@
+0.9 warning The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+2.6 test {"title":"WizWorld","text":"WizWorld\nChapter 1: The Forgotten Passage\nPlay\nGraphics\nAutomatic\nLow (older laptops)\nMedium\nHigh\nUltra (strong graphics card)\nFound: amd rdna-3\n\nBest on a computer with a graphics card and at least 8 GB of memory, with headphones. The first start loads 374 MB.","canvas":[300,150,1280,720],"locked":false}
+3.7 test clicked start
+9.6 log [UnityMemory] Configuration Parameters - Can be set up in boot.config 
+9.6 log "memorysetup-bucket-allocator-granularity=16" 
+9.6 log "memorysetup-bucket-allocator-bucket-count=8" 
+9.6 log "memorysetup-bucket-allocator-block-size=4194304" 
+9.6 log "memorysetup-bucket-allocator-block-count=1" 
+9.6 log "memorysetup-main-allocator-block-size=16777216" 
+9.6 log "memorysetup-thread-allocator-block-size=16777216" 
+9.6 log "memorysetup-main-allocator-mimalloc-enabled=1" 
+9.6 log "memorysetup-gfx-main-allocator-block-size=16777216" 
+9.6 log "memorysetup-gfx-thread-allocator-block-size=16777216" 
+9.6 log "memorysetup-cache-allocator-block-size=4194304" 
+9.6 log "memorysetup-typetree-allocator-block-size=2097152" 
+9.6 log "memorysetup-profiler-bucket-allocator-granularity=16" 
+9.6 log "memorysetup-profiler-bucket-allocator-bucket-count=8" 
+9.6 log "memorysetup-profiler-bucket-allocator-block-size=4194304" 
+9.6 log "memorysetup-profiler-bucket-allocator-block-count=1" 
+9.6 log "memorysetup-profiler-allocator-block-size=16777216" 
+9.6 log "memorysetup-profiler-editor-allocator-block-size=1048576" 
+9.6 log "memorysetup-temp-allocator-size-main=4194304" 
+9.6 log "memorysetup-job-temp-allocator-block-size=2097152" 
+9.6 log "memorysetup-job-temp-allocator-block-size-background=1048576" 
+9.6 log "memorysetup-job-temp-allocator-reduction-small-platforms=262144" 
+9.6 log "memorysetup-temp-allocator-size-background-worker=32768" 
+9.6 log "memorysetup-allocator-temp-initial-block-size-main=262144" 
+9.6 log "memorysetup-allocator-temp-initial-block-size-worker=262144" 
+9.6 log "memorysetup-temp-allocator-size-audio-worker=65536" 
+9.6 log "memorysetup-entities-archetype-allocator-budget=16777216" 
+9.6 log "memorysetup-entities-query-allocator-budget=16777216" 
+9.6 log "memorysetup-remapper-allocator-initial-capacity=32768" 
+9.7 log CodeReloadManager initialized 
+9.7 log Input System module state changed to: Initialized. 
+9.7 log [Physics::Module] Initialized fallback backend. 
+9.7 log [Physics::Module] Id: 0xdecafbad 
+9.7 log Loading player data from data.unity3d 
+9.7 warning The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+9.9 log Initialize engine version: 6000.7.1f1 (d6f3d73be958) 
+9.9 log [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block) 
+9.9 log Unity WebGPU: 
+9.9 log Version: WebGPU 1.0 [1.0] 
+9.9 log Renderer: WebGPU Device 
+9.9 log Vendor: Unity Technologies 
+10.0 log [Physics::Module] Selected backend (deferred post-plugins). 
+10.0 log [Physics::Module] Name: PhysX 
+10.0 log [Physics::Module] Id: 0xf2b8ea05 
+10.0 log [Physics::Module] SDK Version: 4.1.2 
+10.0 log [Physics::Module] Integration Version: 1.0.0 
+10.0 log [Physics::Module] Threading Mode: Single-Threaded 
+10.1 log Input System initialize... 
+11.3 warning Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: ward_c3 
+13.1 log UnloadTime: 3.500000 ms 
+13.3 log Audio context resumed after 3.377 seconds.
+15.3 log Trying to get length of sound which is not loaded yet.
+15.3 log Trying to get metadata of sound which is not loaded.
+15.3 log Trying to get length of sound which is not loaded yet.
+15.3 log Trying to get metadata of sound which is not loaded.
+15.3 log Trying to get length of sound which is not loaded yet.
+15.3 log Trying to get metadata of sound which is not loaded.
+15.3 log Trying to get length of sound which is not loaded yet.
+15.3 log Trying to get metadata of sound which is not loaded.
+15.3 log Trying to get length of sound which is not loaded yet.
+15.3 log Trying to get metadata of sound which is not loaded.
+15.3 log Trying to get length of sound which is not loaded yet.
+15.4 log Trying to get metadata of sound which is not loaded.
+15.4 log Trying to get length of sound which is not loaded yet.
+15.4 log Trying to get metadata of sound which is not loaded.
+15.4 log Trying to get length of sound which is not loaded yet.
+15.4 log Trying to get metadata of sound which is not loaded.
+15.4 log Trying to get length of sound which is not loaded yet.
+15.4 log Trying to get metadata of sound which is not loaded.
+15.4 log Trying to get length of sound which is not loaded yet.
+15.4 log Trying to get metadata of sound which is not loaded.
+15.4 log Trying to get length of sound which is not loaded yet.
+15.4 log Trying to get metadata of sound which is not loaded.
+15.4 log Trying to get length of sound which is not loaded yet.
+15.4 log Trying to get metadata of sound which is not loaded.
+15.5 log Graphics: Automatic, amd rdna-3, 128 MB, strength 2, window 1280 x 720 
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.4 log Trying to get length of sound which is not loaded yet.
+16.4 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.5 log Trying to get length of sound which is not loaded yet.
+16.5 log Trying to get metadata of sound which is not loaded.
+16.6 log Reduced additional punctual light shadows resolution by 2 to make 9 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame 
+16.9 test {"title":"WizWorld","text":"WizWorld\nChapter 1: The Forgotten Passage\nGetting ready 28%\n\nThis takes one to two minutes, longest the first time. Please keep this tab open and in front. Move: W A S D. Look: mouse. Run: Shift. Lantern: F. Aim: right mouse button. Cast: left mouse button. Graphics: G.","canvas":[1280,720,1280,720],"locked":false}
+23.0 log [UnityCache] 'http://localhost:8130/Build/Web.data.unityweb' successfully downloaded and stored in the browser cache
+79.3 log Ready: Cave after 62.8 s 
+107.0 log Ready: Passage after 90.5 s 
+114.3 log Ready: Nave after 97.8 s 

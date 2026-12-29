@@ -1,0 +1,5 @@
+// serve.js FOLDER PORT : shows the browser version on this computer only
+const http=require('http'),fs=require('fs'),path=require('path'); const root=path.resolve(process.argv[2]||'../../Build/Web'),port=+(process.argv[3]||8123);
+const T={'.html':'text/html','.js':'application/javascript','.wasm':'application/wasm','.css':'text/css','.png':'image/png','.ico':'image/x-icon','.json':'application/json','.jpg':'image/jpeg'};
+http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!p.startsWith(root)){r.writeHead(403);return r.end()}if(p.endsWith(path.sep)||p===root)p=path.join(p,'index.html');
+ fs.stat(p,(e,s)=>{if(e||!s.isFile()){r.writeHead(404);return r.end()}let n=p;const h={'Content-Length':s.size,'Cache-Control':'no-cache'};for(const[x,c]of[['.br','br'],['.gz','gzip']])if(n.endsWith(x)){h['Content-Encoding']=c;n=n.slice(0,-3)}if(n.endsWith('.unityweb')&&!process.env.PLAIN){h['Content-Encoding']='br';n=n.slice(0,-9)}h['Content-Type']=T[path.extname(n)]||'application/octet-stream';r.writeHead(200,h);fs.createReadStream(p).pipe(r)})}).listen(port,'127.0.0.1',()=>console.log('http://localhost:'+port));

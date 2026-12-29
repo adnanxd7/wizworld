@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0277878a9a805f4b8ce624172cea45e, type: 3}
+  m_Name: Fx
+  m_EditorClassIdentifier: Academy::Academy.Fx
+  ribbon: {fileID: 2100000, guid: a51274f1193efef449d3c8b7b226e322, type: 2}
+  glow: {fileID: 2100000, guid: 8410a29a2105b4b45bac491fbb5ea4ef, type: 2}
+  spark: {fileID: 2100000, guid: 87284914245650b42b2373a16f48fe19, type: 2}
+  dust: {fileID: 2100000, guid: bbbad462b523c16498b8ac8fdd965b88, type: 2}
+  smoke: {fileID: 2100000, guid: cbc2950c82dfd5644aacbdaa080b13f2, type: 2}
+  ring: {fileID: 2100000, guid: cb62ae49db1cf884bb361f45be8f410c, type: 2}
+  shield: {fileID: 2100000, guid: 0d1591ccdfe54cc47a9c80dfabbd48c6, type: 2}
+  rune: {fileID: 2100000, guid: 483227d0743582d49a5201d7157891f4, type: 2}
+  mote: {fileID: 2100000, guid: 2154ea7c507b3c24a8c662d0c4ba99a3, type: 2}
+  burst: {fileID: 1297342932843398604, guid: d2e3011702755d04590c3a296eec6678, type: 3}
+  fizzle: {fileID: 4541978832185000703, guid: bc2449340d645934b87877f31b61eb36, type: 3}
+  dustPuff: {fileID: 5449075694948118536, guid: e039abd5aec551243ba1464a28426482, type: 3}
+  sparksUp: {fileID: 7751444542017530959, guid: c56cacb43d12ac64f86de3f2f49fb0c9, type: 3}
+  debris: {fileID: 140261976488924716, guid: 0e75af7df8c549548b2f701afce08fbd, type: 3}
+  embers: {fileID: 2501902100856365535, guid: 6f870e0a091905b42bce175ca202192b, type: 3}

@@ -1,0 +1,38 @@
+[
+ {
+  "speaker": "Pell",
+  "text": "Here, this morning's lantern. Look at that.",
+  "start": 0.0,
+  "end": 3.3
+ },
+ {
+  "speaker": "Professor",
+  "text": "Dragon over the North Pass. Oh, they see something every winter.",
+  "start": 3.5,
+  "end": 8.8
+ },
+ {
+  "speaker": "Pell",
+  "text": "Not like this. Three villages. Three. And do you know what the council said? A story for children.",
+  "start": 8.8,
+  "end": 17.8
+ },
+ {
+  "speaker": "Professor",
+  "text": "And you, what do you say it is?",
+  "start": 18.0,
+  "end": 22.0
+ },
+ {
+  "speaker": "Pell",
+  "text": "I think it's looking for something.",
+  "start": 22.0,
+  "end": 26.5
+ },
+ {
+  "speaker": "Professor",
+  "text": "Looking for what?",
+  "start": 26.5,
+  "end": 29.5
+ }
+]

@@ -1,0 +1,2 @@
+# compile, set materials and people, build the level
+timeout 60 python _tools/cc.py | grep -v " ok" | tail -4; timeout 58 python _tools/u.py --wait 55 --compile "refresh" "logs|5" | grep -iv "refreshed\|reloaded" | cut -c1-250; [ "$1" = people ] && timeout 58 python _tools/u.py --wait 55 "call|Academy.EditorTools.People.Build" | cut -c1-200; timeout 60 python _tools/u.py --wait 57 "call|Academy.EditorTools.Chapter.Build" "logs|8" | grep -v "Convex\|footprints\|grass" | cut -c1-200

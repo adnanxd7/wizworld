@@ -1,0 +1,26 @@
+[
+ {
+  "speaker": "Student",
+  "text": "There, it's that light again, on the wall.",
+  "start": 0.0,
+  "end": 3.4
+ },
+ {
+  "speaker": "Professor",
+  "text": "I see a wall. A perfectly ordinary wall.",
+  "start": 3.4,
+  "end": 7.4
+ },
+ {
+  "speaker": "Student",
+  "text": "No, there's something behind it. A hall, I think. It's all gold.",
+  "start": 7.4,
+  "end": 12.8
+ },
+ {
+  "speaker": "Professor",
+  "text": "Now wait a moment, don't touch any...",
+  "start": 12.8,
+  "end": 16.0
+ }
+]

@@ -1,0 +1,163 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Academy
+{
+    /// <summary>Runs the first level: which part is shown, its light and air, the small hints, and where you return to after a fall.</summary>
+    [DefaultExecutionOrder(150)]
+    public class Level : MonoBehaviour
+    {
+        [Serializable] public class Zone { public string name; public Transform root; public Volume look; public float from, to, blend = 5, seeFrom, seeTo; public Color sky, mid, ground; [Tooltip("Edge light on the people from the left and the right, and fill")] public Color heroA, heroB, heroF; public float reflection = .35f, skyBoost = 1; [Tooltip("Only shown once this has begun")] public Work when; [NonSerialized] public Renderer[] parts; [NonSerialized] public Light[] lights; [NonSerialized] public float[] power; [NonSerialized] public bool shown = true; }
+        /// <summary>Things that can only be seen from part of the way through the level.</summary>
+        [Serializable] public class Veil { public string name; public Renderer[] parts; public Light[] lights; public float from, to; [NonSerialized] public bool shown = true; }
+        public static Level I; public Zone[] zones; public Veil[] veils = new Veil[0]; public Light sun; public float sunFrom = 40, floor = -5; public Hints hints; public PickUp lantern; public Mend gate, bridge; [Tooltip("The question before the bridge, and the sealed door")] public Riddle riddle, door; public Beneath beneath; public Watcher watcher; public Flight flight; public Guide guide; public float bridgeEnd = 139, doorAt = 156, endAt = 163; [Tooltip("The professor's stops at the bridge and at the door")] public int bridgeStop, doorStop; public bool wake = true; public Vector3 restart; public float restartYaw;
+        Vector3 safe; float safeYaw, safeT, calm, alone; int step; float stepT; bool waking, ending; public int Step => step;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { I = null; }
+        void Awake()
+        {
+            I = this; Application.targetFrameRate = 60; var inVeil = new System.Collections.Generic.HashSet<Component>(); foreach (var v in veils) { foreach (var r in v.parts) inVeil.Add(r); foreach (var l in v.lights) inVeil.Add(l); } foreach (var z in zones) { z.parts = Array.FindAll(z.root.GetComponentsInChildren<Renderer>(true), r => !inVeil.Contains(r)); z.lights = Array.FindAll(z.root.GetComponentsInChildren<Light>(true), l => !inVeil.Contains(l)); }
+        }
+        // ---- the picture is drawn a little smaller on big screens and sharpened up again, so that the game stays smooth
+        int screenH; UpscalingFilterSelection oldFilter; float oldScale; UniversalRenderPipelineAsset rp; float budget; int slow, counted; float watch = -6;
+        /// <summary>How many points to draw: a real graphics card gets the full sharpness, a small one a lighter picture.</summary>
+        static float Budget() { var m = SystemInfo.graphicsMemorySize; return m >= 7000 ? 3.7e6f : m >= 1900 ? 1.40e6f : .92e6f; }
+        void Fit()
+        {
+            if (!rp) return; if (budget <= 0) budget = Budget(); Watch(); if (Screen.height == screenH) return; screenH = Screen.height; var big = screenH >= 900; rp.upscalingFilter = big ? UpscalingFilterSelection.STP : oldFilter; rp.renderScale = !big ? 1 : Mathf.Clamp(Mathf.Sqrt(budget / (Screen.width * (float)screenH)), .5f, 1);
+        }
+        /// <summary>If the picture stays too slow for this computer, it is drawn a little smaller. At most two steps.</summary>
+        void Watch()
+        {
+            if (Time.captureDeltaTime > 0 || Time.timeScale <= 0 || !Application.isFocused) { watch = -2; slow = counted = 0; return; } watch += Time.unscaledDeltaTime; if (watch < 0) return; counted++; if (Time.unscaledDeltaTime > .0215f) slow++;
+            if (watch < 4) return; if (slow > counted * .6f && budget > 1.05e6f) { budget *= .85f; screenH = 0; watch = -2; } else watch = 0; slow = counted = 0;
+        }
+        void OnEnable() { rp = UniversalRenderPipeline.asset; if (rp) { oldFilter = rp.upscalingFilter; oldScale = rp.renderScale; screenH = 0; } }
+        void OnDisable() { if (rp) { rp.upscalingFilter = oldFilter; rp.renderScale = oldScale; } }
+        void Start()
+        {
+            var p = Player.I; p.canCast = true; p.caster.Learn(Spell.Aperis); p.caster.Learn(Spell.Restora); if (!Application.isEditor) Cursor.lockState = CursorLockMode.Locked; CamRig.I.Behind(p.transform); safe = p.transform.position; safeYaw = p.transform.eulerAngles.y; Look(flight && wake ? Flight.Far : p.transform.position.z, true); if (wake) StartCoroutine(Opening(p));
+        }
+        /// <summary>Brings the student back to the last firm ground.</summary>
+        public void Back() { var p = Player.I; p.Teleport(safe + Vector3.up * .3f, safeYaw); CamRig.I.Behind(p.transform); }
+        /// <summary>For tests: the opening once more.</summary>
+        public void Again() { StopAllCoroutines(); StartCoroutine(Opening(Player.I)); }
+        /// <summary>First the flight and the crash, then the cave.</summary>
+        IEnumerator Opening(Player p) { if (flight) { waking = true; p.control = false; yield return flight.Play(hints); waking = false; } yield return Wake(p); }
+        /// <summary>The student comes round on the cave floor, beside what is left of the carriage.</summary>
+        IEnumerator Wake(Player p)
+        {
+            waking = true; p.control = false; var rig = CamRig.I; var ac = p.actor; var fs = p.face; hints.Black(1, 0); if (guide && step == 0) guide.Beside(p.transform.TransformPoint(new Vector3(1.5f, 0, 2.3f)), p.transform.position); ac.full.Play("q_LayToIdle", 0, .7f, .001f, 0, true); fs.mood = Face.Mood.Asleep; var t = p.transform; Vector3 W(float x, float y, float z) => t.TransformPoint(new Vector3(x, y, z)); float len = ac.full.Length, clock = 0; var let = false; bool Skip() { if (!Controls.SkipHeld) let = true; return let && Controls.SkipHeld; }      // the press that ended the flight does not count here
+            CamRig.Shot Film(float time, float f, float f2, float near, Func<float, (Vector3, Vector3)> path) { rig.cam.nearClipPlane = near; var q = new CamRig.Shot(Vector3.zero, Vector3.forward, Vector3.zero, Vector3.forward, time, f, f2) { ease = true, hand = .35f, path = path }; rig.Play(q, 0); return q; }
+            var near0 = rig.cam.nearClipPlane; var headAt = Vector3.zero; Vector3 Head() { headAt = headAt == Vector3.zero ? ac.head.position : Vector3.Lerp(headAt, ac.head.position, 1 - Mathf.Exp(-5 * Time.deltaTime)); return headAt; }
+            // a slow breath the whole time, deeper when it hurts
+            var deep = 1.2f; void Breathe() { clock += Time.deltaTime; ac.spineAdd = new Vector3(deep * Mathf.Sin(clock * 2.1f), 0, .4f * deep * Mathf.Sin(clock * .9f)); }
+            IEnumerator Wait(float s) { for (var a = 0f; a < s && !Skip(); a += Time.deltaTime) { Breathe(); yield return null; } }
+            // moves the body to a share of the getting-up movement, starting and ending softly
+            IEnumerator To(float share, float s) { var a0 = ac.full.Time; var a1 = share * len; for (var a = 0f; a < s && !Skip(); a += Time.deltaTime) { Breathe(); ac.full.Seek(Mathf.Lerp(a0, a1, U.Ease(a / s))); yield return null; } if (!Skip()) ac.full.Seek(a1); }
+            IEnumerator Story()
+            {
+                // the face on the ground; the eyes open
+                yield return null; Film(5.4f, 30, 26, .05f, u => (Head() + t.right * Mathf.Lerp(-.80f, -.70f, u) + Vector3.up * Mathf.Lerp(.34f, .30f, u) + t.forward * .30f, Head() + Vector3.up * .03f)); hints.Black(0, 3.0f); yield return Wait(2.7f); fs.mood = Face.Mood.Worried; yield return Wait(1.5f); fs.mood = Face.Mood.Pain; yield return Wait(.4f); Sfx.Play("cloth_roll", ac.head.position, .6f); deep = 2.4f; yield return To(.10f, .8f);
+                // the first try: halfway up, and down again
+                headAt = Vector3.zero; Film(6.4f, 38, 42, .1f, u => (W(-1.9f, Mathf.Lerp(.42f, .62f, u), Mathf.Lerp(1.35f, 1.65f, u)), Vector3.Lerp(Head(), W(0, .35f, -.1f), .45f))); yield return To(.30f, 1.5f); Sfx.Play("cloth_roll", ac.head.position, .7f); deep = 3.4f; yield return Wait(.35f); yield return To(.12f, .7f); Sfx.Play("cloth_step", ac.head.position, .9f); yield return Wait(.9f);
+                // once more, slowly; sits, and has to breathe
+                yield return To(.42f, 2.0f); fs.mood = Face.Mood.Worried; ac.lookWant = .8f; ac.lookPoint = W(.2f, .1f, 1.2f); yield return Wait(1.0f); ac.lookPoint = W(1.5f, 1.4f, 2.3f); yield return Wait(.8f);
+                // on one knee, a pause, then up
+                headAt = Vector3.zero; Film(6.5f, 42, 44, .1f, u => (W(Mathf.Lerp(-1.7f, -1.5f, u), Mathf.Lerp(.75f, 1.25f, u), Mathf.Lerp(2.3f, 2.7f, u)), Vector3.Lerp(Head(), W(0, .6f, 0), .35f))); Sfx.Play("cloth_roll", ac.head.position, .7f); yield return To(.62f, 1.7f); deep = 4.2f; Sfx.Play("step_gravel", t.position, .6f); yield return Wait(.9f); yield return To(.97f, 1.8f); Sfx.Play("step_gravel", t.position, .5f);
+                // unsteady on the feet, knocks the dust off
+                deep = 2.6f; ac.full.Play("m_idle_dust_01", .9f, .7f, .95f, .1f); fs.mood = Face.Mood.Wonder; ac.lookWant = 0; Sfx.Play("cloth_step", t.position, .8f); rig.Release(2.6f); yield return Wait(2.8f);
+            }
+            for (var e = new System.Collections.Generic.Stack<IEnumerator>(new[] { Story() }); e.Count > 0 && !Skip();) { if (!e.Peek().MoveNext()) { e.Pop(); continue; } if (e.Peek().Current is IEnumerator c) { e.Push(c); continue; } yield return null; }
+            hints.Black(0, .4f); ac.spineAdd = Vector3.zero; ac.lookWant = 0; rig.cam.nearClipPlane = near0; rig.Release(.8f); ac.full.Stop(.6f); fs.mood = Face.Mood.Wonder; p.control = true; waking = false; yield return new WaitForSeconds(.4f); if (guide) guide.Comfort(); yield return new WaitForSeconds(5.6f); if (fs.mood == Face.Mood.Wonder) fs.mood = Face.Mood.Calm;
+        }
+        void LateUpdate()
+        {
+            if (Controls.Fake == null) Fit(); Shader.SetGlobalFloat("_AFrame", Time.frameCount % 64); { var t = Time.time; var g = .35f + .5f * U.Noise(t * .11f, 3) + .3f * U.Noise(t * .37f, 7); Shader.SetGlobalVector("_AWind", new Vector4(.85f, .35f + .3f * U.Noise(t * .07f, 5), Mathf.Max(g, 0), 0)); } var p = Player.I; if (!p) return; { var q = p.transform.position; Shader.SetGlobalVector("_APlayer", new Vector4(q.x, q.y, q.z, .75f)); } var rig = CamRig.I;
+            if (Controls.Fake == null && !Application.isFocused && Time.unscaledTime > 3) hints.Note("Click here to go on", .6f);
+            if (Controls.Fake == null) { if (Cursor.lockState == CursorLockMode.None && (Controls.CastDown || Controls.Aim || Controls.Move.sqrMagnitude > .1f)) Cursor.lockState = CursorLockMode.Locked; if (Controls.Pause) { if (Cursor.lockState == CursorLockMode.None && !Application.isEditor) Application.Quit(); Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!Application.isEditor) hints.Note("Press Esc again to quit, or click to go on", 4); } else if (Cursor.lockState == CursorLockMode.Locked) Cursor.visible = false; }
+            Look(Flight.On ? Flight.Far : rig.cam.transform.position.z, false);
+            // remember firm ground, and bring the student back after a fall
+            safeT += Time.deltaTime; if (p.Grounded && safeT > 1.5f && p.transform.position.y > floor + 1) { safeT = 0; safe = p.transform.position; safeYaw = p.transform.eulerAngles.y; }
+            if (p.transform.position.y < floor) { p.Teleport(safe + Vector3.up * .3f, safeYaw); rig.Behind(p.transform); }
+            Steps(p);
+        }
+        void Steps(Player p)
+        {
+            if (waking) return; stepT += Time.deltaTime; var z = p.transform.position.z; if (!hints) return; void Next(string s, float hold = 0) { step++; stepT = 0; hints.Say(s, hold); }
+            var pad = Controls.PadInUse;
+            switch (step)
+            {
+                case 0: if (stepT > 1.2f) { hints.Title("The Forgotten Cave", 5); Next(pad ? "Left stick to walk, right stick to look around" : "W A S D to walk, mouse to look, Shift to run"); } break;
+                case 1: if (stepT > 6 || p.Speed > 2) Next("Find the lantern lying near the crash"); break;
+                case 2: if (gate && (gate.busy || gate.done)) step = 3; else if (!lantern || lantern.taken) Next(pad ? "Follow the crystals to the old gateway" : "F lights the lantern.  Follow the crystals to the old gateway", 9); break;
+                case 3: if (gate && !gate.done && (guide ? guide.spoke : z > 15)) Next(pad ? "Hold the left trigger to aim at the fallen stones, then cast Restora" : "Hold the right mouse button to aim at the fallen stones, then click left to cast Restora"); else if (gate && gate.done) step = 5; break;
+                case 4: if (gate.busy || gate.done) { hints.Say("", 0); step++; } break;
+                case 5 when guide && !guide.leading: if (gate.done) { guide.Lead(1.2f); guide.Tell(Guide.Reply("I can't believe that worked.", 2.0f), new Guide.Line { words = "Your hands remember, even when you're afraid. Come.", time = 4.4f, mood = Face.Mood.Warm }); hints.Say("Follow the professor", 6); } break;
+                case 5: if (gate.done && z > 30) { hints.Title("The Buried Passage", 5); Next("", 0); } break;
+                case 6: if (z > 82) { hints.Title("The Cliff Garden", 5); Next("", 0); } break;
+                case 7: if (!bridge) break; if (bridge.done) step = 9; else if (bridge.busy) step = 8; else if (z > 100.5f && (!guide || guide.Told(bridgeStop) || (alone += Time.deltaTime) > 20)) { riddle.Ask(); Next(riddle.question + (pad ? "\nAim at your answer and cast Restora" : "\nAim at your answer with the right mouse button, then click left to cast Restora")); } break;
+                case 8: if (bridge.busy || bridge.done) { hints.Say("", 0); step++; alone = 0; if (bridge.busy) StartCoroutine(Film()); } break;
+                case 9: if (bridge.done && p.control) { Next("Cross the bridge", 6); if (guide) guide.Tell(Guide.Reply("It's holding. It's really holding!", 2.8f), new Guide.Line { words = "Stay close to me, and don't look down.", time = 2.9f, mood = Face.Mood.Warm }); } break;
+                case 10: if (z > bridgeEnd) { hints.Title("The Hall Before the Academy", 5); Next("", 0); } break;
+                case 11: if (!door) break; if (door.done) step = 13; else if (z > doorAt - 15.5f) { door.Ask(); Next(pad ? "The door is sealed. Aim at it and cast Restora" : "The door is sealed. Aim at it with the right mouse button, then click left to cast Restora"); } break;
+                case 12: if (door.busy || door.done) { hints.Say("", 0); step++; } break;
+                case 13: if (door.done) Next("The way is open", 6); break;
+                case 14 when watcher && watcher.stage < 4: if (watcher.stage == 0 && z > doorAt + 3.1f) watcher.Begin(guide); calm = 0; break;
+                case 14: if (!ending && (watcher ? (calm += Time.deltaTime) > 8.2f : z > endAt)) { ending = true; StartCoroutine(End(p)); } break;
+            }
+        }
+        /// <summary>The bridge puts itself together, seen from the side.</summary>
+        IEnumerator Film()
+        {
+            var rig = CamRig.I; for (var a = 0f; a < .9f; a += Time.deltaTime) yield return null; var b = bridge.transform.position; var p = Player.I; p.control = false; hints.Say("", 0);
+            rig.Play(new CamRig.Shot(b + new Vector3(16.5f, 2.2f, 4.5f), b + new Vector3(-.5f, -.9f, 7.2f), b + new Vector3(20.5f, 4.6f, 11.5f), b + new Vector3(0, -.9f, 13), bridge.total - .2f, 50, 46)); while (bridge.busy) yield return null; for (var a = 0f; a < .9f; a += Time.deltaTime) yield return null; rig.Behind(p.transform); rig.yaw = 0; rig.Release(0); p.control = true;
+        }
+        /// <summary>The first chapter ends on the stairs that lead down; afterwards you may go on looking around.</summary>
+        IEnumerator End(Player p)
+        {
+            var rig = CamRig.I; hints.Say("", 0); p.control = false;
+            if (beneath)
+            {
+                Vector3 W(float x, float y, float z) => beneath.transform.TransformPoint(new Vector3(x, y, z)); if (watcher) rig.Play(new CamRig.Shot(W(.95f, 1.75f, 13.15f), W(-.1f, -1.7f, 20.5f), W(.70f, 1.05f, 14.3f), W(0, -1.3f, 20.6f), 8, 56, 48), 0); else rig.Play(new CamRig.Shot(W(1.0f, 1.95f, 11.7f), W(0, -1.6f, 20.5f), W(.8f, 1.45f, 12.5f), W(0, -1.1f, 20.5f), 8, 52, 46), 1.5f); for (var a = 0f; a < 1.5f; a += Time.deltaTime) yield return null;
+                beneath.Stir(); p.face.mood = Face.Mood.Alert; for (var a = 0f; a < 1.4f; a += Time.deltaTime) yield return null; rig.Shake(.55f, 3.6f); for (var a = 0f; a < 3.9f; a += Time.deltaTime) yield return null;
+            }
+            hints.Black(1, 1.8f); for (var a = 0f; a < 2.4f; a += Time.deltaTime) yield return null; hints.Title("Discover What Lies Beneath", 5.5f); hints.Say("Chapter 1 continues", 6); for (var a = 0f; a < 7.5f; a += Time.deltaTime) yield return null; if (beneath) beneath.Calm(); p.face.mood = Face.Mood.Calm; rig.Release(0);
+            if (watcher && guide) { var x = beneath.transform.TransformPoint(new Vector3(-1.9f, .02f, 6.3f)); guide.Place(x, x + Vector3.back * 4); guide.Free(); } p.Teleport(new Vector3(bridge ? bridge.transform.position.x : 0, p.transform.position.y + 3, doorAt - 5), 180); rig.Behind(p.transform); for (var a = 0f; a < .4f; a += Time.deltaTime) yield return null; hints.Black(0, 2); p.control = true; ending = false; step = 15;
+        }
+        /// <summary>Hands over the lantern at once (used by tests that start further on).</summary>
+        public static void GiveLantern() { I.lantern.taken = true; I.lantern.gameObject.SetActive(false); Player.I.lantern.Give(true); }
+        /// <summary>Mends the gateway at once and lets the professor lead (used by tests that start further on).</summary>
+        public static void OpenGate() { var l = I; l.GiveLanternIfNone(); l.gate.Finish(); if (l.guide) { l.guide.spoke = true; } l.step = 5; }
+        /// <summary>Everything up to the edge of the garden is behind us; the bridge still lies broken.</summary>
+        public static void AtBridge() { OpenGate(); I.step = 6; if (I.guide) I.guide.Jump(I.bridgeStop); }
+        /// <summary>The bridge stands and the professor waits at the sealed door.</summary>
+        public static void AtDoor() { AtBridge(); I.riddle.Finish(); I.bridge.Finish(); I.step = 10; if (I.guide) I.guide.Jump(I.doorStop); }
+        /// <summary>The door is open as well.</summary>
+        public static void AtEnd() { AtDoor(); I.door.Finish(); I.step = 13; }
+        /// <summary>The creature is gone as well, and the ward turns.</summary>
+        public static void AtCalm() { AtEnd(); I.step = 14; if (I.watcher) { I.watcher.Finish(); I.calm = -999; } }
+        void GiveLanternIfNone() { if (!lantern.taken) GiveLantern(); }
+        /// <summary>Sets light and air as they are at one place, without hiding anything (used for pictures in the editor).</summary>
+        public void Preview(float at)
+        {
+            Color a = Color.black, b = Color.black, c = Color.black, ha = Color.clear, hb = Color.clear, hf = Color.clear; float sum = 0, r = 0, k = 0; foreach (var z in zones) { var w = Weight(z, at); k += z.skyBoost * w; z.look.weight = w; z.look.enabled = w > 0; a += z.sky * w; b += z.mid * w; c += z.ground * w; r += z.reflection * w; ha += z.heroA * w; hb += z.heroB * w; hf += z.heroF * w; sum += w; }
+            if (sum < .001f) return; RenderSettings.ambientSkyColor = a / sum; RenderSettings.ambientEquatorColor = b / sum; RenderSettings.ambientGroundColor = c / sum; RenderSettings.reflectionIntensity = r / sum; Shader.SetGlobalColor("_AHeroA", ha / sum); Shader.SetGlobalColor("_AHeroB", hb / sum); Shader.SetGlobalColor("_AHeroF", hf / sum); Shader.SetGlobalFloat("_ASkyBoost", k / sum); if (sun) sun.enabled = at > sunFrom;
+        }
+        static float Weight(Zone z, float at) => Mathf.Clamp01((at - z.from) / z.blend + .5f) * Mathf.Clamp01((z.to - at) / z.blend + .5f);
+        void Look(float at, bool force)
+        {
+            Color a = Color.black, b = Color.black, c = Color.black, ha = Color.clear, hb = Color.clear, hf = Color.clear; float sum = 0, r = 0, k = 0;
+            foreach (var z in zones)
+            {
+                var w = Weight(z, at); k += z.skyBoost * w; z.look.weight = w; z.look.enabled = w > 0; a += z.sky * w; b += z.mid * w; c += z.ground * w; r += z.reflection * w; ha += z.heroA * w; hb += z.heroB * w; hf += z.heroF * w; sum += w; var see = at > z.seeFrom && at < z.seeTo && (!z.when || z.when.busy || z.when.done);
+                if (see != z.shown || force) { z.shown = see; foreach (var q in z.parts) if (q) q.forceRenderingOff = !see; foreach (var l in z.lights) if (l) l.gameObject.SetActive(see); }
+            }
+            foreach (var v in veils) { var see = at > v.from && at < v.to; if (see == v.shown && !force) continue; v.shown = see; foreach (var q in v.parts) if (q) q.forceRenderingOff = !see; foreach (var l in v.lights) if (l) l.gameObject.SetActive(see); }
+            var hand = Player.I ? Player.I.lantern : null; if (hand && hand.lamp) hand.lamp.shadows = at > 84 ? LightShadows.None : LightShadows.Soft;      // in daylight nobody can see them
+            if (sum < .001f) return; RenderSettings.ambientSkyColor = a / sum; RenderSettings.ambientEquatorColor = b / sum; RenderSettings.ambientGroundColor = c / sum; RenderSettings.reflectionIntensity = r / sum; Shader.SetGlobalColor("_AHeroA", ha / sum); Shader.SetGlobalColor("_AHeroB", hb / sum); Shader.SetGlobalColor("_AHeroF", hf / sum); Shader.SetGlobalFloat("_ASkyBoost", k / sum); if (sun) sun.enabled = at > sunFrom;
+        }
+    }
+}

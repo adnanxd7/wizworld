@@ -1,0 +1,6 @@
+{
+    "name": "Academy.Editor",
+    "rootNamespace": "Academy.EditorTools",
+    "references": ["Academy","Unity.RenderPipelines.Universal.Runtime","Unity.RenderPipelines.Universal.Editor","Unity.RenderPipelines.Core.Runtime","Unity.RenderPipelines.Core.Editor","Unity.InputSystem","Unity.TextMeshPro","UnityEngine.UI","Unity.Mathematics"],
+    "includePlatforms": ["Editor"], "excludePlatforms": [], "allowUnsafeCode": false, "overrideReferences": false, "precompiledReferences": [], "autoReferenced": false, "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

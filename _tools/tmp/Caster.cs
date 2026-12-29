@@ -1,0 +1,61 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Academy
+{
+    public enum Spell { Restora, Aperis }
+
+    /// <summary>Casts spells for the student and the professor.</summary>
+    public class Caster : MonoBehaviour
+    {
+        public Actor actor; public Wand wand; public bool isPlayer; [NonSerialized] public Spell spell; [NonSerialized] public List<Spell> known = new List<Spell>(); [NonSerialized] public SpellTarget target; [NonSerialized] public bool ready;
+        public bool Casting { get; private set; } public event Action<Spell, SpellTarget> Released; float readyT;
+        public static Color Tint(Spell s) => s == Spell.Restora ? new Color(1f, .66f, .24f) : new Color(.28f, .82f, 1f);
+        void Awake() { if (!actor) actor = GetComponent<Actor>(); }
+        void Start() { actor.fingersR.Play("m_run_neutral", .01f, .1f, 0, .2f); }
+        public void Learn(Spell s) { if (!known.Contains(s)) known.Add(s); spell = s; }
+
+        void Update()
+        {
+            if (!isPlayer) return; var p = Player.I; if (!p) return; var rig = CamRig.I;
+            if (p.control && p.canCast) { if (Controls.NextSpell && known.Count > 1) { spell = known[(known.IndexOf(spell) + 1) % known.Count]; Sfx.Flat("ui_spell", .5f); } if (Controls.Spell1 && known.Count > 0) spell = known[0]; if (Controls.Spell2 && known.Count > 1) spell = known[1]; }
+            target = p.canCast ? Seek(rig) : null; var hold = p.Aiming || readyT > 0; readyT -= Time.deltaTime; var dir = target && (p.Aiming || Casting) ? (target.Point - (transform.position + Vector3.up * 1.4f)).normalized : rig.Forward; actor.aimDir = dir; actor.aimPoint = target && (p.Aiming || Casting) ? target.Point : Far(rig);
+            if (!Casting) { actor.wandWant = hold ? 1 : 0; actor.gesture = null; wand.power = hold ? .22f : 0; wand.colour = Tint(spell); }
+            if (!Casting && p.control && p.canCast && !p.Rolling && known.Count > 0 && Controls.CastDown) StartCoroutine(Cast(spell, target));
+        }
+        /// <summary>The spot under the middle of the view.</summary>
+        Vector3 Far(CamRig rig) { var c = rig.cam.transform; var from = c.position + c.forward * (Vector3.Dot(transform.position + Vector3.up * 1.4f - c.position, c.forward) + .8f); return Physics.Raycast(from, c.forward, out var h, 40, actor.ground, QueryTriggerInteraction.Ignore) && h.distance > 1.5f ? h.point : from + c.forward * 18; }
+        /// <summary>The best target near the middle of the view.</summary>
+        SpellTarget Seek(CamRig rig)
+        {
+            SpellTarget best = null; var bs = 1e9f; var c = rig.cam.transform; var tight = Player.I.Aiming ? 1f : .8f;
+            foreach (var t in SpellTarget.All)
+            {
+                if (!t.ready) continue; var d = t.Point - c.position; var dist = Vector3.Distance(t.Point, transform.position); if (dist > t.reach) continue; var ang = Vector3.Angle(c.forward, d); var edge = Mathf.Atan2(t.size, d.magnitude) * Mathf.Rad2Deg; var s = Mathf.Max(0, ang - edge * .8f); if (s > 13 * tight) continue; s += dist * .12f; if (s < bs) { bs = s; best = t; }
+            }
+            return best;
+        }
+        public IEnumerator Cast(Spell s, SpellTarget t, Vector3? at = null, bool quiet = false)
+        {
+            if (Casting) yield break; Casting = true; var g = isPlayer && !t ? Gesture.Snap : s == Spell.Restora ? Gesture.Restora : Gesture.Aperis; var col = Tint(s); wand.colour = col; actor.gesture = g; actor.gestureTime = 0; actor.wandWant = 1; var to = at ?? (t ? t.Point : isPlayer && actor.aimPoint != null ? actor.aimPoint.Value : transform.position + Vector3.up * 1.5f + actor.aimDir * 14); if (!isPlayer) actor.aimDir = (to - actor.head.position + Vector3.up * .15f).normalized;
+            if (isPlayer) { var p = Player.I; if (!p.Aiming) { } }
+            if (!isPlayer && Mathf.Abs(actor.speed) < .3f) actor.full.Play("q_Spell_Simple_Enter_M", .35f, .5f, .8f, 0, true); Sfx.Play("wand_swish", wand.tip.position, .8f); if (!quiet) Voice?.Invoke(s); var time = 0f; var released = false; var holdUntil = g.length;
+            while (time < holdUntil)
+            {
+                time += Time.deltaTime; actor.gestureTime = Mathf.Min(time, g.length); wand.power = Mathf.Lerp(.35f, 1, U.Smooth(.1f, g.release, time)); if (Mathf.Abs(actor.speed) > .4f && actor.full.Name == "q_Spell_Simple_Enter_M") actor.full.Stop(.25f);
+                if (!released && time >= g.release)
+                {
+                    released = true; Released?.Invoke(s, t); Sfx.Play(s == Spell.Restora ? "restora_cast" : "aperis_cast", wand.tip.position); if (isPlayer) CamRig.I.Shake(.12f, .3f); var ok = t && t.spell == s && t.ready && (t.allowed == null || t.allowed());
+                    if (t) to = t.Point; else if (isPlayer && actor.aimPoint != null) to = actor.aimPoint.Value;
+                    Bolt.Fire(wand.tip, to, col, s, ok && s == Spell.Restora, () => { if (!t) { Fx.Burst(to, -actor.aimDir, col, .5f); return; } if (t.spell != s) { Fx.Fizzle(to, col); t.wrongSpell?.Invoke(); } else if (!ok) { Fx.Fizzle(to, col); t.refused?.Invoke(); } else { Fx.Burst(to, -actor.aimDir, col, 1); t.struck?.Invoke(); } }, out var beam);
+                    if (ok && s == Spell.Restora) { actor.strain = .8f; var limit = 14f; while (limit > 0 && t.finished != null && !t.finished()) { limit -= Time.deltaTime; wand.power = 1; yield return null; } beam?.End(); actor.strain = 0; holdUntil = Mathf.Max(holdUntil, time + .35f); }
+                }
+                yield return null;
+            }
+            actor.full.Stop(.5f); wand.power = .1f; readyT = isPlayer ? .8f : 0; Casting = false; if (!isPlayer) { actor.wandWant = 0; wand.power = 0; }
+        }
+        public Action<Spell> Voice;
+    }
+}

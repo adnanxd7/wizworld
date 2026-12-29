@@ -1,0 +1,81 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+namespace Academy
+{
+    /// <summary>The professor: waits by the gateway, speaks to you, then leads the way with a lantern and waits whenever you fall behind.</summary>
+    [DefaultExecutionOrder(40)]
+    [RequireComponent(typeof(CharacterController))]
+    public class Guide : MonoBehaviour
+    {
+        [Serializable] public class Line { public string words, move; public float time = 5; public Face.Mood mood; public Vector3 look; [Tooltip("Your eyes are drawn there as well")] public bool show; [Tooltip("The student says this one")] public bool student; }
+        /// <summary>A place on the way: he can wait there for you, say something, and stay until a piece of work is done.</summary>
+        [Serializable] public class Stop { public Vector3 at; public bool wait; public Vector3 look; public float near = 5; public Work until; public Line[] say = new Line[0]; [NonSerialized] public bool said, told; }
+        [Tooltip("What the two say to each other after the crash")] public Line[] comfort = new Line[0]; public Stop[] way = new Stop[0]; public Line[] lines = new Line[0]; public Lantern lantern; [NonSerialized] public bool spoke, leading; public string title = "Professor";
+        Actor actor; Face face; CharacterController cc; Transform body; int k; float spd, bodyY, pause, seeT; bool turning, waiting, talking; Vector3 dir, watch; float watchT, sideT, heldUp, side = 1;
+        void Awake() { cc = GetComponent<CharacterController>(); cc.minMoveDistance = 0; actor = GetComponentInChildren<Actor>(); face = GetComponentInChildren<Face>(); body = actor.transform; actor.ground = ~(1 << gameObject.layer | 1 << 2 | 1 << 9); bodyY = transform.position.y; dir = transform.forward; }
+        Vector3 home; bool minding, escort;
+        /// <summary>After the crash he is beside the student; they talk, and then he walks ahead to the gateway.</summary>
+        public void Beside(Vector3 at, Vector3 student) { home = transform.position; at.y = Physics.Raycast(new Vector3(at.x, at.y + 3, at.z), Vector3.down, out var h, 9, ~(1 << gameObject.layer | 1 << 2 | 1 << 9), QueryTriggerInteraction.Ignore) ? h.point.y : at.y; Place(at, student); minding = true; }
+        public void Comfort() { if (minding && !leading) StartCoroutine(Comforting()); }
+        IEnumerator Comforting() { yield return Say(comfort, Level.I ? Level.I.gate : null); if (!minding) yield break; escort = true; holdAt = home; while (minding && U.Flat(holdAt - transform.position).magnitude > .4f) yield return null; if (minding) { minding = escort = false; Free(); } }
+        void Start() { if (lantern) lantern.Give(true); }
+        /// <summary>Starts walking ahead along the way.</summary>
+        public void Lead(float after = 0) { if (leading) return; leading = true; pause = after; }
+        /// <summary>Puts him at one of his stops at once (used by tests that start further on).</summary>
+        public void Jump(int i) { minding = escort = held = false; k = i; leading = true; pause = 0; waiting = false; spoke = true; for (var j = 0; j < i; j++) way[j].said = way[j].told = true; var p = way[i].at; p.y = Physics.Raycast(new Vector3(p.x, 9, p.z), Vector3.down, out var h, 20, ~(1 << gameObject.layer | 1 << 2 | 1 << 9), QueryTriggerInteraction.Ignore) ? h.point.y : transform.position.y; cc.enabled = false; transform.position = p; cc.enabled = true; bodyY = p.y; spd = 0; }
+        /// <summary>A reply of the student, for the lists above.</summary>
+        public static Line Reply(string words, float time) => new Line { words = words, time = time, student = true };
+        /// <summary>Says a few words now, for example to explain a mistake.</summary>
+        public void Tell(params Line[] ls) { if (!talking) StartCoroutine(Say(ls, null)); }
+        /// <summary>Has he said what he has to say at one of his stops?</summary>
+        public bool Told(int i) => i >= way.Length || way[i].told || way[i].say.Length == 0;
+        public bool Talking => talking; public Actor Body => actor; public Face Look => face;
+        /// <summary>Sends him to a place at once and keeps him there, facing something, until Free is called.</summary>
+        public void Hold(Vector3 at, Vector3 towards) { held = true; holdAt = at; holdLook = towards; waiting = false; }
+        /// <summary>The same, without the walk (while the camera looks elsewhere).</summary>
+        public void Place(Vector3 at, Vector3 towards) { Hold(at, towards); cc.enabled = false; transform.SetPositionAndRotation(at, Quaternion.LookRotation(U.Flat(towards - at).normalized)); cc.enabled = true; bodyY = at.y; spd = 0; dir = transform.forward; }
+        public void Free() { held = false; } bool held; Vector3 holdAt, holdLook;
+        IEnumerator Speak() { yield return Say(lines, Level.I ? Level.I.gate : null); spoke = true; }
+        IEnumerator Say(Line[] ls, Work w, Stop at = null)
+        {
+            talking = true; yield return new WaitForSeconds(.5f);
+            foreach (var l in ls) { if (w && (w.busy || w.done)) break; if (l.student) { var s0 = Level.I && Level.I.hints ? Level.I.hints.Talk("Student", l.words, l.time) : l.time; yield return new WaitForSeconds(s0 + .25f); continue; } face.mood = l.mood; if (!string.IsNullOrEmpty(l.move)) actor.upper.Play(l.move, .35f, .5f); if (l.look != Vector3.zero) { watch = l.look; watchT = l.time * .45f; if (l.show) StartCoroutine(Show(l.look, Mathf.Min(l.time, 3.4f))); } var s1 = Level.I && Level.I.hints ? Level.I.hints.Talk(title, l.words, l.time) : l.time; yield return new WaitForSeconds(s1 + .25f); }
+            face.mood = Face.Mood.Calm; talking = false; if (at != null) at.told = true;
+        }
+        /// <summary>Gently turns the view towards what he is speaking about; the mouse still works.</summary>
+        IEnumerator Show(Vector3 at, float time) { var rig = CamRig.I; if (!rig) yield break; for (var t = 0f; t < time; t += Time.deltaTime) { var p = Player.I; var q = at; if (p) { var d = U.Flat(at - p.transform.position); var m = d.magnitude; if (m < 3.4f) { q = p.transform.position + (m > .3f ? d / m : p.transform.forward) * 3.4f; q.y = at.y; } } rig.focus = q; rig.focusWeight = p && p.control && !p.Aiming ? .7f * Mathf.Sin(Mathf.Clamp01(t / time) * Mathf.PI) : 0; yield return null; } rig.focusWeight = 0; }
+        void Update()
+        {
+            var dt = Time.deltaTime; var p = Player.I; if (dt <= 0 || !p) return; var me = transform.position; var to = U.Flat(p.transform.position - me); var far = to.magnitude; var ahead = me.z - p.transform.position.z;
+            if (minding) holdLook = p.transform.position; if (!talking && !spoke && !held && far < 8.5f && p.control) StartCoroutine(Speak());
+            // ---- where to go
+            var goal = 0f; var want = dir; pause -= dt;
+            if (held) { var v = U.Flat(holdAt - me); if (v.magnitude > .12f) { want = v.normalized; goal = Mathf.Min(escort ? ahead > 6 ? 0 : ahead < 1.5f ? 3.6f : 2.3f : 2.9f, v.magnitude * 3 + .25f); } }
+            else if (leading && pause <= 0 && k < way.Length)
+            {
+                var s = way[k]; var v = U.Flat(s.at - me); var late = p.transform.position.z > s.at.z + 3.5f && far > 4.5f;      // you went on without him: no more waiting, he hurries after you
+                if (v.magnitude < .45f + Mathf.Max(0, spd - 3.35f) * .6f || (v.magnitude < 1.9f && U.Flat(s.at - p.transform.position).magnitude < .95f))      // there, or as near as he can get because you stand on the spot
+                {
+                    if (s.say.Length > 0 && !s.said && late && (!s.until || s.until.done)) s.said = s.told = true;
+                    else if (s.say.Length > 0 && !s.said) { waiting = true; if (!talking && far < 9.5f) { s.said = true; StartCoroutine(Say(s.say, s.until, s)); } }
+                    else if ((talking && s.say.Length > 0) || (s.until && !s.until.done)) { waiting = true; if (s.until && s.until.busy && s.look != Vector3.zero) { watch = s.look; watchT = .4f; } }
+                    else if (!s.wait || far < s.near || late) { k++; pause = s.wait && !late ? .8f : 0; } else { waiting = true; if (s.look != Vector3.zero && watchT <= -3) { watch = s.look; watchT = 2.4f; } } }
+                else { if (ahead > 7.5f || (ahead > 0 && far > 9)) waiting = true; else if (ahead < 5 && far < 6.5f) waiting = false; if (!waiting) { want = v.normalized; goal = ahead < -5 ? 4.5f : ahead < 2.4f || (spd > 2.4f && ahead < 4.2f) ? 3.35f : 1.65f; goal = Mathf.Min(goal, k == way.Length - 1 || (way[k].wait && !late) ? v.magnitude * 1.6f + .4f : 9); } }
+            }
+            // ---- he walks around you, never through you
+            if (goal > 0 && far < 1.7f && Vector3.Dot(to.normalized, want) > .25f) { var x = Vector3.Cross(Vector3.up, want); if (sideT <= 0) side = Vector3.Dot(x, to) > 0 ? -1 : 1; sideT = .6f; want = (want + x * (side * 1.7f * Mathf.InverseLerp(1.7f, .75f, far))).normalized; if (far < .85f) goal = Mathf.Min(goal, 1.2f); }
+            sideT -= dt; if (spd > .5f && U.Flat(cc.velocity).magnitude < spd * .22f) { if ((heldUp += dt) > .5f) { heldUp = 0; goal = spd = 0; pause = Mathf.Max(pause, .9f); side = -side; sideT = 1.5f; } } else heldUp = 0;
+            spd = Mathf.MoveTowards(spd, goal, (goal > spd ? 3.2f : 5.5f) * dt);
+            // ---- turning: along the way, or towards you when standing
+            if (spd > .2f && goal > 0) { dir = Vector3.Slerp(dir, want, 1 - Mathf.Exp(-5.5f * dt)); dir = U.Flat(dir).normalized; turning = false; transform.rotation = U.Damp(transform.rotation, Quaternion.LookRotation(dir), 8, dt); }
+            else if (held) { transform.rotation = U.Damp(transform.rotation, Quaternion.LookRotation(U.Flat(holdLook - me).normalized), 6, dt); dir = transform.forward; }
+            else if (far < 12 && far > .6f) { var a = Vector3.Angle(transform.forward, to); if (a > 58) turning = true; else if (a < 7) turning = false; if (turning) { transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), Mathf.Clamp(a * 3.2f, 25, 135) * dt); dir = transform.forward; } }
+            cc.Move((dir * spd + Vector3.down * 3.5f) * dt); actor.speed = spd; actor.grounded = true; actor.lean = 0;
+            bodyY = Mathf.Abs(bodyY - transform.position.y) > .8f ? transform.position.y : U.Damp(bodyY, transform.position.y, 14, dt); body.localPosition = new Vector3(0, bodyY - transform.position.y, 0);
+            // ---- eyes: on you, on what is being shown, or on the way
+            watchT -= dt; var head = p.actor.Eyes ? p.actor.Eyes.position : p.transform.position + Vector3.up * 1.6f; var see = far < 13 && Vector3.Angle(transform.forward, to) < 105; if (held && watchT <= 0) { actor.lookPoint = holdLook; actor.lookWant = 1; } else if (watchT > 0) { actor.lookPoint = watch; actor.lookWant = 1; } else if (spd > .5f) { seeT += dt; var glance = seeT % 6.5f < 1.5f && see; actor.lookPoint = glance ? head : me + Vector3.up * 1.6f + dir * 5; actor.lookWant = glance ? .8f : .5f; } else { actor.lookPoint = head; actor.lookWant = see ? 1 : 0; }
+        }
+    }
+}

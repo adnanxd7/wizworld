@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Coast
+  m_Shader: {fileID: 4800000, guid: f561a25adf762c84fa609006a55ccac3, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - ACADEMY_REST_WS
+  - _GROUND
+  - _MACRO
+  - _MOSS
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _A:
+        m_Texture: {fileID: 2800000, guid: 0d1eef3378e50f74aa67fe43789866c6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AM:
+        m_Texture: {fileID: 2800000, guid: 6d526ceb6025de444a59656ee78aa49d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AN:
+        m_Texture: {fileID: 2800000, guid: d656e3583779b7348bf336095c6ce7e1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _B:
+        m_Texture: {fileID: 2800000, guid: da7514fbf80ce5f4d8fef76f4c245a2d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BM:
+        m_Texture: {fileID: 2800000, guid: 46714abfc5996c74cb5d7dd85dc88f52, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BN:
+        m_Texture: {fileID: 2800000, guid: d21e6f49c1d524f4d90cee41fec1b832, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Carve:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _M:
+        m_Texture: {fileID: 2800000, guid: 4b6fa949681c51a408488936bbeffcf3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ANormal: 1.6
+    - _AScale: 0.17
+    - _BScale: 0.34
+    - _CarveStr: 1
+    - _Carved: 0
+    - _Edge: 0.5
+    - _Glow: 0
+    - _Ground: 1
+    - _MScale: 0.8
+    - _Macro: 1
+    - _MacroScale: 0.09
+    - _Moss: 0.3
+    - _MossOn: 1
+    - _MossUp: 1.25
+    - _Rough: 1.05
+    - _Shift: 0
+    - _Var: 0.85
+    - _Wet: 0
+    - _WetY: -21.4
+    - _WorldGrain: 1
+    m_Colors:
+    - _ATint: {r: 0.6, g: 0.59, b: 0.57, a: 1}
+    - _BSlope: {r: 0.66, g: 0.86, b: 0, a: 0}
+    - _BTint: {r: 0.62, g: 0.6, b: 0.46, a: 1}
+    - _CarveGlow: {r: 0, g: 0, b: 0, a: 0}
+    - _DirtTint: {r: 0.13, g: 0.125, b: 0.12, a: 1}
+    - _GlowColor: {r: 3, g: 1.9, b: 0.6, a: 1}
+    - _MTint: {r: 0.44, g: 0.5, b: 0.27, a: 1}
+    - _TintHi: {r: 1.24, g: 1.17, b: 1.05, a: 1}
+    - _TintLo: {r: 0.42, g: 0.42, b: 0.44, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

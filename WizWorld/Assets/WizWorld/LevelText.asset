@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47fbdd6985f59174b965ea1902e7f4c2, type: 3}
+  m_Name: LevelText
+  m_EditorClassIdentifier: WizWorld::WizWorld.LevelText
+  stones:
+  - carving: The river took our ferry
+    hint: Start where the trouble started. What went wrong?
+  - carving: Twelve families were cut off all winter
+    hint: Something went wrong. Who did it hurt?
+  - carving: We chose stone, so it could not wash away
+    hint: Now we know why it matters. What did they decide to do?
+  - carving: Forty of us built it over two summers
+    hint: They had an idea. How did it become real?
+  - carving: Nobody has been cut off since
+    hint: The work is done. What changed because of it?
+  story:
+  - distance: -100
+    speaker: 
+    words: Hollin Wood. The carriage is in pieces, and the page is still glowing.
+  - distance: -24
+    speaker: 
+    words: Grey figures stand between the trees. They are watching the light.
+  - distance: -9
+    speaker: Professor Hale
+    words: My wand arm is broken, so this one is yours. The bridge fell, but its stones are on the ledges below.
+  bridgeSpeaker: Professor Hale
+  allStonesFound: Pieces aren't enough. They need a reason to stand next to each other. Come back up to the edge.
+  startCasting: Together the stones tell why this bridge was built. Raise them in the order the story happened.
+  bridgeComplete: It holds. You understood it, so it holds. Go on, I'll follow.
+  controls: A / D to walk     Space to jump
+  wakePrompt: E   Wake the stone
+  findPrompt: 'Stones woken: {0} of {1}'
+  returnPrompt: Climb back up to Hale at the edge
+  castPrompt: Q   Next stone          Hold E   Raise it
+  endTitle: THE ACADEMY
+  endWords: End of the first test level.   Press R to play again

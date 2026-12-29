@@ -1,0 +1,1308 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a546b471e2cc71b4f9b613db0d8323ff, type: 3}
+  m_Name: VoiceBank
+  m_EditorClassIdentifier: Academy::Academy.VoiceBank
+  lines:
+  - id: abandoned
+    who: Professor
+    text: This place was abandoned centuries ago.
+    clip: {fileID: 8300000, guid: 7a32e7b478eccad4893951b8b870fdf5, type: 3}
+    length: 2.894
+    times:
+    - 0
+    - 0.03
+    - 0.13
+    - 0.21
+    - 0.4
+    - 0.47
+    - 0.88
+    - 0.93
+    - 0.98
+    - 1.06
+    - 1.35
+    - 1.79
+    - 2
+    - 2.07
+    - 2.14
+    - 2.35
+    - 2.42
+    - 2.7
+    - 2.84
+    - 2.89
+    shapes: 0801000702010501000201020104010204050808y
+  - id: afraid
+    who: Professor
+    text: Your hands remember, even when you're afraid. Come.
+    clip: {fileID: 8300000, guid: 4a7b732b01125044484257e7902e493c, type: 3}
+    length: 4.1425
+    times:
+    - 0
+    - 0.03
+    - 0.09
+    - 0.15
+    - 0.22
+    - 0.57
+    - 0.78
+    - 0.86
+    - 0.94
+    - 1.03
+    - 1.22
+    - 1.59
+    - 1.72
+    - 1.79
+    - 1.86
+    - 1.93
+    - 2.07
+    - 2.14
+    - 2.21
+    - 2.35
+    - 2.56
+    - 2.63
+    - 2.77
+    - 2.98
+    - 3.38
+    - 3.5
+    - 3.78
+    - 3.96
+    - 4.1
+    - 4.14
+    shapes: 080204010201000200040801060105010204010601020108010200010808y
+  - id: again
+    who: Professor
+    text: Up. Once more. The seal in the floor.
+    clip: {fileID: 8300000, guid: 44f9428f25c41f0499ab4ef812382460, type: 3}
+    length: 3.57325
+    times:
+    - 0
+    - 0.03
+    - 0.14
+    - 0.34
+    - 0.78
+    - 0.87
+    - 1.01
+    - 1.15
+    - 1.24
+    - 1.59
+    - 1.94
+    - 2
+    - 2.05
+    - 2.4
+    - 2.61
+    - 2.76
+    - 2.93
+    - 3
+    - 3.07
+    - 3.49
+    - 3.57
+    shapes: 080300010502010004020102010708010206040808y
+  - id: behind
+    who: Professor
+    text: Stay behind me.
+    clip: {fileID: 8300000, guid: 0fdaccf70817e674a9f5492c7960124d, type: 3}
+    length: 1.136
+    times:
+    - 0
+    - 0.03
+    - 0.13
+    - 0.27
+    - 0.36
+    - 0.46
+    - 0.67
+    - 0.81
+    - 0.89
+    - 1.07
+    - 1.13
+    shapes: 0801020001020100010808y
+  - id: brave
+    who: Professor
+    text: For now. You were very brave.
+    clip: {fileID: 8300000, guid: 0f649b252e6a3184298638c9fbc9b2bd, type: 3}
+    length: 2.741875
+    times:
+    - 0
+    - 0.03
+    - 0.09
+    - 0.22
+    - 0.36
+    - 0.64
+    - 0.78
+    - 1.33
+    - 1.51
+    - 1.58
+    - 1.72
+    - 1.86
+    - 2
+    - 2.19
+    - 2.27
+    - 2.41
+    - 2.48
+    - 2.69
+    - 2.74
+    shapes: 08060402030408050106020100010201060808y
+  - id: bridge
+    who: Professor
+    text: There was a bridge here once. The stones still remember it.
+    clip: {fileID: 8300000, guid: 5bca12b703783894d8a4023a630e7eca, type: 3}
+    length: 4.3967915
+    times:
+    - 0
+    - 0.03
+    - 0.12
+    - 0.19
+    - 0.26
+    - 0.33
+    - 0.53
+    - 0.98
+    - 1.16
+    - 1.39
+    - 1.46
+    - 1.67
+    - 1.88
+    - 2.26
+    - 2.47
+    - 2.68
+    - 2.96
+    - 3.03
+    - 3.17
+    - 3.72
+    - 3.82
+    - 3.9
+    - 3.98
+    - 4.14
+    - 4.35
+    - 4.39
+    shapes: 0801050102000108010502010801040501080100020004010808y
+  - id: canthold
+    who: Professor
+    text: I can't hold it!
+    clip: {fileID: 8300000, guid: d734b067193bf264699dcb9c556c6b65, type: 3}
+    length: 1.0232917
+    times:
+    - 0
+    - 0.03
+    - 0.08
+    - 0.2
+    - 0.55
+    - 0.62
+    - 0.97
+    - 1.02
+    shapes: 0806020405010808y
+  - id: cave
+    who: Professor
+    text: This isn't an ordinary cave. These structures are older than the academy itself.
+    clip: {fileID: 8300000, guid: 2b5c7e1f429254943b61e217741ae143, type: 3}
+    length: 5.9989166
+    times:
+    - 0
+    - 0.03
+    - 0.47
+    - 0.54
+    - 0.68
+    - 0.84
+    - 0.89
+    - 1.01
+    - 1.22
+    - 1.29
+    - 1.43
+    - 1.57
+    - 1.71
+    - 1.78
+    - 1.92
+    - 2.13
+    - 2.49
+    - 2.89
+    - 2.96
+    - 3.1
+    - 3.24
+    - 3.52
+    - 3.63
+    - 3.84
+    - 3.91
+    - 3.98
+    - 4.19
+    - 4.44
+    - 4.64
+    - 4.92
+    - 5.06
+    - 5.14
+    - 5.6
+    - 5.74
+    - 5.81
+    - 5.95
+    - 5.99
+    shapes: 08010201080102040102010201020108010201040103040501040201020100010207060808y
+  - id: close
+    who: Professor
+    text: Stay close to me, and don't look down.
+    clip: {fileID: 8300000, guid: 9a388b03660a26247870b4d39dfc2be8, type: 3}
+    length: 2.5157084
+    times:
+    - 0
+    - 0.03
+    - 0.09
+    - 0.28
+    - 0.56
+    - 0.77
+    - 0.85
+    - 1.03
+    - 1.29
+    - 1.48
+    - 1.62
+    - 1.9
+    - 1.97
+    - 2.18
+    - 2.25
+    - 2.46
+    - 2.51
+    shapes: 0801020405000108010405010204020808y
+  - id: cracking
+    who: Professor
+    text: The shield is cracking! Aim at the seal!
+    clip: {fileID: 8300000, guid: 19644d54a8b020349a217cf2c24fd49b, type: 3}
+    length: 2.7122083
+    times:
+    - 0
+    - 0.03
+    - 0.49
+    - 0.7
+    - 0.98
+    - 1.05
+    - 1.59
+    - 1.72
+    - 1.79
+    - 1.89
+    - 2.02
+    - 2.09
+    - 2.65
+    - 2.71
+    shapes: 0801020102010201000102010808y
+  - id: door
+    who: Professor
+    text: You've learnt the spell. Now let's see whether you understand when to use it.
+    clip: {fileID: 8300000, guid: a72f6c23f8bcae4419c81a5a9bf9ae38, type: 3}
+    length: 4.82775
+    times:
+    - 0
+    - 0.03
+    - 0.14
+    - 0.21
+    - 0.42
+    - 0.7
+    - 0.78
+    - 1
+    - 1.21
+    - 1.61
+    - 1.73
+    - 1.8
+    - 1.87
+    - 2.59
+    - 2.66
+    - 2.73
+    - 2.94
+    - 3.08
+    - 3.29
+    - 3.57
+    - 3.94
+    - 4.01
+    - 4.5
+    - 4.78
+    - 4.82
+    shapes: 08050604010002070802040701020105020102010205010808y
+  - id: easy
+    who: Professor
+    text: Easy now. Breathe. You're safe.
+    clip: {fileID: 8300000, guid: c72fe8abc45462947803626d5c2316d3, type: 3}
+    length: 3.702375
+    times:
+    - 0
+    - 0.03
+    - 0.49
+    - 0.56
+    - 0.84
+    - 0.98
+    - 1.25
+    - 1.37
+    - 1.79
+    - 2.07
+    - 2.72
+    - 2.8
+    - 3.01
+    - 3.15
+    - 3.29
+    - 3.43
+    - 3.57
+    - 3.7
+    shapes: 080102030402000105080204010201060808y
+  - id: footprints
+    who: Professor
+    text: But these footprints are fresh. Someone, or something, has been here.
+    clip: {fileID: 8300000, guid: 01b52481646369742bbb25f459a1316c, type: 3}
+    length: 4.8103333
+    times:
+    - 0
+    - 0.03
+    - 0.41
+    - 0.55
+    - 0.62
+    - 0.7
+    - 1.16
+    - 1.24
+    - 1.31
+    - 1.45
+    - 1.52
+    - 1.66
+    - 1.87
+    - 2.25
+    - 2.38
+    - 2.45
+    - 2.53
+    - 2.59
+    - 2.79
+    - 2.93
+    - 3.07
+    - 3.14
+    - 3.22
+    - 3.84
+    - 3.89
+    - 3.94
+    - 4.02
+    - 4.69
+    - 4.81
+    shapes: 0001060500010301060102010801020005020401020001020100010808y
+  - id: headdown
+    who: Professor
+    text: Keep your head down!
+    clip: {fileID: 8300000, guid: 4dcb6fc90ef15cb4191b7ec0234c7ba6, type: 3}
+    length: 1.2722083
+    times:
+    - 0
+    - 0.13
+    - 0.3
+    - 0.34
+    - 0.45
+    - 0.52
+    - 0.59
+    - 0.8
+    - 0.94
+    - 1.08
+    - 1.22
+    - 1.27
+    shapes: 010002040102010204020808y
+  - id: holdon
+    who: Professor
+    text: Hold on!
+    clip: {fileID: 8300000, guid: f45318d3233336c4e8cccf01d53f947f, type: 3}
+    length: 0.84620833
+    times:
+    - 0
+    - 0.03
+    - 0.14
+    - 0.28
+    - 0.35
+    - 0.56
+    - 0.77
+    - 0.84
+    shapes: 0804050103020808y
+  - id: hurt
+    who: Professor
+    text: So did I, for a moment. Are you hurt?
+    clip: {fileID: 8300000, guid: dd18824d90f371b4ba2256ca43486073, type: 3}
+    length: 3.36625
+    times:
+    - 0
+    - 0.03
+    - 0.11
+    - 0.18
+    - 0.39
+    - 0.71
+    - 0.78
+    - 1.04
+    - 1.11
+    - 1.24
+    - 1.33
+    - 1.39
+    - 1.45
+    - 1.53
+    - 1.79
+    - 2.25
+    - 2.4
+    - 2.47
+    - 2.75
+    - 2.96
+    - 3.31
+    - 3.36
+    shapes: 08010401030201060100040500010803010504010808y
+  - id: inside
+    who: Professor
+    text: Stay inside. Something is following us.
+    clip: {fileID: 8300000, guid: 4ecdf79a5d447fa4293429fa95395c7a, type: 3}
+    length: 3.169875
+    times:
+    - 0
+    - 0.03
+    - 0.08
+    - 0.33
+    - 0.75
+    - 0.89
+    - 1.1
+    - 1.49
+    - 1.57
+    - 1.64
+    - 1.72
+    - 2.28
+    - 2.42
+    - 2.49
+    - 2.63
+    - 2.7
+    - 2.77
+    - 2.98
+    - 3.12
+    - 3.16
+    shapes: 0801020103010801020001060304050102010808y
+  - id: journey
+    who: Professor
+    text: Our journey is almost complete. Beyond those peaks lies the academy.
+    clip: {fileID: 8300000, guid: a458c18d576cbe144b419dcc41ce3c32, type: 3}
+    length: 5.3699584
+    times:
+    - 0
+    - 0.03
+    - 0.11
+    - 0.18
+    - 0.32
+    - 0.53
+    - 0.74
+    - 0.87
+    - 1
+    - 1.21
+    - 1.3
+    - 1.35
+    - 1.46
+    - 1.67
+    - 1.76
+    - 2.47
+    - 2.59
+    - 2.73
+    - 2.87
+    - 2.94
+    - 3.08
+    - 3.15
+    - 3.22
+    - 3.3
+    - 4.07
+    - 4.19
+    - 4.33
+    - 4.68
+    - 4.89
+    - 4.96
+    - 5.03
+    - 5.11
+    - 5.31
+    - 5.36
+    shapes: 08020401040108010400040501000100010402010405000107030102010200010808y
+  - id: lessons
+    who: Professor
+    text: Well, this is inconvenient. Let's see whether you remember your restoration lessons.
+    clip: {fileID: 8300000, guid: db64b783387383d48936ac75a8ee2bfb, type: 3}
+    length: 6.1284165
+    times:
+    - 0
+    - 0.03
+    - 0.08
+    - 0.13
+    - 0.9
+    - 1.15
+    - 1.54
+    - 1.61
+    - 1.75
+    - 1.96
+    - 2.1
+    - 2.49
+    - 2.54
+    - 2.59
+    - 3.08
+    - 3.15
+    - 3.22
+    - 3.29
+    - 3.43
+    - 3.6
+    - 3.75
+    - 3.82
+    - 3.9
+    - 3.99
+    - 4.08
+    - 4.23
+    - 4.58
+    - 4.63
+    - 4.74
+    - 4.81
+    - 4.88
+    - 4.95
+    - 5.16
+    - 5.23
+    - 5.37
+    - 5.44
+    - 5.58
+    - 5.65
+    - 6.07
+    - 6.12
+    shapes: 08050201080106010201080702010502010402050100020004010204010201040201020702010808y
+  - id: listen
+    who: Professor
+    text: Listen carefully. Don't panic. Remember what you learnt.
+    clip: {fileID: 8300000, guid: 834f67cecde2179449ac506f557821e7, type: 3}
+    length: 4.7265835
+    times:
+    - 0
+    - 0.03
+    - 0.32
+    - 0.81
+    - 0.88
+    - 0.95
+    - 1.02
+    - 1.3
+    - 1.58
+    - 1.71
+    - 1.85
+    - 1.99
+    - 2.08
+    - 2.32
+    - 2.67
+    - 3.05
+    - 3.16
+    - 3.23
+    - 3.3
+    - 3.38
+    - 3.56
+    - 3.78
+    - 3.84
+    - 4.24
+    - 4.45
+    - 4.66
+    - 4.72
+    shapes: 080102010602010801040500020108010002000402040504010808y
+  - id: mend
+    who: Professor
+    text: It will mend. Old bones are stubborn.
+    clip: {fileID: 8300000, guid: 60b2caad76e2f5e4f8b33b038051684b, type: 3}
+    length: 3.209
+    times:
+    - 0
+    - 0.03
+    - 0.16
+    - 0.23
+    - 0.3
+    - 0.37
+    - 0.51
+    - 0.78
+    - 0.92
+    - 1.37
+    - 1.48
+    - 1.55
+    - 1.62
+    - 1.7
+    - 1.89
+    - 2.17
+    - 2.31
+    - 2.46
+    - 2.68
+    - 2.82
+    - 2.91
+    - 3.14
+    - 3.2
+    shapes: 0801050207000201080405010004050108010200010808y
+  - id: notthat
+    who: Professor
+    text: Not that one. Use Restora!
+    clip: {fileID: 8300000, guid: 9b02e1513fdb42548a7f3602ad144661, type: 3}
+    length: 2.4597917
+    times:
+    - 0
+    - 0.03
+    - 0.16
+    - 0.37
+    - 0.44
+    - 0.58
+    - 0.65
+    - 0.93
+    - 1.14
+    - 1.56
+    - 1.7
+    - 1.77
+    - 1.91
+    - 2.12
+    - 2.19
+    - 2.4
+    - 2.45
+    shapes: 0803010201050201050102010405020808y
+  - id: promise
+    who: Professor
+    text: Not down here. I won't let anything happen to you. I promise.
+    clip: {fileID: 8300000, guid: 288caf278ab5e294196f1899a0b4055c, type: 3}
+    length: 5.5186667
+    times:
+    - 0
+    - 0.03
+    - 0.1
+    - 0.17
+    - 0.45
+    - 0.66
+    - 0.73
+    - 1.29
+    - 1.75
+    - 1.81
+    - 2
+    - 2.07
+    - 2.21
+    - 2.28
+    - 2.73
+    - 2.82
+    - 3.24
+    - 3.45
+    - 3.53
+    - 3.68
+    - 3.72
+    - 4.26
+    - 4.58
+    - 4.66
+    - 4.83
+    - 4.9
+    - 4.96
+    - 5.04
+    - 5.14
+    - 5.42
+    - 5.51
+    shapes: 08020301020401080105010702010201020002040501020001030002010808y
+  - id: s_arm
+    who: Student
+    text: No. I don't think so. But your arm...
+    clip: {fileID: 8300000, guid: ad39a3df44090614ab4771efa3f63465, type: 3}
+    length: 3.5722916
+    times:
+    - 0
+    - 0.03
+    - 0.08
+    - 0.2
+    - 0.34
+    - 0.48
+    - 0.91
+    - 0.97
+    - 1.17
+    - 1.66
+    - 1.87
+    - 1.94
+    - 2.41
+    - 2.53
+    - 2.6
+    - 2.74
+    - 2.81
+    - 2.88
+    - 3.02
+    - 3.09
+    - 3.3
+    - 3.43
+    - 3.57
+    shapes: 0801020405080204010405080002010204010301000808y
+  - id: s_built
+    who: Student
+    text: Older than the academy? Then who built them?
+    clip: {fileID: 8300000, guid: 40f29641b5eef37489b02d1e5b3b200e, type: 3}
+    length: 2.8079166
+    times:
+    - 0
+    - 0.03
+    - 0.1
+    - 0.16
+    - 0.23
+    - 0.44
+    - 0.51
+    - 0.72
+    - 0.93
+    - 1.07
+    - 1.15
+    - 1.32
+    - 1.69
+    - 1.74
+    - 1.78
+    - 1.99
+    - 2.07
+    - 2.47
+    - 2.54
+    - 2.71
+    - 2.8
+    shapes: 080405010402010201000108010205000102000808y
+  - id: s_can
+    who: Student
+    text: I can do this.
+    clip: {fileID: 8300000, guid: 02d6a7b18fa6fa74588f92c3e867cb14, type: 3}
+    length: 1.1441667
+    times:
+    - 0
+    - 0.03
+    - 0.28
+    - 0.35
+    - 0.66
+    - 1.08
+    - 1.14
+    shapes: 08020405010808y
+  - id: s_candles
+    who: Student
+    text: Then who lit the candles?
+    clip: {fileID: 8300000, guid: c798a10bc56db8b408f9b392da3ae154, type: 3}
+    length: 1.47825
+    times:
+    - 0
+    - 0.03
+    - 0.08
+    - 0.12
+    - 0.33
+    - 0.62
+    - 1.15
+    - 1.22
+    - 1.43
+    - 1.47
+    shapes: 08010205010207010808y
+  - id: s_claws
+    who: Student
+    text: Deep claw marks run along its side.
+    clip: {fileID: 8300000, guid: 69b1952ee2ecf94409da81d69e84bf0b, type: 3}
+    length: 2.0796666
+    times:
+    - 0
+    - 0.11
+    - 0.19
+    - 0.49
+    - 0.58
+    - 0.69
+    - 0.97
+    - 1.18
+    - 1.32
+    - 1.67
+    - 1.81
+    - 2.02
+    - 2.07
+    shapes: 01000400030102040103010808y
+  - id: s_die
+    who: Student
+    text: Professor? I... I thought we were going to die.
+    clip: {fileID: 8300000, guid: 410f8f6cfce09754dbdb910d5285bd4b, type: 3}
+    length: 3.0294166
+    times:
+    - 0
+    - 0.06
+    - 0.11
+    - 0.15
+    - 0.29
+    - 0.43
+    - 0.71
+    - 1.22
+    - 1.36
+    - 1.4
+    - 1.55
+    - 1.64
+    - 2.06
+    - 2.2
+    - 2.34
+    - 2.41
+    - 2.55
+    - 2.62
+    - 2.83
+    - 2.97
+    - 3.02
+    shapes: 000102060201080302010201050401050103010808y
+  - id: s_dragon
+    who: Student
+    text: That dragon. Is it still out there?
+    clip: {fileID: 8300000, guid: 6acfc01451e6b5c438e46457ecdfc4d3, type: 3}
+    length: 2.7650416
+    times:
+    - 0
+    - 0.04
+    - 0.11
+    - 0.17
+    - 0.45
+    - 0.8
+    - 1.01
+    - 1.43
+    - 2.03
+    - 2.1
+    - 2.17
+    - 2.38
+    - 2.45
+    - 2.66
+    - 2.76
+    shapes: 080102010201080107020102010808y
+  - id: s_fire
+    who: Student
+    text: It's breathing fire!
+    clip: {fileID: 8300000, guid: 46d499ea061384d44a1aca1e2da06412, type: 3}
+    length: 1.1058333
+    times:
+    - 0
+    - 0.02
+    - 0.1
+    - 0.18
+    - 0.63
+    - 0.7
+    - 0.84
+    - 1.05
+    - 1.1
+    shapes: 080100010602010808y
+  - id: s_gone
+    who: Student
+    text: Is it gone?
+    clip: {fileID: 8300000, guid: 0f235924f830b3d4fa5eb66413a6cd58, type: 3}
+    length: 0.99275
+    times:
+    - 0
+    - 0.05
+    - 0.34
+    - 0.69
+    - 0.9
+    - 0.99
+    shapes: 080104020808y
+  - id: s_holding
+    who: Student
+    text: It's holding. It's really holding!
+    clip: {fileID: 8300000, guid: ad142f2e8c3581e4b8f63afd1de21ee5, type: 3}
+    length: 2.4215417
+    times:
+    - 0
+    - 0.03
+    - 0.14
+    - 0.35
+    - 0.42
+    - 0.84
+    - 1.28
+    - 1.86
+    - 2
+    - 2.35
+    - 2.42
+    shapes: 0801040501080104010808y
+  - id: s_human
+    who: Student
+    text: Those aren't human.
+    clip: {fileID: 8300000, guid: 970e6f1c136a7264481a7ffdf2e8cc83, type: 3}
+    length: 1.271125
+    times:
+    - 0
+    - 0.03
+    - 0.16
+    - 0.3
+    - 0.37
+    - 0.51
+    - 0.58
+    - 0.72
+    - 0.93
+    - 1.01
+    - 1.21
+    - 1.27
+    shapes: 080104050103010500020808y
+  - id: s_missed
+    who: Student
+    text: I missed!
+    clip: {fileID: 8300000, guid: c4df883673088334c96f4066f768a6b6, type: 3}
+    length: 0.71225
+    times:
+    - 0
+    - 0.01
+    - 0.05
+    - 0.09
+    - 0.21
+    - 0.59
+    - 0.71
+    shapes: 08020100010808y
+  - id: s_okay
+    who: Student
+    text: All right. I'm all right.
+    clip: {fileID: 8300000, guid: 9b05844cad913834ea1e7f5134aa6e35, type: 3}
+    length: 2.28375
+    times:
+    - 0
+    - 0.03
+    - 0.33
+    - 0.4
+    - 0.47
+    - 0.82
+    - 1.28
+    - 1.36
+    - 1.44
+    - 1.73
+    - 1.8
+    - 1.87
+    - 2.22
+    - 2.28
+    shapes: 0804010201080100040102010808y
+  - id: s_professor
+    who: Student
+    text: Professor!
+    clip: {fileID: 8300000, guid: ebcff65e743e91f4ba1a2f907f4a7edc, type: 3}
+    length: 0.8265833
+    times:
+    - 0
+    - 0.06
+    - 0.13
+    - 0.2
+    - 0.27
+    - 0.41
+    - 0.69
+    - 0.82
+    shapes: 0001020602010808y
+  - id: s_remember
+    who: Student
+    text: I remember. Restora.
+    clip: {fileID: 8300000, guid: 7ef4ae0522addca498a583492cb17313, type: 3}
+    length: 2.1424584
+    times:
+    - 0
+    - 0.03
+    - 0.08
+    - 0.26
+    - 0.37
+    - 0.48
+    - 0.56
+    - 0.7
+    - 1.19
+    - 1.28
+    - 1.35
+    - 1.56
+    - 1.7
+    - 1.77
+    - 1.84
+    - 2.05
+    - 2.14
+    shapes: 0802010002000408010201040501030808y
+  - id: s_remind
+    who: Student
+    text: Then let's remind them.
+    clip: {fileID: 8300000, guid: 3f3fe7b17dc0cb14188d92bf1bbd7b95, type: 3}
+    length: 1.1923333
+    times:
+    - 0
+    - 0.03
+    - 0.08
+    - 0.2
+    - 0.27
+    - 0.55
+    - 0.66
+    - 0.73
+    - 0.93
+    - 1
+    - 1.13
+    - 1.19
+    shapes: 080107020100020102000808y
+  - id: s_scream
+    who: Student
+    text: Professor Varen!
+    clip: {fileID: 8300000, guid: f73f1d1398f0c454384832869b74ba7c, type: 3}
+    length: 1.9997916
+    times:
+    - 0
+    - 0.07
+    - 0.13
+    - 0.25
+    - 0.32
+    - 0.39
+    - 0.53
+    - 0.66
+    - 0.8
+    - 0.94
+    - 1.08
+    - 1.29
+    - 1.43
+    - 1.64
+    - 1.92
+    - 1.99
+    shapes: 00010602010402010206030102010808y
+  - id: s_see
+    who: Student
+    text: I've read about it all my life. I never thought I'd see it.
+    clip: {fileID: 8300000, guid: 9b8e7a7e398480c419e6e638680346a6, type: 3}
+    length: 3.66975
+    times:
+    - 0
+    - 0.03
+    - 0.07
+    - 0.11
+    - 0.25
+    - 0.39
+    - 0.47
+    - 0.55
+    - 0.76
+    - 1.04
+    - 1.13
+    - 1.18
+    - 1.22
+    - 1.36
+    - 1.43
+    - 1.5
+    - 1.71
+    - 2.09
+    - 2.36
+    - 2.43
+    - 2.5
+    - 2.71
+    - 2.78
+    - 2.85
+    - 2.99
+    - 3.62
+    - 3.66
+    shapes: 080201060100020104000201070201060802060401040102010808y
+  - id: s_thing
+    who: Student
+    text: What is that thing?
+    clip: {fileID: 8300000, guid: dda1f494894763147b7d8d3ae2c71e1f, type: 3}
+    length: 1.1369584
+    times:
+    - 0
+    - 0.03
+    - 0.13
+    - 0.41
+    - 0.48
+    - 1.04
+    - 1.13
+    shapes: 08050102010808y
+  - id: s_try
+    who: Student
+    text: I see. Let me try again.
+    clip: {fileID: 8300000, guid: 49402b02a84f5ea4b95d36fa1752a2b5, type: 3}
+    length: 2.2040834
+    times:
+    - 0
+    - 0.03
+    - 0.07
+    - 0.6
+    - 1.09
+    - 1.16
+    - 1.23
+    - 1.31
+    - 1.58
+    - 1.65
+    - 1.72
+    - 2.14
+    - 2.2
+    shapes: 08020108070100010201020808y
+  - id: s_were
+    who: Student
+    text: The ruins were abandoned.
+    clip: {fileID: 8300000, guid: b131c169fd46bff438ad510a81a73fa9, type: 3}
+    length: 1.4910417
+    times:
+    - 0
+    - 0.03
+    - 0.07
+    - 0.11
+    - 0.32
+    - 0.67
+    - 0.74
+    - 0.82
+    - 1.08
+    - 1.43
+    - 1.49
+    shapes: 0801020501020002010808y
+  - id: s_what
+    who: Student
+    text: What is it?
+    clip: {fileID: 8300000, guid: c1f30f4cadb241f4596a80f341c103cc, type: 3}
+    length: 0.888875
+    times:
+    - 0
+    - 0.03
+    - 0.12
+    - 0.19
+    - 0.82
+    - 0.88
+    shapes: 080502010808y
+  - id: s_wheel
+    who: Student
+    text: The wheel is split and the sails are torn. It won't fly again.
+    clip: {fileID: 8300000, guid: f67d6ec9c3b63d84ca7a86f2f446ce02, type: 3}
+    length: 3.693
+    times:
+    - 0
+    - 0.03
+    - 0.09
+    - 0.21
+    - 0.56
+    - 0.64
+    - 1.04
+    - 1.09
+    - 1.69
+    - 1.97
+    - 2.11
+    - 2.48
+    - 2.59
+    - 2.66
+    - 2.73
+    - 2.8
+    - 2.87
+    - 3.01
+    - 3.08
+    - 3.15
+    - 3.22
+    - 3.64
+    - 3.69
+    shapes: 0801050100010201040208010504050106070201020808y
+  - id: s_worked
+    who: Student
+    text: I can't believe that worked.
+    clip: {fileID: 8300000, guid: aed4be1d5f10cfb4ab85f1f90c4bd4f4, type: 3}
+    length: 1.62475
+    times:
+    - 0
+    - 0.06
+    - 0.24
+    - 0.32
+    - 0.4
+    - 0.72
+    - 0.79
+    - 1.07
+    - 1.14
+    - 1.28
+    - 1.35
+    - 1.56
+    - 1.62
+    shapes: 00030200010601050402010808y
+  - id: together
+    who: Professor
+    text: Good. Find your lantern, and we'll look for a way out together.
+    clip: {fileID: 8300000, guid: 65bc8827231227d4db919c559470364c, type: 3}
+    length: 4.127625
+    times:
+    - 0
+    - 0.37
+    - 0.58
+    - 1.04
+    - 1.17
+    - 1.24
+    - 1.38
+    - 1.45
+    - 1.52
+    - 1.66
+    - 1.73
+    - 2.08
+    - 2.41
+    - 2.6
+    - 2.74
+    - 2.88
+    - 2.95
+    - 3.09
+    - 3.23
+    - 3.37
+    - 3.58
+    - 3.86
+    - 3.93
+    - 4.07
+    - 4.12
+    shapes: 05010806020102040702010801050106040502010201040808y
+  - id: welldone
+    who: Professor
+    text: Well done.
+    clip: {fileID: 8300000, guid: 0aa16b0bbf5fdef46a30e0997e53466f, type: 3}
+    length: 0.9036667
+    times:
+    - 0
+    - 0.03
+    - 0.09
+    - 0.21
+    - 0.28
+    - 0.35
+    - 0.77
+    - 0.9
+    shapes: 0805020701020808y
+  - id: why_a
+    who: Professor
+    text: '"Ruins" means more than one, so "was" cannot follow it. Look for "were".'
+    clip: {fileID: 8300000, guid: 5312436cfda124a45a2d9ae942d1e22d, type: 3}
+    length: 5.093167
+    times:
+    - 0
+    - 0.03
+    - 0.23
+    - 0.51
+    - 0.59
+    - 0.82
+    - 0.91
+    - 1.07
+    - 1.14
+    - 1.28
+    - 1.35
+    - 1.56
+    - 1.87
+    - 1.94
+    - 2.01
+    - 2.22
+    - 2.41
+    - 2.46
+    - 2.65
+    - 2.86
+    - 2.93
+    - 3.07
+    - 3.21
+    - 3.28
+    - 3.42
+    - 3.98
+    - 4.19
+    - 4.26
+    - 4.33
+    - 4.47
+    - 4.61
+    - 5.03
+    - 5.09
+    shapes: 080501000100040102050208010405030201020301060304010501060405040808y
+  - id: why_c
+    who: Professor
+    text: '"Is" goes with one thing, and with now. The ruins are many, and it happened long ago: "were".'
+    clip: {fileID: 8300000, guid: 3c976a21260c29e448839ee28dc99b6b, type: 3}
+    length: 6.4654164
+    times:
+    - 0
+    - 0.03
+    - 0.21
+    - 0.56
+    - 0.84
+    - 0.91
+    - 1.05
+    - 1.12
+    - 1.54
+    - 1.83
+    - 1.96
+    - 2.03
+    - 2.1
+    - 2.17
+    - 2.38
+    - 2.52
+    - 2.89
+    - 2.95
+    - 3
+    - 3.28
+    - 3.49
+    - 3.56
+    - 3.66
+    - 3.72
+    - 3.99
+    - 4.19
+    - 4.31
+    - 4.45
+    - 4.57
+    - 4.68
+    - 4.89
+    - 5.03
+    - 5.31
+    - 5.45
+    - 5.91
+    - 6.05
+    - 6.26
+    - 6.4
+    - 6.46
+    shapes: 080104050105020108010501020304080102050103000201080102000104020405080504020808y

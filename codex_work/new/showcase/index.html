@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Words We Wield · Kanan.co</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;min-height:100svh;display:grid;place-items:center;background:#ffb838;color:#301b06;font-family:"Segoe UI",Arial,sans-serif}
+    main {width:min(100%,1600px);display:grid;align-items:center;grid-template-columns: 37fr 56fr;gap:5%;padding:6% 5%}
+    h1 {font:900 clamp(36px,5.05vw,84px)/1.02 "Arial Black","Segoe UI",sans-serif;letter-spacing:-.042em;margin:0}
+    p {max-width:35ch;font-size:clamp(18px,1.78vw,30px);line-height:1.41;font-weight:500;margin:1.25em 0}
+    a {text-decoration:none;color:inherit}
+    a:focus-visible {outline:4px solid #134765;outline-offset:6px}
+    .play {background:#301b06;color:#ffbd4d;display:inline-flex;align-items:center;gap:1em;font-weight:800;font-size:clamp(17px,1.5vw,26px);padding:.68em 1.26em .75em;border-radius:3em}
+    .play:hover {background:#132d34;color:#fff2cf}
+    .cover {display:block;border-radius:12px;box-shadow:0 16px 32px -6px #622c0055;overflow:hidden}
+    img {display:block;width:100%;height:auto}
+    @media(max-width:790px) {
+      main {grid-template-columns:1fr;gap:2rem;padding:7%}
+      .cover {grid-row:1}
+      h1 {font-size:clamp(40px,8.5vw,68px)}
+      p {max-width:46ch}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>The Words<br>We Wield</h1>
+      <p>A dragon brings down your carriage. In the ruins below, the right words unlock spells. Can you master all four in time to face it again?</p>
+      <a class="play" href="http://localhost:8130/" target="_blank" rel="noopener">Play locally <span aria-hidden="true">↗</span></a>
+    </article>
+    <a class="cover" href="http://localhost:8130/" target="_blank" rel="noopener" aria-label="Open the local game in a new tab"><img src="the-words-we-wield.svg" alt="A student flies over the lake toward the Sunken Hall, with a dragon circling above it."></a>
+  </main>
+</body>
+</html>

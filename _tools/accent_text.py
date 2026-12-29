@@ -1,0 +1,1 @@
+H={"indian":"Natural, educated Indian English accent, as spoken in Delhi or Mumbai today. Nobody exaggerates the accent.","neutral":"Neutral, modern international English with a light American colour, easy to understand. Nobody sounds British or theatrical."}

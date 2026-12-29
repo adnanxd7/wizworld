@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WizWorld</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Cinzel;src:url(page/Cinzel.ttf)}@font-face{font-family:Alegreya;src:url(page/AlegreyaSans-Regular.ttf)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a0c12;color:#f3ead8;font:20px/1.45 Alegreya,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;background:#000}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 6vw 8vh;background:linear-gradient(#0a0c1200 35%,#0a0c12e6 88%),url(page/start.jpg) center/cover;transition:opacity 1s}
+#start.off{opacity:0;pointer-events:none}h1{font:400 clamp(44px,7vw,92px)/1 Cinzel,serif;margin:0;letter-spacing:.03em}h2{font:400 clamp(17px,2vw,25px)/1.3 Cinzel,serif;margin:10px 0 26px;color:#e0c48f}
+#menu{display:flex;gap:16px;flex-wrap:wrap}button{font:400 23px Cinzel,serif;color:#1a130a;background:#e0b665;border:0;border-radius:3px;padding:13px 44px;cursor:pointer}button:hover{background:#f2cd83}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bar{height:5px;width:min(460px,80vw);background:#ffffff2e;border-radius:3px;overflow:hidden;margin:20px 0 9px}#fill{height:100%;width:0;background:#e0b665}
+p{margin:18px 0 0;max-width:62ch}[hidden]{display:none!important}
+#pic{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:17px;color:#d8cfbe}#pic[hidden]{display:none}#pic select{font:inherit;color:#f0e6d2;background:#141a26;border:1px solid #8a7446;border-radius:3px;padding:5px 8px}#pic select:focus-visible{outline:2px solid #e0c07a}#card{opacity:.75}
+</style></head><body>
+<canvas id="game" tabindex="-1"></canvas>
+<main id="start"><h1>WizWorld</h1><h2>Chapter 1: The Forgotten Passage</h2>
+<div id="menu"><button id="more" hidden>Continue: Chapter 2</button><button id="play">Play</button></div><label id="pic">Graphics <select id="quality"><option value="auto">Automatic</option><option value="low">Low (older laptops)</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra (strong graphics card)</option></select><span id="card"></span></label>
+<div id="load" hidden><div id="bar"><div id="fill"></div></div><div id="say" role="status"></div></div><p id="note"></p></main>
+<script>
+const $=q=>document.getElementById(q),start=$('start'),note=$('note'),play=$('play');
+const SIZE='__SIZE__'; note.textContent=`Best on a computer with a graphics card and at least 8 GB of memory, with headphones. The first start loads ${SIZE} MB.`;
+const stop=t=>{play.hidden=true;$('more').hidden=true;$('load').hidden=true;note.textContent=t};let running=false,failed=false,gpu='';
+const fail=t=>{if(failed)return;failed=true;start.classList.remove('off');tune.pause();stop(t)};
+(async()=>{ if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))return stop('WizWorld needs a computer with a keyboard and mouse. Please open this page there.');
+ const a=navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'}).catch(()=>null); if(a){const i=a.info||{};gpu=((i.vendor||'')+' '+(i.architecture||'')).trim();if(gpu)$('card').textContent='Found: '+gpu}if(!a)stop('This browser cannot draw WizWorld. Please use an up-to-date Chrome or Edge on a computer.')})();
+// the game loads first (to 25 %), then prepares its places behind this picture and reports each one; only then the picture goes
+// the player's choice of graphics, kept for next time; Automatic goes by the graphics card and then by how fast the game really runs
+const quality=$('quality');try{const q=localStorage.getItem('wizworld.graphics');if(q&&[...quality.options].some(o=>o.value===q))quality.value=q}catch(e){}
+quality.onchange=()=>{try{localStorage.setItem('wizworld.graphics',quality.value)}catch(e){}};
+const tell=()=>{const h=location.hash.slice(1).split('&').filter(x=>x&&!/^(q|gpu)=/.test(x));const t=/quality=(\w+)/.exec(location.hash);h.push('q='+(t?t[1]:quality.value),'gpu='+encodeURIComponent(gpu));history.replaceState(null,'','#'+h.join('&'))};
+// a game controller shows up here once a button on it has been pressed
+const pad=()=>[...(navigator.getGamepads?navigator.getGamepads():[])].some(Boolean);
+const help=()=>pad()?'Controller: left stick moves (press it to run), right stick looks. Aim: LT. Cast: RT. Use: X. Jump: A. Dodge: B. Next spell: RB. Choose a spell: hold LB and press X, Y, B or A. Spell menu: down. Lantern: up. Graphics: left. Pause: Start.':'Move: W A S D. Look: mouse. Run: Shift. Lantern: F. Aim: right mouse button. Cast: left mouse button. Spells: 1 to 4. Spell menu: T. Graphics: G. A game controller works too: press any button on it.';
+addEventListener('gamepadconnected',()=>{if(!running&&!play.hidden)note.textContent=help()});
+let steps={}; const setSteps=()=>{const part2=/go=(chapter2|path|cavern|seal)/.test(location.hash);steps=part2?{'Sunken hall':.35,'Deep cavern':.9}:{Cave:.30,Passage:.55,Nave:.61,Garden:.70,'Sunken hall':.77,'Deep cavern':.86,Flight:.95};
+if(part2)document.querySelector('h2').textContent='Chapter 2: What Lies Beneath'};
+// one link for everything: whoever has reached Chapter 2 may go on from there
+const more=$('more'),far=()=>{try{return localStorage.getItem('wizworld')}catch(e){return null}}; if(far()==='chapter2'&&!/go=/.test(location.hash)){more.hidden=false;play.textContent='New game'} more.onclick=()=>{history.replaceState(null,'','#go=chapter2');play.onclick()};
+let done=0,shown=0,began=0,timer=0; const draw=()=>{const v=Math.round((.25+.75*shown)*100);$('fill').style.width=v+'%';$('say').textContent=`Getting ready ${v}%`};
+const reveal=()=>{if(!running||start.classList.contains('off'))return;clearInterval(timer);start.classList.add('off');hush();$('game').focus()};
+const prepare=()=>{began=Date.now();note.textContent='This takes one to two minutes, longest the first time. Please keep this tab open and in front. '+help();draw();
+ timer=setInterval(()=>{const next=Math.min(.99,...Object.values(steps).filter(v=>v>done));shown=Math.max(shown,done);shown+=(next-shown)*.018;draw();if(Date.now()-began>300000)reveal()},400)};
+const log=console.log.bind(console); console.log=(...a)=>{log(...a);const t=String(a[0]);const pq=/^Picture: (\w+)/.exec(t);if(pq)try{localStorage.setItem('wizworld.graphics',pq[1])}catch(e){}if(/^Reached: chapter2/.test(t))try{localStorage.setItem('wizworld','chapter2')}catch(e){}const m=/^Ready: (.+?) after/.exec(t);if(m&&steps[m[1]])done=Math.max(done,steps[m[1]]);if(/^Prepared \d+ of/.test(t))setTimeout(reveal,300)};
+// while loading only the title music plays: everything the game sends to the loudspeakers waits behind a closed tap
+const taps=new Set();let open=false;const link=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d,...r){const c=this.context;if(d===c.destination&&c instanceof AudioContext){if(!c.gameSound){c.gameSound=c.createGain();c.gameSound.gain.value=open?1:0;link.call(c.gameSound,c.destination);taps.add(c)}return link.call(this,c.gameSound,...r)}return link.call(this,d,...r)};
+const tune=new Audio('title.mp3');tune.loop=true;tune.volume=.55;tune.preload='auto';
+const hush=()=>{open=true;for(const c of taps)c.gameSound.gain.setTargetAtTime(1,c.currentTime,.5);const t=setInterval(()=>{tune.volume=Math.max(0,tune.volume-.02);if(tune.volume<=0){clearInterval(t);tune.pause()}},60)};
+play.onclick=()=>{ setSteps();tell();$('pic').hidden=true;tune.play().catch(()=>{});play.hidden=true;more.hidden=true;$('load').hidden=false;$('say').textContent='Loading';note.textContent=help();
+ const s=document.createElement('script');s.src='Build/Web.loader.js';s.onerror=()=>fail('The game could not be loaded. Please check the connection and reload the page.');
+ s.onload=()=>createUnityInstance($('game'),{arguments:[],dataUrl:'Build/Web.data.unityweb',frameworkUrl:'Build/Web.framework.js.unityweb',codeUrl:'Build/Web.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'WizWorld',productName:'WizWorld',productVersion:'1',devicePixelRatio:Math.min(window.devicePixelRatio||1,2),
+  showBanner:(m,t)=>{if(t==='error'){console.error(m);if(/memory/i.test(m))fail('This computer ran out of memory. Please close other programs and tabs, then reload the page.')}else console.warn(m)},
+  errorHandler:e=>{console.error(String(e));if(/out of memory|OOM|memory access/i.test(String(e)))fail('This computer ran out of memory. Please close other programs and tabs, then reload the page.');return true}},
+  p=>{$('fill').style.width=Math.round(p*25)+'%';$('say').textContent=p<.9?`Loading ${Math.round(p*25)}%`:'Starting'})
+  .then(u=>{window.game=u;running=true;prepare()}).catch(e=>fail('The game could not start: '+e));
+ document.body.appendChild(s)};
+addEventListener('beforeunload',e=>{if(running&&document.pointerLockElement)e.preventDefault()}); addEventListener('contextmenu',e=>e.preventDefault());
+// keys the browser would use for itself
+addEventListener('keydown',e=>{if(running&&['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
+</script></body></html>

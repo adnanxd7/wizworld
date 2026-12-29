@@ -1,0 +1,26 @@
+[
+ {
+  "speaker": "Student",
+  "text": "Is that ice?",
+  "start": 0.0,
+  "end": 1.8
+ },
+ {
+  "speaker": "Professor",
+  "text": "Ice melts. No, that's an enchantment. An old one, too. Stand behind me.",
+  "start": 2.0,
+  "end": 8.0
+ },
+ {
+  "speaker": "Student",
+  "text": "Can you break it?",
+  "start": 8.0,
+  "end": 9.8
+ },
+ {
+  "speaker": "Professor",
+  "text": "Let's find out, shall we?",
+  "start": 10.0,
+  "end": 12.0
+ }
+]

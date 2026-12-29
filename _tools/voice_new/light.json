@@ -1,0 +1,26 @@
+[
+ {
+  "speaker": "Student",
+  "text": "Wait, Professor, what's that light?",
+  "start": 0.0,
+  "end": 4.1
+ },
+ {
+  "speaker": "Professor",
+  "text": "Mm? What light?",
+  "start": 4.1,
+  "end": 6.1
+ },
+ {
+  "speaker": "Student",
+  "text": "There, in the clouds. It's... it's moving.",
+  "start": 6.1,
+  "end": 12.0
+ },
+ {
+  "speaker": "Professor",
+  "text": "I don't see any... Oh no. Get down! Get down, both of you!",
+  "start": 12.0,
+  "end": 16.5
+ }
+]

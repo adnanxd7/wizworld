@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pell_Body
+  m_Shader: {fileID: 4800000, guid: c8a39df444ec7914f90cc93813dd3b47, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: f0b01b1d46cf0ad40b1840ee68efa7d6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: d41962a673b844b4e845afc267d89237, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask:
+        m_Texture: {fileID: 2800000, guid: f7433a2edc5ce594eb4ad5c182767e92, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WeaveC:
+        m_Texture: {fileID: 2800000, guid: 4bad4dfbfa0ff1443946d71419af10bb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WeaveN:
+        m_Texture: {fileID: 2800000, guid: 47d8652411a2f9b49984ecf561e29bcc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ANormal: 1
+    - _Dirt: 0
+    - _Fill: 1.1
+    - _Fuzz: 1.4
+    - _RimPower: 3.6
+    - _Smooth: 1
+    - _Weave: 1.3
+    - _WeaveScale: 6
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DirtColor: {r: 0.35999998, g: 0.30999997, b: 0.24999997, a: 1}
+    - _RimLight: {r: 0.55, g: 0.75, b: 0.95, a: 1}
+    - _Scatter: {r: 0.85, g: 0.29999998, b: 0.15999997, a: 1}
+    - _SkinTint: {r: 0.8, g: 0.71, b: 0.66, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
