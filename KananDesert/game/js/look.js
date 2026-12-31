@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.js';
 THREE.ColorManagement.enabled = false;
 
-export const KIND = { FLAT: 0, ROCK: 1, SAND: 2, PLASTER: 3, PAVE: 4, WOOD: 5, METAL: 6, LEAF: 7, CLOTH: 8, WATER: 9, SKIN: 10, SIGN: 11, GLOW: 12, MESH: 13 };
+export const KIND = { FLAT: 0, ROCK: 1, SAND: 2, PLASTER: 3, PAVE: 4, WOOD: 5, METAL: 6, LEAF: 7, CLOTH: 8, WATER: 9, SKIN: 10, SIGN: 11, GLOW: 12, MESH: 13, LIVE: 14 };
 export const MAX_LIGHTS = 8;
 
 // Flow map: which way the water runs in the pool, painted once into a small texture.
@@ -25,7 +25,7 @@ export const U = {
   uTime: { value: 0 }, uPass: { value: 0 }, uClipY: { value: -9999 }, uCam: { value: new THREE.Vector3() },
   uSunDir: { value: new THREE.Vector3(-.6, .75, .45).normalize() }, uSun: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uRim: { value: new THREE.Color() },
   uSkyTop: { value: new THREE.Color() }, uSkyLow: { value: new THREE.Color() }, uCloud: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uFogFar: { value: new THREE.Color() },
-  uStars: { value: 0 }, uLamp: { value: 0 }, uLampCol: { value: new THREE.Color(1, .72, .34) }, uLights: { value: lights },
+  uStars: { value: 0 }, uLamp: { value: 0 }, uLampCol: { value: new THREE.Color(1, .72, .34) }, uLights: { value: lights }, uCore: { value: new THREE.Vector4(0, 0, 0, 0) },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowTexel: { value: 1 / 2048 }, uShadowSize: { value: 140 }, uTaps: { value: 14 }, uPenW: { value: 1 }, uPix: { value: .001 },
   uReflect: { value: null }, uReflectMat: { value: new THREE.Matrix4() }, uReflectOn: { value: 0 }, uFlow: { value: flowMap() }, uPool: { value: new THREE.Vector4(0, 0, 3, 0) },
 };
@@ -83,7 +83,7 @@ precision highp float;precision highp int;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 in vec3 vW,vN,vC,vVN;in vec2 vUv;in float vId;
 uniform int uPass,uTaps;uniform float uTime,uClipY,uLamp,uShadowTexel,uShadowSize,uReflectOn;uniform vec3 uCam,uShade,uRim,uLampCol;
-uniform vec4 uLights[${MAX_LIGHTS}];uniform sampler2D uShadowMap,uReflect,uFlow;uniform mat4 uShadowMat,uReflectMat;uniform vec4 uPool;
+uniform vec4 uCore;uniform vec4 uLights[${MAX_LIGHTS}];uniform sampler2D uShadowMap,uReflect,uFlow;uniform mat4 uShadowMat,uReflectMat;uniform vec4 uPool;
 uniform sampler2D map;
 ${NOISE}${SKY}
 // One drawn line where d crosses 0. It keeps a steady width on screen, like a pen, and fades when lines would crowd.
@@ -155,6 +155,8 @@ void main(){
     alb=tx.rgb*vC;ink=0.;
   #elif KIND==12
     emi=vC*uLamp*1.6;alb=mix(vec3(.30,.27,.40),vC,uLamp);ink=.8;
+  #elif KIND==14
+    emi=vC*(1.04+.45*uLamp);alb=vec3(0.);ink=.8;
   #endif
   if(vId>.995)ink=0.;
   #if KIND==7
@@ -180,8 +182,15 @@ void main(){
   #endif
   float nl=dot(n,uSunDir),wrap=step(.035,nl);
   float sh=uPass==0?shadow(vW,ng):1.;float lit=wrap*sh;
-  vec3 col=alb*mix(uShade,uSun,lit);region+=lit*.5;
+  vec3 col=alb*mix(uShade,uSun,lit);
+  #ifndef EVEN
+
+  #if KIND!=14
+  region+=lit*.5;
+  #endif
+  #endif
   for(int i=0;i<${MAX_LIGHTS};i++){vec3 L=uLights[i].xyz-vW;float d=length(L),a=clamp(1.-d/uLights[i].w,0.,1.);if(a>0.){float q=a*a*(.35+.65*smoothstep(-.1,.3,dot(n,L/d)));col+=alb*uLampCol*uLamp*(smoothstep(.03,.045,q)*.22+smoothstep(.17,.19,q)*.34+q*.5);}}
+  if(uCore.w>0.){vec3 L=uCore.xyz-vW;float d=length(L),a=clamp(1.-d/13.,0.,1.),q=a*a*(.3+.7*smoothstep(-.15,.3,dot(n,L/d)));col+=alb*vec3(.42,1.,.92)*uCore.w*(smoothstep(.10,.115,q)*.12+smoothstep(.27,.29,q)*.16+q*.22);}
   col=mix(col,mix(vec3(.16,.09,.11),col*.45,.3),clamp(ln,0.,1.)*mix(.9,.45,smoothstep(20.,160.,dist)));
   col+=emi;
   o0=vec4(col,uPass==2?1.:ink);

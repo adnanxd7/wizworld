@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Kanan Desert</title>
-<meta name="claude:search" content="A 3D adventure game that runs in the browser, drawn with flat colours and ink outlines like a comic. You walk a student and a small flying mascot through a desert canyon town, enter a mail hall, sort letters into Reply, Archive or Forward, and write, test and fix instructions for an AI mail sorter. A learning game for AI skills, in the general style of Sable.">
+<title>The Quiet Core</title>
+<meta name="claude:search" content="The Quiet Core: a 3D adventure game that runs in the browser, drawn with flat colours and ink outlines like a comic. You walk through a desert canyon town whose AI has lost its memory, write instructions for its drones, watch them act out exactly what you wrote, and fix your words: goal, context, limits and example. Then you check what the AI tells you against what you can see. A learning game for AI skills.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>
 @font-face{font-family:Mali;font-weight:600;src:url(fonts/mali-latin-600-normal.woff2)}
@@ -21,7 +21,7 @@ h1,h2,p{margin:0}h1,h2,b.name{font-family:Mali,sans-serif;font-weight:700}
 .card{background:var(--paper);border:1.5px solid var(--ink);border-radius:5px}
 [hidden]{display:none!important}
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:clamp(20px,6vw,72px);padding-bottom:clamp(28px,8vh,84px)}
-#title{align-items:center;justify-content:space-between;text-align:center;padding-top:clamp(20px,9vh,96px)}#title h1{font:700 clamp(40px,8.4vw,104px)/1 Atkinson,sans-serif;letter-spacing:.14em;margin-right:-.14em;text-transform:uppercase;color:var(--ink)}#title small{display:block;font:700 clamp(15px,1.7vw,21px)/1.3 Atkinson,sans-serif;letter-spacing:.2em;margin-top:12px}#title .foot{display:grid;gap:12px;justify-items:center}#title .who{display:flex;gap:8px;align-items:center}#title .who button{font-size:16px;padding:9px 16px}#title .who [aria-pressed=true]{background:var(--lime)}
+#title{align-items:center;justify-content:space-between;text-align:center;padding-top:clamp(20px,9vh,96px)}#title h1{font:700 clamp(40px,8.4vw,104px)/1 Atkinson,sans-serif;letter-spacing:.14em;margin-right:-.14em;text-transform:uppercase;color:var(--ink)}#title small{display:block;font:700 clamp(15px,1.7vw,21px)/1.3 Atkinson,sans-serif;letter-spacing:.2em;margin-top:12px}#title .foot{display:grid;gap:12px;justify-items:center}#title .who{display:grid;gap:7px;justify-items:center}#title .who b{font:700 17px/1.2 Atkinson,sans-serif;background:var(--paper);padding:4px 12px;border-radius:3px}#looks{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}#looks button{display:flex;align-items:center;gap:8px;font-size:16px;padding:8px 14px 8px 10px}#looks i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink)}#looks [aria-pressed=true]{background:var(--lime)}
 #title p{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:7px 13px;max-width:34em}
 #title .go button{font-size:22px;padding:14px 40px}
 #cap{position:fixed;left:50%;bottom:max(18px,4.5vh);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);text-align:center;font:700 clamp(18px,2.2vw,27px)/1.35 Atkinson,sans-serif;background:var(--paper);padding:8px 18px;border-radius:3px;pointer-events:none}#skip{position:fixed;right:14px;top:14px}
@@ -36,38 +36,35 @@ h1,h2,p{margin:0}h1,h2,b.name{font-family:Mali,sans-serif;font-weight:700}
 #act{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);font-size:19px;padding:13px 24px;white-space:nowrap}
 #act kbd{font:700 15px Mali;background:#fff6e6;color:var(--navy);border-radius:6px;padding:2px 8px;margin-right:9px}
 .touch #act{left:auto;right:22px;bottom:34px;transform:none;min-height:60px;border-radius:30px;white-space:normal;max-width:46vw}.touch #act kbd{display:none}
-#mail{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,calc(100vw - 28px));padding:20px 22px;background:#fff8ea}
-#mail small{display:block;font-size:15px;color:#5b4a62}#mail h2{font-size:23px;line-height:1.2;margin:5px 0 10px}#mail p{margin-bottom:16px}
-#strip{text-align:left;font:400 16px/1.3 Atkinson,sans-serif;background:#fff8ea;padding:8px 14px}#strip b{display:block}
+#strip{text-align:left;font:400 16px/1.3 Atkinson,sans-serif;padding:9px 14px}#strip b{display:block;color:#ffd08a}
 #panel{position:fixed;inset:0;display:grid;place-items:safe center;background:#1d12208c;overflow:auto;padding:12px;touch-action:pan-y}
 #panel .card{width:min(540px,100%);padding:22px 24px}#panel h2{font-size:29px;line-height:1.1;margin-bottom:12px}#panel ul{margin:0 0 16px;padding-left:20px}#panel li{margin:5px 0}#panel .row{display:flex;flex-wrap:wrap;gap:9px;margin:7px 0 16px}#panel .row button{flex:1 1 64px;padding:10px 5px}#panel button[aria-pressed=true]{background:var(--lime)}#panel .lab{font-weight:700}
 #panel ol{list-style:none;margin:0 0 16px;padding:0}#panel ol li{border-top:2px solid #1d122022;padding:9px 0;margin:0}#panel ol li:first-child{border:0}.ok,.no{font-weight:700}.ok{color:#446316}.no{color:#a83a22}
-#panel .inst{background:#fffaf0;border-left:4px solid var(--navy);padding:9px 13px;margin-bottom:12px;min-height:3.4em}#panel .cards{display:grid;gap:6px;margin:5px 0 12px}#panel .cards button{text-align:left;font:400 16px/1.3 Atkinson,sans-serif;padding:8px 12px;min-height:44px}#panel .main:disabled{opacity:.45;cursor:default}
+#panel .inst,#strip{background:#262347;color:#a8f5e8}#panel .inst{border:1.5px solid var(--ink);border-radius:4px;padding:10px 14px 11px;margin-bottom:14px;min-height:4.2em;font-size:18px;line-height:1.35}#panel .inst small{display:block;font-size:15px;color:#ffd08a}#panel .cards{display:grid;gap:6px;margin:5px 0 12px}#panel .cards button{text-align:left;font:400 16px/1.3 Atkinson,sans-serif;padding:8px 12px;min-height:44px}#panel .main:disabled{opacity:.45;cursor:default}
 #panel .fact{background:#fffaf0;padding:9px 13px;margin-bottom:9px;border:1.5px dashed var(--navy)}
 #stick{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:3px solid #1d122088;background:#fbead255;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
 #arrow{position:fixed;pointer-events:none;line-height:0}
 #hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);padding:9px 16px;text-align:center;width:max-content;max-width:calc(100vw - 28px);pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#f0a55e;text-align:center;padding:20px}#load h1{font-size:44px}#bar{width:230px;height:14px;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--paper)}#bar i{display:block;height:100%;width:6%;background:var(--navy)}
-@media(min-width:760px) and (min-height:461px){#panel .card{width:min(700px,100%)}#panel .cards{grid-template-columns:1fr 1fr}#panel ol li{padding:6px 0}}
-@media(max-width:480px){#title h1{letter-spacing:.08em;margin-right:-.08em}#goal{font-size:16px;padding:8px 12px}#panel .card{padding:18px}#panel .row button{font-size:16px}#hud{right:74px}}
-@media(max-height:460px){#talk{bottom:8px;padding:9px 14px}#talk p{min-height:0;padding-right:54px}#talk .opts{gap:6px;margin-top:6px}#talk .opts button{padding:7px 12px;min-height:44px}#title{padding:14px 28px}#title h1{font-size:40px}#title .foot{gap:7px}#title .go button{padding:9px 34px}#title .foot p{display:none}#mail{padding:12px 18px}#mail p{margin-bottom:10px}
-#panel .cards{grid-template-columns:1fr 1fr;margin:3px 0 7px}#panel{padding:6px}#panel .card{width:min(720px,100%);padding:12px 18px}#panel h2{font-size:23px;margin-bottom:6px}#panel ol,#panel ul{margin-bottom:8px}#panel ol li{padding:4px 0}#panel ol li br{display:none}#panel ol li b:after{content:" "}#panel li{margin:2px 0}#panel .row{margin:2px 0 8px;flex-wrap:nowrap}#panel p{margin-bottom:8px!important}#panel .set{display:grid;grid-template-columns:104px 1fr;align-items:center}}
+@media(min-width:760px) and (min-height:461px){#panel .card{width:min(700px,100%)}#panel .cards{grid-template-columns:1fr 1fr}#panel .three{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:480px){#title h1{letter-spacing:.08em;margin-right:-.08em}#looks{display:grid;grid-template-columns:1fr 1fr}#goal{font-size:16px;padding:8px 12px}#panel .card{padding:18px}#panel .row button{font-size:16px}#hud{right:74px}}
+@media(max-height:460px){#talk{bottom:8px;padding:9px 14px}#talk p{min-height:0;padding-right:54px}#talk .opts{gap:6px;margin-top:6px}#talk .opts button{padding:7px 12px;min-height:44px}#title{padding:14px 28px}#title h1{font-size:40px}#title .foot{gap:7px}#title .go button{padding:9px 34px}#title .foot p{display:none}
+#panel .cards{grid-template-columns:1fr 1fr;margin:3px 0 7px}#panel .three{grid-template-columns:1fr 1fr 1fr}#panel .inst{min-height:0;margin-bottom:7px;padding:6px 12px;font-size:16px}#title .who{gap:4px}#looks{flex-wrap:nowrap}#title .who button{min-height:44px}#panel{padding:6px}#panel .card{width:min(720px,100%);padding:12px 18px}#panel h2{font-size:23px;margin-bottom:6px}#panel ol,#panel ul{margin-bottom:8px}#panel ol li{padding:4px 0}#panel ol li br{display:none}#panel ol li b:after{content:" "}#panel li{margin:2px 0}#panel .row{margin:2px 0 8px;flex-wrap:nowrap}#panel p{margin-bottom:8px!important}#panel .set{display:grid;grid-template-columns:104px 1fr;align-items:center}}
 </style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="Game view"></canvas>
-<div id="title" hidden><header><h1>Kanan Desert</h1><small>Chapter 1: The Mail Hall</small></header><div class="foot"><div class="who" role="group" aria-label="Your character"><button data-who="boy">Boy</button><button data-who="girl">Girl</button></div><div class="go"><button id="play" class="main">Play</button> <button id="fresh" hidden>Start again</button></div></div></div>
+<div id="title" hidden><header><h1 data-name>The Quiet Core</h1><small></small></header><div class="foot"><div class="who"><b id="lookLab">Choose your traveller</b><div id="looks" role="group" aria-labelledby="lookLab"></div></div><div class="go"><button id="play" class="main">Play</button> <button id="fresh" hidden>Start again</button></div></div></div>
 <div id="cap" hidden></div><button id="skip" hidden>Skip</button>
-<div id="hud"><div id="goal" class="card" hidden></div><button id="strip" hidden></button></div>
+<div id="hud"><div id="goal" class="card" hidden></div><div id="strip" class="card" hidden></div></div>
 <button id="menuBtn" aria-label="Menu" hidden><i></i></button>
-<div id="mail" class="card" hidden role="dialog" aria-label="Letter"><small></small><h2></h2><p></p><button class="main">Take it to a box</button></div>
 <button id="act" class="main" hidden></button>
 <div id="talk" class="card" hidden role="dialog" aria-live="polite"><b class="name"></b><p></p><div class="opts"></div><span class="next">Next</span></div>
 <div id="hint" class="card" hidden></div>
 <div id="arrow" hidden><svg viewBox="0 0 40 40" width="46" height="46"><path d="M8 7 34 20 8 33 14 20Z" fill="#b9dc3f" stroke="#2b1a1f" stroke-width="2" stroke-linejoin="round"/></svg></div>
 <div id="stick" hidden><i></i></div>
 <div id="panel" hidden role="dialog"></div>
-<div id="load"><h1>Kanan Desert</h1><p id="loadText">Loading the game</p><div id="bar"><i></i></div></div>
+<div id="load"><h1 data-name>The Quiet Core</h1><p id="loadText">Loading the game</p><div id="bar"><i></i></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,60 +1,78 @@
-// The words and the lesson. Change the letters, the rules or the talk here; no other file needs to change.
-export const LETTERS = [
-  { from: 'Tara, new student', subject: 'Class tomorrow', body: 'Hi! What time does the class start tomorrow? I looked on the notice wall but could not find it.', to: 'Reply', why: 'Tara asked us a question, and we know the answer. So we reply.' },
-  { from: 'Water Office', subject: 'Weekly notice', body: 'The water tank was cleaned on Tuesday. The water is fine to drink. You do not need to do anything.', to: 'Archive', why: 'Nothing to do and nobody is waiting. We keep it, in case we need it later.' },
-  { from: 'Omar, wind tower', subject: 'Torn sail', body: 'Sail three is torn and the tower is slowing down. I need someone from the repair team up here today.', to: 'Forward', why: 'We cannot fix a sail. The repair team can, so the letter goes to them.' },
-  { from: 'Library', subject: 'FYI: reading evening', body: 'The reading evening is on Friday at six. There will be tea and stories. Please tell us by noon if you are coming.', to: 'Reply', why: 'The title says "FYI", but the last line asks for an answer. Always read to the end.' },
-];
-// ---- the lesson: write instructions, test them, read the mistakes, fix them ----
-export const CARDS = {
-  job: { label: '1. What is the job?', one: true, cards: [['vague', 'Sort the mail.'], ['clear', 'Put each letter in one box: Reply, Archive or Forward.'], ['smart', 'Be very smart and do your best.']] },
-  rules: { label: '2. Which rules does it need?', one: false, cards: [['ask', 'If someone asks us something: Reply.'], ['fyi', 'If the title says "FYI": Archive.'], ['team', 'If another team must act: Forward.'], ['none', 'If nothing is needed: Archive.'], ['long', 'If the letter is long: Archive.']] },
-  unsure: { label: '3. What if it is not sure?', one: true, cards: [['guess', 'Make a quick guess.'], ['person', 'Ask a person.']] },
+// The words and the lesson. Change the name, the instructions or the talk here; no other file needs to change.
+export const NAME = 'The Quiet Core', CHAPTER = 'Chapter 1: First words';
+
+// The four parts of a good instruction. The player finds them as lost memory shards on the way down.
+export const SHARDS = [['Goal', 'say exactly what should be done'], ['Context', 'say what the AI cannot know'], ['Limits', 'say what it must not do, and when to stop'], ['Example', 'show what you mean']];
+
+// ---- the lesson: write an instruction, watch the drones follow it word for word, fix the words ----
+// Each job has parts, and each part has cards: [id, words]. `good` is the plan that works. `why` explains what the player just saw.
+export const JOBS = {
+  tree: {
+    title: 'Tell Dot what to do', to: 'Dot', send: 'Send it to Dot', good: { goal: 'tree', limit: 'wet' },
+    parts: { goal: ['Goal: what should Dot do?', [['some', 'Do something useful with water.'], ['plant', 'Water the plant.'], ['tree', 'Water the big tree next to the pool.']]], limit: ['Limit: when should Dot stop?', [['little', 'Use a little water.'], ['wet', 'Stop when the soil is wet.'], ['on', 'Keep going.']]] },
+    why: { some: '"Something useful" can be anything. Dot chose me. Now I am clean, and the tree is still dry.', plant: 'There are many plants here. You said "the plant", so Dot took the first one it saw. Which plant do you mean?', little: 'How much is "a little"? For Dot, it was four drops. Give it something it can check.', on: 'Dot had no reason to stop, so it did not stop. When is the job finished?' },
+    blank: { limit: 'You did not say when to stop, so Dot did not stop. When is the job finished?' },
+    yes: 'The right tree, and it stopped at the right time. You gave Dot a clear goal and a limit!',
+  },
+  cell: {
+    title: 'Tell Dot what to bring', to: 'Dot', send: 'Send it to Dot', good: { limit: 'slow', goal: 'blue' },
+    parts: { goal: ['Goal and context: which power cell?', [['any', 'Bring a cell to the Core.'], ['blue', 'Bring the blue cell to the Core. It is the only full one.'], ['best', 'Bring the best cell to the Core.']]], limit: ['Limit: how should Dot fly?', [['fast', 'Go as fast as you can.'], ['care', 'Be careful!!!'], ['slow', 'Fly slowly, and go around people.']]] },
+    why: { any: 'You said "a cell". Dot brought a cell. It cannot know that the grey one is empty. You know it, so you have to say it.', best: 'What is "best"? Dot took the biggest one. The biggest one is cracked. You know which cell is full. Dot does not.', fast: 'Fast is what you asked for, and fast is what you got. Poor Dev!', care: 'Careful of what? Dot was so careful that it did not dare to move. Say what "careful" looks like.' },
+    blank: { limit: 'You did not say how to fly, so Dot took the shortest way. Straight through poor Dev!' },
+    yes: 'Dot did not know which cell was full until you told it. That is context!',
+  },
+  lights: {
+    title: 'Give the Core its instructions', to: 'the Core', send: 'Send it to the Core', good: { goal: 'row', context: 'under', limit: 'crate', example: 'like' },
+    parts: {
+      goal: ['Goal', [['nice', 'Make the hall beautiful tonight.'], ['row', 'Hang eight lanterns in a row along the middle of the hall.']]],
+      context: ['Context', [['under', 'People will walk under them.'], ['old', 'The hall is very old.']]],
+      limit: ['Limit', [['quick', 'Take anything that glows.'], ['crate', 'Only take lanterns from the crate.']]],
+      example: ['Example', [['pattern', 'Make a pattern with the colours.'], ['like', 'Colours like this: gold, green, gold, green.']]],
+    },
+    why: { nice: 'Every drone has its own idea of "beautiful". Tell them what you want to see: how many lanterns, and where.', old: 'Ouch! They hang at the height of my head. The drones did not know that people walk here.', quick: 'Put me down! I glow a little, and "anything that glows" means me too. Say what they may take.', pattern: 'Four and four. That is a pattern too, but not the one we want. It is easier to show it than to explain it.' },
+    blank: { goal: 'You did not say what to do, so they did a bit of everything.', context: 'Ouch! They hang at the height of my head. You did not say that people walk here.', limit: 'Put me down! You did not say what they may take, so they took me too.', example: 'Four and four. You did not show which colours go where.' },
+    yes: 'A goal, some context, a limit and an example. Eight drones, and not one of them had to guess!',
+  },
 };
-export const TESTS = [
-  { name: 'Bela asks where to pay the fees', kind: 'ask', to: 'Reply', good: 'Bela gets an answer.' },
-  { name: 'Notice: the gate was painted blue', kind: 'none', to: 'Archive', good: 'Kept. Nothing to do.' },
-  { name: 'Three pages about a broken lamp', kind: 'team', long: true, to: 'Forward', good: 'The repair team has it.' },
-  { name: 'FYI: school trip. Are you coming?', kind: 'ask', fyi: true, to: 'Reply', good: 'It read to the end and saw the question.' },
-  { name: 'A letter washed out by rain', kind: 'unclear', to: 'Ask a person', good: 'It did not pretend to know.' },
+/** The plan in words, as the drones receive it. */
+export const wordsOf = (job, plan) => Object.entries(JOBS[job].parts).map(([k, [, cards]]) => cards.find(c => c[0] === plan[k])?.[1]).filter(Boolean).join(' ');
+/** The parts of the plan that will go wrong, in the order the player should fix them. */
+export const faults = (job, plan) => Object.keys(JOBS[job].good).filter(k => plan[k] !== JOBS[job].good[k]);
+
+// ---- the last step: the Core sounds sure about three things. One of them is wrong, and the player can see it. ----
+export const CLAIMS = [
+  { id: 'lanterns', say: 'Eight lanterns are up: four gold, four green.', look: 'Count the lanterns', ask: 'The Core says: "Eight lanterns are up: four gold, four green."', right: true, yes: 'Yes, that is what I count too.', no: 'Count again. Gold, green, gold, green...' },
+  { id: 'cell', say: 'The blue cell is in its socket.', look: 'Look at the socket', ask: 'The Core says: "The blue cell is in its socket."', right: true, yes: 'Yes, there it is. Blue, and full.', no: 'Look at the socket again. What colour is the cell?' },
+  { id: 'balcony', say: 'Nobody is on the balcony, so I will lock the gate for the night.', look: 'Look at the balcony', ask: 'The Core says: "Nobody is on the balcony."', right: false, yes: 'Wrong! Idris is out there. The Core almost locked Idris out for the night.', no: 'Look outside again. Who is standing at the rail?' },
 ];
-/** Follows the player's instructions word for word, as the machine would. Returns what happened to each test letter. */
-export function follow(plan) {
-  const has = r => plan.rules.has(r), rule = { ask: 'questions', team: 'work for another team', none: 'letters that need nothing' };
-  const out = TESTS.map(t => {
-    if (plan.job !== 'clear') return t.to === 'Archive' ? ['Archive', true, 'Right, but only by luck.'] : ['Archive', false, 'It does not know the three boxes, so everything goes in one.'];
-    if (t.fyi && has('fyi')) return ['Archive', false, 'Your "FYI" rule caught it, but the last line was a question.'];
-    if (t.long && has('long')) return ['Archive', false, 'Your "long letter" rule caught it. Long does not mean finished.'];
-    if (t.kind === 'unclear') return plan.unsure === 'person' ? [t.to, true, t.good] : ['Archive', false, plan.unsure === 'guess' ? 'It guessed. Now nobody will ever read it.' : 'You did not say what to do when it is not sure.'];
-    if (has(t.kind)) return [t.to, true, t.good];
-    return plan.unsure === 'person' ? ['Ask a person', false, `Safe, but slow. It has no rule for ${rule[t.kind]}.`] : [t.kind === 'none' ? 'Forward' : 'Archive', false, `It has no rule for ${rule[t.kind]}, so it guessed.`];
-  }), n = out.filter(o => o[1]).length;
-  const note = n === TESTS.length ? 'You said what the job is, gave a rule for each kind of letter, and told it when to ask for help.' : plan.job !== 'clear' ? 'Start with the job. Which words tell the machine about the three boxes?' : 'The machine did exactly what your words said. Read why each letter went wrong, then change the words.';
-  return { out: out.map((o, i) => [TESTS[i].name, ...o]), n, good: n === TESTS.length, note };
-}
-// The second half of the skill: check what the machine writes.
-export const CHECK = {
-  fact: 'Notice wall: Pay the fees at window 4, before noon on Thursday.', draft: 'Dear Bela, please pay the fees at window 4, before noon on Friday. Kind regards, the Mail Hall.',
-  ask: 'Which part of the letter is wrong?', options: ['Window 4', 'Before noon', 'Friday', 'Nothing is wrong'], right: 2,
-  no: 'Look again. Compare each part of the letter with the notice wall.', yes: 'Friday! The wall says Thursday. The letter sounded sure of itself, but it was wrong. Always check facts before you send.',
-};
-export const GOALS = { walk: 'Walk down to the town. Pick up lost letters', hall: 'Find the Mail Hall: follow the blue sign', clerk: 'Talk to Mira at the desk', sort: 'Choose the right box', sorter: 'Teach the AI Mail Sorter', balcony: 'Go out to the balcony', free: 'Look around the town' };
-const K = 'Kanan', M = 'Mira';
+export const GOALS = { walk: 'Walk down to the town. Pick up the memory shards', tree: 'Find the lost drone by the pool', hall: 'Find the Core Hall on the right', mira: 'Talk to Mira at the desk', cell: 'Tell Dot which power cell to bring', lights: 'Give the Core its instructions', check: 'Check what the Core says', balcony: 'Go out to the balcony', free: 'Look around the town' };
+const K = 'Kanan', M = 'Mira', C = 'The Core', D = 'Dot';
 export const TALK = {
-  start: [[K, 'Wait! Did you catch any of those letters?'], [K, 'They belong to our town. There is a new AI sorter in the Mail Hall, and it puts every letter in the wrong place. Now they blow out here.'], [K, 'The machine is not broken. Nobody has learned how to talk to it yet.']],
-  what: [[K, 'A machine that reads letters and sorts them. It is very fast. But it can only follow the words you give it.']],
-  go: [[K, 'Then let us go down. I will fly beside you!']],
-  gate: [[K, 'This is the square. The Mail Hall is the big round roof on the right.']],
-  clerk: [[M, 'Every letter needs one of three things. Reply if they ask us something. Forward if another team must act. Archive if there is nothing to do.'], [M, 'Try four letters by hand first. You cannot teach a machine a job that you do not understand.']],
-  letters: [[M, 'You found some of our lost letters! Thank you.']], noletters: [[M, 'You came! The mail has been in a mess since morning.']],
-  sorted: [[M, 'That is how I do it too.'], [M, 'Now the AI sorter, across the hall. This morning someone told it only "Sort the mail", and you saw what happened. Go and write better instructions.']],
-  taught: [[K, 'It works! Look at the letters go!'], [K, 'Come out to the balcony. The sun is going down.']],
-  balcony: [['Idris', 'I heard the pipes start up again. Was that you?'], ['Idris', 'Most people tell a machine "sort the mail" and then get angry with it. You told it what to do, tested it, and checked its work.'], ['Idris', 'That is the first skill of the academy: clear instructions, then a careful check. The next one waits in the wind tower. But that is for another day.']],
+  start: [[K, 'Did you see that? Those were our drones!'], [K, 'The AI Core runs this whole town. Last night a storm wiped its memory. Now it is quiet, and the drones do not know what to do.'], [K, 'They still listen. But they do exactly what you say, word for word.']],
+  what: [[K, 'It is the AI that looks after our town. It is quick and strong, but it cannot read minds. It only has the words that you give it.']],
+  go: [[K, 'Then come on! Look out for memory shards on the way. The storm blew them all over the sand.']],
+  gate: [[K, 'This is the square. See that drone going in circles by the pool? That is Dot. Let us try a few words on it.']],
+  tree: [[D, 'Bzz. Dot is ready. Dot has no instructions. Dot is... going in circles.'], [K, 'The big tree has had no water since the storm. Tell Dot what to do, and watch what happens.']],
+  treeDone: [[D, 'Bzz! Dot likes clear words. Dot will come with you.'], [K, 'Now to the Core Hall. It is the big round roof on the right.']],
+  mira: [[M, 'You taught that drone to water a tree? In one morning? Then I need you.'], [M, 'The Core has no power. There are three cells on the bench over there. The grey one is empty. The orange one is big, but it is cracked. The blue one is full.'], [M, 'I am too busy to fly a drone. Can you ask yours to bring the right one?']],
+  shards: [[M, 'And you found some memory shards. Each one is a part of a good instruction. You will need all four.']],
+  cellDone: [[C, 'Power is back. Hello. I have eight drones and no instructions. What should I do?'], [M, 'It is awake! Tonight is the lantern evening. Go to the screen in front of the Core, and tell it what we need.']],
+  report: [[C, 'The job is done. Here is my report. Eight lanterns are up: four gold, four green. The blue cell is in its socket. Nobody is on the balcony, so I will lock the gate for the night.'], [K, 'It sounds very sure. But did it really look? Let us check all three with our own eyes.']],
+  checked: [[C, 'You are right. I did not look. I guessed, and I said it as if I knew. Thank you for checking.'], [K, 'It sounded just as sure about the wrong one as about the right ones. That is why we always check!'], [K, 'Come out to the balcony. The sun is going down.']],
+  balcony: [['Idris', 'The lights are back, and the gate is open. Was that you?'], ['Idris', 'Most people say "make it nice" to a machine, and then they are angry with it. You told it what you want, what it could not know, where to stop, and what it should look like.'], ['Idris', 'And then you checked. That is the first skill of the academy. The next one waits in the wind tower, but that is for another day.']],
 };
 export const PEOPLE = {
-  stall: ['Noor', ['Stamps, string, paper! The Mail Hall is that way, past the little pool.', 'A tip for you: before you ask an AI for help, say who will read the answer. It changes everything.']],
-  pair: ['Sami', ['We are talking about the wind tower. Its sails give power to the whole town.', 'My friend asked an AI for a poem and it was dull. Then they said "make it funny, four lines, for my grandmother". Much better!']],
-  carrier: ['Dev', ['Careful, heavy boxes!', 'I check every label, even when the machine printed it. Machines make mistakes too.']],
-  clerk: ['Mira', ['The three boxes are further along this wall, under the big sign.']], clerkDone: ['Mira', ['Thank you. I may even get a cup of tea today.']], idris: ['Idris', ['The canyon is best at this hour.']],
+  stall: ['Noor', ['Spare parts, solar tiles, good wire! The Core Hall is across the square, on the right.', 'I told a drone to "clean up". It put my whole stall on the roof. Now I say what goes where.']],
+  pair: ['Sami', ['The sails up there give power to the whole town.', 'My friend asked an AI for a poem, and it was dull. Then they said: funny, four lines, for my grandmother. Much better!']],
+  carrier: ['Dev', ['Mind your head! The drones fly low today.', 'I check every label, even when a machine printed it. Machines can be sure and still be wrong.']],
+  clerk: ['Mira', ['Use the drone. The cells are on the bench across from the Core.']], clerkDone: ['Mira', ['Thank you. The town sounds alive again.']], idris: ['Idris', ['The canyon is best at this hour.']],
 };
-export const FILM = [[.8, 5.8, 'Far out in the red desert, letters keep a small town alive.'], [7, 11.2, 'This morning, the wind is full of lost ones.']];
+export const FILM = [[.8, 5.8, 'Far out in the red desert, one quiet AI looks after a small town.'], [7, 11.2, 'Last night, a storm took its memory.']];
+export const SKILLS = ['Say the goal exactly: what, how many, where.', 'Give context: tell it what it cannot know.', 'Set limits: what it may not do, and when to stop.', 'Show an example when words are not enough.', 'Watch what it does, and fix your words.', 'Check what it tells you, even when it sounds sure.'];
+// How the traveller can look. The first one is ready when the game starts.
+export const LOOKS = [
+  { name: 'Dune', dot: '#f3e4c9', o: { hairStyle: 'short', top: 0x3f4c8c, cape: 0xf3e4c9, bag: 0x8c9468, height: 1.03 } },
+  { name: 'Sky', dot: '#8fb4d6', o: { hairStyle: 'bob', skin: 0xc08258, hair: 0x4a2c28, top: 0xf0dfc4, cape: 0x8fb4d6, legs: 0x5b4a62, bag: 0xb9543c } },
+  { name: 'Moss', dot: '#9aa866', o: { hairStyle: 'bun', skin: 0x8a5236, top: 0xe8b48a, cape: 0x9aa866, legs: 0x5a4a44, bag: 0x46518f } },
+  { name: 'Clay', dot: '#cf6d4c', o: { hairStyle: 'cap', cap: 0x3f4a86, skin: 0x9a5c3c, top: 0x5a74b8, cape: 0xcf6d4c, legs: 0xd8bd97, bag: 0x8c9468, height: 1.02 } },
+];
