@@ -2,10 +2,11 @@
 import * as THREE from '../vendor/three.module.js';
 import { U, NOISE, SKY } from './look.js';
 
+// cap: the longest side of the picture in real pixels. skip: the sun's view and the mirror are redrawn every second frame.
 export const LEVELS = [
-  { name: 'Light', scale: .72, cap: 900, shadow: 1024, taps: 4, ao: false, vol: 0, mirror: 0, bloom: 3 },
-  { name: 'Medium', scale: 1, cap: 1200, shadow: 1536, taps: 8, ao: true, vol: 10, mirror: 256, bloom: 4 },
-  { name: 'Full', scale: 1.5, cap: 2000, shadow: 2048, taps: 18, ao: true, vol: 20, mirror: 512, bloom: 5 },
+  { name: 'Light', cap: 1280, shadow: 1536, taps: 4, ao: false, vol: 0, mirror: 0, bloom: 3, skip: 1 },
+  { name: 'Medium', cap: 1700, shadow: 2048, taps: 8, ao: true, vol: 8, mirror: 256, bloom: 4, skip: 1 },
+  { name: 'Full', cap: 2300, shadow: 2048, taps: 18, ao: true, vol: 20, mirror: 512, bloom: 5, skip: 0 },
 ];
 
 const VS = `out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -97,7 +98,8 @@ export class Picture {
   }
   setLevel(i) { if (i === this.level) return; this.level = i; this.q = LEVELS[i]; this.w = 0; U.uTaps.value = this.q.taps; }
   resize(cw, ch) {
-    const q = this.q; let s = Math.min(q.scale, Math.max(1, devicePixelRatio || 1) * (q.scale > 1 ? 1 : q.scale)) * this.dyn; s = Math.min(s, q.cap / Math.max(cw, ch) * 1.0); s = Math.max(s, .4);
+    // Phones have tiny, dense pixels: below about 1000 on the long side the ink lines turn to mush, so sharpness never drops further.
+    const q = this.q, dpr = devicePixelRatio || 1, long = Math.max(cw, ch), s = Math.max(Math.min(dpr, 1000 / long), Math.min(dpr > 1 ? dpr : q === LEVELS[2] ? 1.25 : 1, q.cap / long) * this.dyn);
     const w = Math.max(2, Math.round(cw * s)), h = Math.max(2, Math.round(ch * s)); if (w === this.w && h === this.h) return; this.w = w; this.h = h;
     this.r.setPixelRatio(1); this.r.setSize(w, h, false);
     for (const t of this.targets || []) { t.depthTexture?.dispose(); t.dispose(); } const T = this.targets = []; const HF = THREE.HalfFloatType, L = THREE.LinearFilter, N = THREE.NearestFilter;
@@ -107,19 +109,21 @@ export class Picture {
     if (q.vol) { this.vol = rt(w / 2, h / 2); this.vol2 = rt(w / 2, h / 2); }
     this.bl = []; for (let i = 0; i < q.bloom; i++) this.bl.push(rt(w >> (i + 1), h >> (i + 1)));
     const S = q.shadow, sd = new THREE.DepthTexture(S, S, THREE.UnsignedIntType); this.sm = rt(S, S, { depthBuffer: true, type: THREE.UnsignedByteType, minFilter: N, magFilter: N, depthTexture: sd }); U.uShadowMap.value = sd; U.uShadowTexel.value = 1 / S;
-    if (q.mirror) this.mir = rt(q.mirror * Math.max(1, w / h), q.mirror * Math.max(1, h / w), { depthBuffer: true }); U.uReflectOn.value = 0;
+    this.mirReady = false; if (q.mirror) this.mir = rt(q.mirror * Math.max(1, w / h), q.mirror * Math.max(1, h / w), { depthBuffer: true }); U.uReflectOn.value = 0; this.fresh = true;
   }
   full(m, target) { this.tri.material = m; if (m.uniforms.uPx && target !== undefined) { } this.r.setRenderTarget(target); this.r.render(this.flat, this.fcam); }
   render(scene, cam, focus, front, fade = 1) {
     const r = this.r, q = this.q, V = this.view; r.info.reset(); cam.updateMatrixWorld(); U.uCam.value.setFromMatrixPosition(cam.matrixWorld);
+    const redraw = this.fresh || !q.skip || (this.turn = !this.turn); this.fresh = false;
     // sun's view, moved in whole texels so that shadow edges do not crawl
-    const S = this.sun, size = U.uShadowSize.value; S.left = S.bottom = -size / 2; S.right = S.top = size / 2; S.updateProjectionMatrix(); S.up.set(0, 1, 0); S.position.set(0, 0, 0); S.lookAt(-U.uSunDir.value.x, -U.uSunDir.value.y, -U.uSunDir.value.z); S.updateMatrixWorld();
+    const S = this.sun, size = U.uShadowSize.value; if (redraw) { S.left = S.bottom = -size / 2; S.right = S.top = size / 2; S.updateProjectionMatrix(); S.up.set(0, 1, 0); S.position.set(0, 0, 0); S.lookAt(-U.uSunDir.value.x, -U.uSunDir.value.y, -U.uSunDir.value.z); S.updateMatrixWorld();
     const p = focus.clone().applyMatrix4(S.matrixWorld.clone().invert()), tx = size / q.shadow; p.x = Math.round(p.x / tx) * tx; p.y = Math.round(p.y / tx) * tx; p.applyMatrix4(S.matrixWorld); S.position.copy(p).addScaledVector(U.uSunDir.value, 110); S.updateMatrixWorld();
     U.uShadowMat.value.multiplyMatrices(S.projectionMatrix, S.matrixWorldInverse);
-    const smap = U.uShadowMap.value; U.uShadowMap.value = this.black; U.uReflect.value = this.black; U.uPass.value = 1; r.setClearColor(0, 0); r.setRenderTarget(this.sm); r.clear(); r.render(scene, S); U.uShadowMap.value = smap;
+    const smap = U.uShadowMap.value; U.uShadowMap.value = this.black; U.uReflect.value = this.black; U.uPass.value = 1; r.setClearColor(0, 0); r.setRenderTarget(this.sm); r.clear(); r.render(scene, S); U.uShadowMap.value = smap; }
     // planar reflection of the pool
     const pool = U.uPool.value, on = q.mirror && Math.hypot(cam.position.x - pool.x, cam.position.z - pool.y) < 34 && U.uCam.value.y > pool.w; U.uReflectOn.value = on ? 1 : 0;
-    if (on) {
+    if (on && !redraw && this.mirReady) U.uReflect.value = this.mir.texture; this.mirReady = on && (this.mirReady || redraw); if (!this.mirReady) U.uReflectOn.value = 0;
+    if (on && redraw) {
       const M = this.mirrorCam, wp = U.uCam.value, f = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld), y = pool.w; M.position.set(wp.x, 2 * y - wp.y, wp.z); M.up.set(0, 1, 0); M.lookAt(M.position.x + f.x, M.position.y - f.y, M.position.z + f.z); M.projectionMatrix.copy(cam.projectionMatrix); M.projectionMatrixInverse.copy(cam.projectionMatrixInverse); M.updateMatrixWorld();
       U.uReflectMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(M.projectionMatrix).multiply(M.matrixWorldInverse);
       U.uPass.value = 2; U.uClipY.value = y + .02; r.setRenderTarget(this.mir); r.clear(); r.render(scene, M); U.uClipY.value = -9999; U.uReflect.value = this.mir.texture;

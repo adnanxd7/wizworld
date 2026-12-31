@@ -33,7 +33,7 @@ const seg = (p, n) => cap(p[0], p[1], p[2], J[n].slice(1), tip[n], 0, 0);
 const sculpts = new Map();
 /** opts: skin, hair, hairStyle(bob|bun|short|cap|scarf), top, belt, legs, boots, bag, robe, beard, glasses, apron, height */
 export function person(o = {}) {
-  o = { skin: 0xa9683f, hair: 0x2b2226, hairStyle: 'bob', top: 0x47507f, belt: 0x8f9470, legs: 0xd8bd97, boots: 0x6d4838, bag: null, robe: false, height: 1, ...o };
+  o = { skin: 0xa9683f, hair: 0x2b2226, hairStyle: 'bob', top: 0x47507f, belt: 0x8f9470, legs: 0xd8bd97, boots: 0x6d4838, bag: null, robe: false, height: 1, detail: 1.45, ...o };
   const parts = []; const add = (key, color, bones, f, lo, hi, c = .017, id = null) => parts.push({ key, color: col(color), bones, f, lo, hi, c, id });
   const face = (x, y, z) => { let d = ell(x, y - 1.435, z - .012, .098, .128, .108); d = smin(d, ell(x, y - 1.375, z - .035, .062, .062, .070), .05); d = smin(d, ell(x, y - 1.418, z - .122, .013, .020, .016), .02); d = smin(d, cap(x, y, z, [0, 1.24, -.012], [0, 1.36, -.005], .046, .043), .03); return min(d, ell(abs(x) - .099, y - 1.43, z, .014, .028, .02)); };
   add('face', o.skin, ['head', 'chest'], face, [-.14, 1.2, -.14], [.14, 1.6, .17], .0125);
@@ -73,7 +73,7 @@ export function person(o = {}) {
   }
   const P = [], N = [], C = [], X = [], SI = [], SW = [], I = [];
   for (const p of parts) {
-    const key = p.key; let m = sculpts.get(key); if (!m) sculpts.set(key, m = sculpt(p.f, p.lo, p.hi, p.c)); const base = P.length / 3, id = p.id ?? (.05 + (parts.indexOf(p) * .137) % .8);
+    const key = p.key + o.detail; let m = sculpts.get(key); if (!m) sculpts.set(key, m = sculpt(p.f, p.lo, p.hi, p.c > .011 ? p.c * o.detail : p.c)); const base = P.length / 3, id = p.id ?? (.05 + (parts.indexOf(p) * .137) % .8);
     for (let i = 0; i < m.P.length; i += 3) {
       const v = [m.P[i], m.P[i + 1], m.P[i + 2]]; P.push(...v); N.push(m.N[i], m.N[i + 1], m.N[i + 2]); C.push(p.color.r, p.color.g, p.color.b); X.push(id, 0);
       let w = p.bones.map(b => [names.indexOf(b), 1 / (seg(v, b) + .012) ** 5]); if (v[0] > .03) w = w.map(([b, k]) => [b, names[b].endsWith('R') ? k * .001 : k]); if (v[0] < -.03) w = w.map(([b, k]) => [b, names[b].endsWith('L') ? k * .001 : k]); w.sort((a, b) => b[1] - a[1]); w = w.slice(0, 4); const s = w.reduce((a, b) => a + b[1], 0); for (let k = 0; k < 4; k++) { SI.push(w[k] ? w[k][0] : 0); SW.push(w[k] ? w[k][1] / s : 0); }

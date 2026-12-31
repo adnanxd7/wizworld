@@ -10,7 +10,7 @@ export const RULES = [
   { text: 'Forward every letter that has a problem in it.', good: false, note: 'This covers one kind of letter. The machine had no rule for the others.', out: [['Bela asks where to pay fees', 'Forward', false, 'It went to the repair team, who cannot help.'], ['Notice: gate painted blue', 'Archive', true, 'No problem in it, so it was kept.'], ['Lamp broken near the stairs', 'Forward', true, 'The repair team has it.']] },
   { text: 'If someone asks us something, reply. If another team must act, forward it to them. If nothing is needed, archive it. If you are not sure, ask a person.', good: true, note: 'You told it what to do, when to do it, and what to do when it is not sure.', out: [['Bela asks where to pay fees', 'Reply', true, 'Bela has an answer.'], ['Notice: gate painted blue', 'Archive', true, 'Kept, nothing to do.'], ['Lamp broken near the stairs', 'Forward', true, 'The repair team has it.']] },
 ];
-export const GOALS = { walk: 'Walk down to the town', hall: 'Find the Mail Hall: follow the blue sign', clerk: 'Talk to Mira at the desk', sort: 'Put the letter in the right box', sorter: 'Teach the AI Mail Sorter', balcony: 'Go out to the balcony', free: 'Look around the town' };
+export const GOALS = { walk: 'Walk down to the town', hall: 'Find the Mail Hall: follow the blue sign', clerk: 'Talk to Mira at the desk', sort: 'Choose the right box', sorter: 'Teach the AI Mail Sorter', balcony: 'Go out to the balcony', free: 'Look around the town' };
 const K = 'Kanan', M = 'Mira';
 export const TALK = {
   start: [[K, 'There it is! The academy town. I will fly beside you.'], [K, 'They need help in the Mail Hall today. Let us go down and see.']],

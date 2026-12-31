@@ -96,7 +96,7 @@ float shadow(vec3 w,vec3 n){
   float nl=dot(n,uSunDir);vec4 q=uShadowMat*vec4(w+n*(.05+.10*(1.-clamp(nl,0.,1.))),1.);vec3 p=q.xyz/q.w*.5+.5;
   vec2 e=min(p.xy,1.-p.xy);float edge=smoothstep(0.,.04,min(e.x,e.y));if(edge<=0.||p.z>1.)return 1.;
   float a=ign(gl_FragCoord.xy)*6.2832,range=220.,bl=0.,bn=0.;p.z-=.0006;
-  if(uTaps<6){float s=0.;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)-.5)*uShadowTexel*1.4;s+=step(p.z,texture(uShadowMap,p.xy+o).r);}return mix(1.,s*.25,edge);}
+  if(uTaps<6){float s=0.;for(int i=0;i<9;i++){vec2 o=(vec2(i%3,i/3)-1.+(a/6.2832-.5)*.6)*uShadowTexel;s+=step(p.z,texture(uShadowMap,p.xy+o).r);}return mix(1.,smoothstep(.1,.9,s/9.),edge);}
   float search=.45/uShadowSize;
   for(int i=0;i<6;i++){float r=sqrt((float(i)+.5)/6.),t=float(i)*2.39996+a;float z=texture(uShadowMap,p.xy+vec2(cos(t),sin(t))*r*search).r;if(z<p.z){bl+=z;bn++;}}
   if(bn<.5)return 1.;
