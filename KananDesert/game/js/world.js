@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import { mat, KIND, U } from './look.js';
 import { Builder, V, T, col, box, lathe, dome, domeGeo, pipe, pole, sheet, quads, cliff, blob, tree, shrub, agave, noise, smooth, lerp, rng } from './shapes.js';
 const { PI, sin, cos, hypot, max, min } = Math; const K = KIND;
-export const P = { wall: 0xecc0a0, wall2: 0xe3b092, wall3: 0xf0caae, base: 0xc9806d, navy: 0x46518f, navy2: 0x3a447c, copper: 0xd9805f, sail: 0xf7dcb0, wood: 0xa9705a, wood2: 0xc79a72, card: 0xd9a771, card2: 0xc98f60, floor: 0xe9b798, sand: 0xfbb072, rockA: 0xd98a72, rockB: 0xe39c80, rockTop: 0xefaf8a, stone: 0xe0b49a, dark: 0x3b2c3a, leaf: 0x8d9b62, clay: 0xc2654b };
+export const P = { wall: 0xecc0a0, wall2: 0xe3b092, wall3: 0xf0caae, base: 0xc9806d, navy: 0x46518f, navy2: 0x3a447c, copper: 0xd9805f, sail: 0xf7dcb0, wood: 0xa9705a, wood2: 0xc79a72, card: 0xd9a771, card2: 0xc98f60, floor: 0xe9b798, sand: 0xf0a55e, rockA: 0xc8646a, rockB: 0xd9806c, rockTop: 0xefaf8a, stone: 0xe0b49a, dark: 0x3b2c3a, leaf: 0x8d9b62, clay: 0xc2654b };
 
 // ---- ground and walls the player meets ----
 export const solids = [];
@@ -52,20 +52,24 @@ export function buildWorld(scene) {
   // the gate: two shoulders and the bridge of rock between them
   rock('gate', [[-30, 26], [-22, 22.5], [-13, 23], [-8.2, 25], [-7.4, 29.5], [-9.5, 35], [-17, 38], [-27, 37]], -2, 10.2, 21, { colW: 3.2, layer: 2.4, batter: .05 });
   rock('gate', [[8.6, 25.5], [13, 22.6], [20, 23], [26, 27], [25, 34], [17, 37.5], [10.6, 35.5], [8, 30]], -8, 7.6, 22, { colW: 3, layer: 2.3, batter: .05 });
-  rock('gate', [[-15, 25.5], [-6, 25], [3, 25.4], [13.5, 25.8], [14, 32], [4, 33.4], [-6, 33.6], [-15.5, 33]], 6.6, 9.4, 23, { colW: 3.4, layer: 2.1, batter: .02 });
+  rock('gate', [[-15, 25.5], [-6, 25], [3, 25.4], [13.5, 25.8], [14, 32], [4, 33.4], [-6, 33.6], [-15.5, 33]], 6.6, 9.9, 23, { layer: 2.1, batter: .02, under: true });
   rock('gate', [[-13, 27], [-2, 27], [6, 28], [6, 31.5], [-3, 32.4], [-13, 32]], 9.3, 10.9, 24, { colW: 3, layer: 1.7 }, false);
   // rocks along the dune
-  for (const [x, z, s, q] of [[-14, 70, 2.6, 1], [-17, 56, 3.4, 2], [14, 58, 2.2, 3], [19, 74, 3, 4], [-9, 88, 1.5, 5], [10, 84, 1.2, 6], [-12, 45, 2, 7], [16, 44, 2.4, 8], [22, 92, 3.4, 9], [6, 66, .9, 10], [-22, 92, 3.8, 11]]) { const pts = blob(x, z, s, s * .75, 40 + q, 8, .2, q); rock('dune', pts, duneH(x, z) - 1.6, duneH(x, z) + s * (.55 + (q % 3) * .22), 50 + q, { colW: s * .9, layer: s * .5, rough: min(.5, s * .16), batter: .25 }); }
-  for (let i = 0; i < 46; i++) { const x = -24 + R() * 52, z = 38 + R() * 72; if (Math.abs(x) < 2.5) continue; const s = .22 + R() * .5; B.add('dune', K.ROCK, box(s * 1.7, s, s * 1.2, { tw: .6, td: .6, b: s * .2 }), R() < .5 ? P.rockA : P.rockB, T(x, duneH(x, z) - s * .25, z, R() * 6, .15 * R(), .2 * R())); }
+  for (const [x, z, s, q] of [[-14, 70, 2.6, 1], [-17, 56, 3.4, 2], [14, 58, 2.2, 3], [19, 74, 3, 4], [-9, 88, 1.5, 5], [10, 84, 1.2, 6], [-12, 45, 2, 7], [16, 44, 2.4, 8], [22, 92, 3.4, 9], [6, 66, .9, 10], [-22, 92, 3.8, 11]]) { const pts = blob(x, z, s, s * .75, 40 + q, 8, .2, q); rock('dune', pts, duneH(x, z) - 1.6, duneH(x, z) + s * (.55 + (q % 3) * .22), 50 + q, { layer: s * .8, band: s * .55, rough: .8, batter: .3, round: .35, steps: 2 }); }
+  for (let i = 0; i < 46; i++) { const x = -24 + R() * 52, z = 38 + R() * 72; if (Math.abs(x) < 2.5) continue; const s = .22 + R() * .5; rock('dune', blob(x, z, s, s * .7, 300 + i, 7, .2, R() * 6), duneH(x, z) - s * .4, duneH(x, z) + s * .7, 300 + i, { layer: s * 1.9, batter: .3, round: .45, plain: true, a: 0xe6a878, b: 0xd98f74 }, false); }
   for (let i = 0; i < 34; i++) { const x = -26 + R() * 52, z = 36 + R() * 76; if (Math.abs(x) < 3) continue; shrub(B, 'dune', x, duneH(x, z), z, 100 + i, .8 + R() * .9, R() < .5 ? P.leaf : 0x9ba36a); }
   tree(B, 'dune', -8.5, duneH(-8.5, 62), 62, 5, { size: 1.5 }); tree(B, 'dune', 11.5, duneH(11.5, 48), 48, 9, { size: 1.25 }); tree(B, 'dune', -15, duneH(-15, 82), 82, 12, { size: 1.7 });
 
+  // landmarks: worn towers and a natural arch, tall enough to make a person look small
+  for (const [x, z, r, h, q] of [[-25, 60, 2.6, 19, 1], [-20.5, 51, 1.7, 12, 2], [21, 82, 2.3, 17, 3], [25.5, 72, 1.6, 11, 4], [-24, 100, 3, 22, 5], [27, 50, 1.8, 10, 6]]) rock('towers', blob(x, z, r, r * .85, 340 + q, 8, .2, q), duneH(x, z) - 3, duneH(x, z) + h, 340 + q, { layer: r * 1.25, band: r * .5, rough: 1.5, batter: .05, round: .12, steps: 4 });
+  for (const [x, z, r] of [[9, 73, 1.5], [18.5, 69, 1.8]]) rock('towers', blob(x, z, r, r * .9, 360 + x, 8, .15), duneH(x, z) - 3, duneH(x, z) + 8.6, 360 + x, { layer: 2, band: .9, batter: -.03, round: .1 });
+  rock('towers', blob(13.7, 71, 7.4, 2.3, 371, 11, .2, -.4), duneH(13.7, 71) + 7.2, duneH(13.7, 71) + 10.4, 370, { layer: 2.6, band: .9, rough: 1.7, batter: .05, round: .55, under: true });
   // canyon edge under the town, and the far canyon
   for (const [x, z, rx, rz, y1, q] of [[33, 62, 9, 16, -1.5, 1], [37, 90, 10, 15, 1.5, 2], [35, 30, 8, 13, -3, 3], [46, 9, 13, 9, -1.4, 4], [60, -13, 6, 13, -7, 5], [52, -36, 10, 16, -2, 6], [30, -70, 26, 9, -1, 7], [-12, -72, 26, 9, -.6, 8]]) rock('edge', blob(x, z, rx, rz, 60 + q, 10, .14), -52, y1, 60 + q, { colW: 6, layer: 6, batter: .16, rough: 1.3 }, false);
   const far = (x, z, rx, rz, y1, q, o = {}) => rock('far' + (q % 4), blob(x, z, rx, rz, 80 + q, 11, .24), -60, y1, 80 + q, { colW: 11, layer: 12, batter: .2, rough: 1.9, ...o }, false);
   [[98, 64, 24, 26, 0, 1], [150, 22, 30, 34, -8, 2], [104, -62, 22, 20, 8, 3], [154, -78, 40, 34, 9, 4], [60, -128, 34, 26, 12, 5], [-10, -150, 44, 26, 20, 6], [-82, -120, 40, 40, 33, 7], [196, 46, 44, 56, -6, 8], [135, 110, 36, 40, 2, 9], [150, -170, 50, 40, 40, 10], [30, -240, 60, 36, 36, 11], [-90, -240, 70, 40, 52, 12], [262, -60, 50, 80, 20, 13], [230, -210, 70, 50, 58, 14], [120, -330, 90, 50, 62, 15], [-30, -380, 110, 50, 74, 16], [330, 90, 60, 90, 26, 17], [360, -190, 80, 80, 78, 18]].forEach(a => far(...a));
   [[102, 60, 12, 14, 12, 20], [158, 14, 16, 17, 9, 21], [154, -84, 17, 14, 34, 22], [-6, -152, 17, 11, 38, 23], [232, -214, 26, 22, 98, 24], [266, -50, 18, 26, 72, 25], [40, -246, 20, 14, 66, 26], [130, -334, 30, 22, 112, 27], [66, -130, 12, 10, 27, 28]].forEach(a => far(...a, { colW: 7, layer: 9, batter: .1 }));
-  { const g = new THREE.PlaneGeometry(1600, 1600).rotateX(-PI / 2); B.add('floor', K.ROCK, g, 0xcf8d86, T(0, -52, 0), { id: .02 }); }
+  { const g = new THREE.PlaneGeometry(1600, 1600).rotateX(-PI / 2); B.add('floor', K.SAND, g, 0xcf8d86, T(0, -52, 0), { id: .02 }); }
   // the long bridge and the tower across the canyon
   { const n = 9, w = 13, zc = -96, x0 = 72; for (let i = 0; i < n; i++) { const s = new THREE.Shape(); s.moveTo(-w / 2, -44); s.lineTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, -44); s.lineTo(w / 2 - 1.3, -44); s.lineTo(w / 2 - 1.3, -8); s.absarc(0, -8, w / 2 - 1.3, 0, PI, false); s.lineTo(-w / 2 + 1.3, -44); const g = new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false, curveSegments: 10 }); B.add('far1', K.PLASTER, g, P.wall2, T(x0 + i * w * .97, 6, zc - i * 5.5, .4), { id: .5 }); } }
 
@@ -120,7 +124,7 @@ export function buildWorld(scene) {
   flanged([V(20.5, 9.2, 5.5), V(15.2, 9.2, 5.5), V(15.2, 6.9, 5.5), V(12.0, 6.9, 5.5), V(12.0, 5.2, 4.4)].map(v => v), .3);
   flanged([V(-15.1, .2, 7.6), V(-15.1, 5.6, 7.6), V(-15.1, 5.6, -5.2), V(-15.1, 11.6, -5.2), V(-20, 11.6, -5.2)], .3);
   // way sign
-  B.add('props', K.WOOD, pole(V(3.55, 0, 2.48), V(3.55, 2.9, 2.48), .07), P.wood); B.add('props', K.WOOD, box(1.9, .6, .09, { b: .02 }), P.navy, T(3.9, 2.05, 2.6, -.35)); addDisc(3.55, 2.48, .15, -1, 3); addBox(3.9, 2.6, 1, .15, -.35, 1.9, 2.8); sign(scene, tx.way, 1.75, .55, 3.9 + sin(-.35) * .06, 2.35, 2.6 + cos(-.35) * .06, -.35);
+  B.add('props', K.WOOD, pole(V(3.55, 0, 2.42), V(3.55, 2.9, 2.42), .07), P.wood); B.add('props', K.WOOD, box(1.9, .6, .09, { b: .02 }), P.navy, T(3.9, 2.05, 2.6, -.35)); addDisc(3.55, 2.48, .15, -1, 3); addBox(3.9, 2.6, 1, .15, -.35, 1.9, 2.8); sign(scene, tx.way, 1.75, .55, 3.9 + sin(-.35) * .06, 2.35, 2.6 + cos(-.35) * .06, -.35);
 
   // ---- pool with its pipe ----
   { const x = -5.2, z = -8.4, r = 3.1; U.uPool.value.set(x, z, r, .42); B.add('town', K.PLASTER, lathe([[r + .55, 0], [r + .55, .5], [r + .5, .56], [r + .05, .56], [r, .5], [r, .1]], 8, { from: PI / 8 }), P.wall3, T(x, 0, z)); B.add('town', K.PLASTER, lathe([[r + .57, .30], [r + .6, .32], [r + .6, .44], [r + .57, .46]], 8, { from: PI / 8 }), P.navy, T(x, 0, z)); B.add('pool', K.WATER, new THREE.CircleGeometry(r + .02, 8, PI / 8).rotateX(-PI / 2), 0xffffff, T(x, .42, z)); addDisc(x, z, r + .5, -1, .6);

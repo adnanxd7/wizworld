@@ -4,9 +4,9 @@ import { U, NOISE, SKY } from './look.js';
 
 // cap: the longest side of the picture in real pixels. skip: the sun's view and the mirror are redrawn every second frame.
 export const LEVELS = [
-  { name: 'Light', cap: 1280, shadow: 1536, taps: 4, ao: false, vol: 0, mirror: 0, bloom: 3, skip: 1 },
-  { name: 'Medium', cap: 1700, shadow: 2048, taps: 8, ao: true, vol: 8, mirror: 256, bloom: 4, skip: 1 },
-  { name: 'Full', cap: 2300, shadow: 2048, taps: 18, ao: true, vol: 20, mirror: 512, bloom: 5, skip: 0 },
+  { name: 'Light', cap: 1280, shadow: 2048, taps: 4, ao: false, vol: 0, mirror: 0, bloom: 3, skip: 1 },
+  { name: 'Medium', cap: 1920, shadow: 3072, taps: 4, ao: false, vol: 0, mirror: 256, bloom: 4, skip: 1 },
+  { name: 'Full', cap: 2560, shadow: 4096, taps: 4, ao: false, vol: 0, mirror: 512, bloom: 4, skip: 0 },
 ];
 
 const VS = `out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -48,20 +48,20 @@ void main(){
   vec4 c=texture(tCol,vUv);float d=texture(tDepth,vUv).r;float z=lin(d);vec3 P=vpos(vUv,z);vec3 dir=normalize((uInvView*vec4(vpos(vUv,1.),0.)).xyz);
   bool bg=d>=1.;vec3 col=bg?sky(dir,uTime):c.rgb;
   if(uAoOn>.5&&!bg){float a=texture(tAo,vUv).r;a=smoothstep(.25,.95,a);col*=mix(uShade*.92,vec3(1.),mix(1.,a,.8));}
-  // ink: compare each point with four neighbours, by surface, by facing and by thing
-  vec3 N=vnor(vUv);float id=texture(tNorm,vUv).b,e=0.,near=z;vec2 r=uPx*uPen;float ink=bg?1.:c.a;
-  for(int i=0;i<4;i++){vec2 s=vec2(i<2?-1.:1.,(i&1)==0?-1.:1.)*.7071;vec2 q=vUv+s*r;float dq=texture(tDepth,q).r,zq=lin(dq);float k=0.;
-    if((dq>=1.)!=bg)k=1.;else if(!bg){vec3 Q=vpos(q,zq);float pl=abs(dot(N,Q-P));float slack=1.+3.*(1.-abs(dot(N,normalize(P))));
-      k=smoothstep(.012,.03,pl/z/slack*1.);k=max(k,smoothstep(.12,.36,1.-dot(N,vnor(q))));k=max(k,step(.012,abs(texture(tNorm,q).b-id))*smoothstep(130.,90.,min(z,zq)));}
+  // ink: one thin line wherever the surface, the facing, the thing, the shadow or the colour band changes.
+  // Only two neighbours are looked at, so a line is exactly one pen width and never double.
+  vec4 g0=texture(tNorm,vUv);vec3 N=vnor(vUv);float e=0.,near=z;vec2 r=uPx*uPen;float ink=bg?1.:c.a;
+  for(int i=0;i<2;i++){vec2 q=vUv+(i==0?vec2(1,0):vec2(0,1))*r;float dq=texture(tDepth,q).r,zq=lin(dq);float k=0.;
+    if((dq>=1.)!=bg)k=1.;else if(!bg){vec4 g1=texture(tNorm,q);vec3 Q=vpos(q,zq);float pl=abs(dot(N,Q-P));float slack=1.+3.*(1.-abs(dot(N,normalize(P))));
+      k=smoothstep(.010,.02,pl/z/slack);k=max(k,smoothstep(.16,.34,1.-dot(N,vnor(q))));k=max(k,step(.012,abs(g1.b-g0.b)));k=max(k,.8*step(.04,abs(g1.a-g0.a)));}
     float iq=dq>=1.?1.:texture(tCol,q).a;k*=(dq>=1.||bg)?max(ink*step(d,.99999),iq*step(dq,.99999)):min(ink,iq);
-    near=min(near,zq);e+=k;}
-  e=clamp(e*.5,0.,1.);
+    near=min(near,zq);e=max(e,k);}
   float wd=min(z,near);vec3 wp=(uInvView*vec4(bg?dir*0.:P,1.)).xyz;
-  vec3 inkc=vec3(.085,.05,.085);col=mix(col,mix(inkc,uFog*.55,smoothstep(20.,190.,wd)),e*mix(.95,.5,smoothstep(60.,300.,wd)));
-  // height and distance fog in soft flat steps
+  vec3 inkc=vec3(.16,.09,.11);col=mix(col,mix(inkc,uFog*.52,smoothstep(20.,220.,wd)),e*mix(.92,.6,smoothstep(60.,360.,wd)));
+  // distance washes everything into one pale tint
   float fd=bg?(near<1000.?near:1e4):z;
-  if(!bg||e>.01&&near<1000.){float hy=bg?-8.:wp.y;float f=1.-exp(-max(fd-40.,0.)*.0043);f=max(f,smoothstep(-6.,-46.,hy)*.72*smoothstep(10.,70.,fd));f=mix(f,floor(f*9.+.5)/9.,.55*smoothstep(60.,140.,fd));
-    vec3 fc=mix(uFog,uFogFar,smoothstep(120.,520.,fd));if(!bg)col=mix(col,fc,clamp(f,0.,.93));}
+  if(!bg){float f=1.-exp(-max(fd-34.,0.)*.0062);f=max(f,smoothstep(-6.,-46.,wp.y)*.72*smoothstep(10.,70.,fd));
+    vec3 fc=mix(uFog,uFogFar,smoothstep(90.,420.,fd));col=mix(col,fc,clamp(f,0.,.86));}
   if(uVolOn>.5)col+=texture(tVol,vUv).r*uSun*vec3(1.,.86,.66);
   o=vec4(col,1.);}`;
 
@@ -128,16 +128,16 @@ export class Picture {
       U.uReflectMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(M.projectionMatrix).multiply(M.matrixWorldInverse);
       U.uPass.value = 2; U.uClipY.value = y + .02; r.setRenderTarget(this.mir); r.clear(); r.render(scene, M); U.uClipY.value = -9999; U.uReflect.value = this.mir.texture;
     }
-    U.uPenW.value = Math.max(.7, Math.min(this.w, this.h * 1.4) / 1000 * 1.05); U.uPass.value = 0; r.setRenderTarget(this.g); r.clear(); r.render(scene, cam); this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
+    U.uPenW.value = Math.max(.8, Math.min(this.w, this.h) / 1080); U.uPass.value = 0; r.setRenderTarget(this.g); r.clear(); r.render(scene, cam); this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
     V.tDepth.value = this.g.depthTexture; V.tNorm.value = this.g.textures[1]; V.uInvProj.value.copy(cam.projectionMatrixInverse); V.uInvView.value.copy(cam.matrixWorld); V.uNF.value.set(cam.near, cam.far);
     const { w, h } = this, half = new THREE.Vector2(2 / w, 2 / h);
     if (q.ao) { this.mAo.uniforms.uPx.value.copy(half); this.full(this.mAo, this.ao); this.mBlur.uniforms.uPx.value.copy(half); this.mBlur.uniforms.tIn.value = this.ao.texture; this.full(this.mBlur, this.ao2); }
     const C = this.mComp.uniforms; C.uAoOn.value = q.ao ? 1 : 0; C.tAo.value = q.ao ? this.ao2.texture : this.black;
     if (q.vol) { this.mVol.uniforms.uSteps.value = q.vol; this.full(this.mVol, this.vol); this.mBlur.uniforms.uPx.value.copy(half); this.mBlur.uniforms.tIn.value = this.vol.texture; this.full(this.mBlur, this.vol2); }
-    C.uVolOn.value = q.vol ? 1 : 0; C.tVol.value = q.vol ? this.vol2.texture : this.black; C.tCol.value = this.g.textures[0]; C.uPx.value.set(1 / w, 1 / h); const px = Math.min(w, h * 1.4) / 1000; C.uPen.value = Math.max(.72, px * .95); this.full(this.mComp, this.comp);
+    C.uVolOn.value = q.vol ? 1 : 0; C.tVol.value = q.vol ? this.vol2.texture : this.black; C.tCol.value = this.g.textures[0]; C.uPx.value.set(1 / w, 1 / h); C.uPen.value = Math.max(1, Math.min(w, h) / 1080); this.full(this.mComp, this.comp);
     if (front) { front.userData.depth.value = this.g.depthTexture; front.userData.res.value.set(w, h); front.userData.nf.value.set(cam.near, cam.far); r.render(front, cam); }
     // bloom
-    const D = this.mDown.uniforms; let src = this.comp; this.bl.forEach((t, i) => { D.tIn.value = src.texture; D.uPx.value.set(.5 / src.width, .5 / src.height); D.uCut.value = i ? 0 : .98; this.full(this.mDown, t); src = t; });
+    const D = this.mDown.uniforms; let src = this.comp; this.bl.forEach((t, i) => { D.tIn.value = src.texture; D.uPx.value.set(.5 / src.width, .5 / src.height); D.uCut.value = i ? 0 : 1.02; this.full(this.mDown, t); src = t; });
     for (let i = this.bl.length - 1; i > 0; i--) { const a = this.bl[i]; this.mUp.uniforms.tIn.value = a.texture; this.mUp.uniforms.uPx.value.set(1 / a.width, 1 / a.height); this.full(this.mUp, this.bl[i - 1]); }
     const F = this.mLast.uniforms; F.tIn.value = this.comp.texture; F.tBloom.value = this.bl[0].texture; F.uPx.value.set(1 / w, 1 / h); F.uFade.value = fade; this.full(this.mLast, null);
   }

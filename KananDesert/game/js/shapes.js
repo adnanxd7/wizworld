@@ -66,34 +66,28 @@ export function pole(a, b, r = .05, r2 = r) { const d = V().subVectors(b, a), L 
 /** A sheet of cloth from f(u,v) -> point. */
 export function sheet(f, nu = 10, nv = 8, su = 3, sv = 2) { const g = new THREE.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const q = f(u.getX(i), u.getY(i)); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * su, u.getY(i) * sv); return g; }
 
-/** Sandstone: stacked blocky layers around a closed outline, with upright cracks and ledges. Returns geometry (uv in metres). */
-export function cliff(outline, y0, y1, seed, { batter = .10, rough = 1, colW = 4.2, layer = 3.2, cap = .25, a = 0xd98a72, b = 0xe0997c, top = 0xe8a581 } = {}) {
-  const R = rng(seed), crv = new THREE.CatmullRomCurve3(outline.map(([x, z]) => V(x, 0, z)), true, 'centripetal'), len = crv.getLength();
-  let area = 0; for (let i = 0; i < outline.length; i++) { const p = outline[i], q = outline[(i + 1) % outline.length]; area += p[0] * q[1] - q[0] * p[1]; } const sg = area > 0 ? 1 : -1;
-  const out = t => { const d = crv.getTangentAt(t); return [d.z * sg, -d.x * sg]; };
-  const P = [], N = [], UV = [], CC = [], tri = (vs, n, uv, c) => { for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...vs[i]); N.push(...n); UV.push(...uv[i]); CC.push(c.r, c.g, c.b); } };
-  let y = y0, cols = null, left = 0; const A = col(a), B = col(b), TT = col(top), H = y1 - y0; let li = 0;
-  while (y < y1 - .05) {
-    let h = layer * (.45 + R() * 1.25); if (y1 - y - h < layer * .5) h = y1 - y; const last = y + h >= y1 - .05;
-    if (left <= 0) { cols = []; let s = R() * colW; const n = Math.max(5, Math.round(len / colW)); const w = []; let sum = 0; for (let i = 0; i < n; i++) { const q = .5 + R() * 1.1; w.push(q); sum += q; } let t = s / len; for (let i = 0; i < n; i++) { const dt = w[i] / sum; cols.push({ t0: t, t1: t + dt, o: (R() - .5) * 1.7 * rough }); t += dt; } left = 1 + (R() * 3 | 0); } left--;
-    const lo = (R() - .45) * 1.1 * rough + (last ? .35 * rough : 0), inB = -batter * (y - y0), inT = -batter * (y + h - y0) - .12, bev = R() < .55 ? .05 : Math.min(.34, h * .2) * (.5 + R() * .8);
-    const ring = []; // [x,z,nx,nz,u]
-    for (const c of cols) { const w = (c.t1 - c.t0) * len, g = Math.min(.16, w * .08), k = Math.min(.42, w * .18), jo = c.o + (R() - .5) * .35 * rough; const put = (s, o) => { const t = ((c.t0 + s / len) % 1 + 1) % 1, p = crv.getPointAt(t), n = out(t); ring.push([p.x + n[0] * (o + lo), p.z + n[1] * (o + lo), n[0], n[1], (c.t0 * len + s)]); }; const nd = (.25 + R() * .5) * rough, cl = R() < .35, cr = R() < .35; put(g, jo - nd); put(cl ? k * 1.6 : g + .05, jo); const sg2 = Math.floor(w / 3.4); for (let q = 1; q <= sg2; q++) put(k + (w - 2 * k) * q / (sg2 + 1), jo + (R() - .5) * .55 * rough); put(cr ? w - k * 1.6 : w - g - .05, jo + (R() - .5) * .3 * rough); put(w - g, jo - nd); }
-    const tone = A.clone().lerp(B, R()); const m = ring.length, at = (r, o) => [r[0] + r[2] * o, r[1] + r[3] * o];
-    for (let i = 0; i < m; i++) {
-      const p = sg > 0 ? ring[(i + 1) % m] : ring[i], q = sg > 0 ? ring[i] : ring[(i + 1) % m]; let ua = p[4], ub = q[4]; if (Math.abs(ub - ua) > len / 2) ub = ua + (sg > 0 ? -.3 : .3);
-      const b0 = at(p, inB), b1 = at(q, inB), t0 = at(p, inT), t1 = at(q, inT), c0 = at(p, inT - bev), c1 = at(q, inT - bev), yt = y + h - bev;
-      const f = (v0, v1, v2, v3, y0_, y1_) => { const e = V(v1[0] - v0[0], 0, v1[1] - v0[1]), g = V(v3[0] - v0[0], v3[1 + 1] - v0[2], 0); };
-      const nrm = (a0, a1, yA, d0, yD) => { const e = V(a1[0] - a0[0], 0, a1[1] - a0[1]), g = V(d0[0] - a0[0], yD - yA, d0[1] - a0[1]); return e.cross(g).normalize().toArray(); };
-      tri([[b0[0], y, b0[1]], [b1[0], y, b1[1]], [t1[0], yt, t1[1]], [t0[0], yt, t0[1]]], nrm(b0, b1, y, t0, yt), [[ua, y], [ub, y], [ub, yt], [ua, yt]], tone);
-      tri([[t0[0], yt, t0[1]], [t1[0], yt, t1[1]], [c1[0], y + h, c1[1]], [c0[0], y + h, c0[1]]], nrm(t0, t1, yt, c0, y + h), [[ua, yt], [ub, yt], [ub, y + h], [ua, y + h]], tone);
-    }
-    // ledge or top
-    const loop = ring.map(r => { const c = at(r, inT - bev); return new THREE.Vector2(c[0], c[1]); }); if (THREE.ShapeUtils.isClockWise(loop)) loop.reverse(); const cc = last ? TT : tone;
-    for (const f of THREE.ShapeUtils.triangulateShape(loop, [])) for (const i of [f[0], f[2], f[1]]) { P.push(loop[i].x, y + h, loop[i].y); N.push(0, 1, 0); UV.push(loop[i].x, loop[i].y); CC.push(cc.r, cc.g, cc.b); }
-    y += h; li++;
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(CC, 3)); return g;
+/** Sandstone worn smooth by wind: a rounded hill or tower around a closed outline, swelling and narrowing in layers.
+ *  uv.x carries the height of one colour band in metres. `under` closes the lower side, for bridges of rock. */
+export function cliff(outline, y0, y1, seed, { batter = .10, rough = 1, layer = 3.2, band = layer * .62, round = .26, steps = 3, plain = false, under = false, a = 0xd98a72, b = 0xe0997c } = {}) {
+  const R = rng(seed), so = R() * 90, crv = new THREE.CatmullRomCurve3(outline.map(([x, z]) => V(x, 0, z)), true, 'centripetal'), len = crv.getLength();
+  let cx = 0, cz = 0, area = 0; for (let i = 0; i < outline.length; i++) { const p = outline[i], q = outline[(i + 1) % outline.length]; cx += p[0] / outline.length; cz += p[1] / outline.length; area += p[0] * q[1] - q[0] * p[1]; }
+  const n = Math.round(Math.min(72, Math.max(18, len / (layer * .32)))), H = y1 - y0, ring = []; let rm = 1e9;
+  for (let i = 0; i < n; i++) { const p = crv.getPointAt(area > 0 ? 1 - i / n : i / n), dx = p.x - cx, dz = p.z - cz, l = Math.hypot(dx, dz); rm = Math.min(rm, l); ring.push([dx / l, dz / l, l]); }
+  const rc = Math.min(H * round, rm * .7), rows = [], m = Math.max(3, Math.round(Math.min(26, (H - rc) / (layer * .34)))), slope = Math.min(batter * H, rm * .5) / H;
+  if (under) rows.push([y0 + rc * .4, rm], [y0 + rc * .15, rc * .8], [y0 + rc * .2, rc * .3]);
+  for (let j = 0; j <= m; j++) rows.push([y0 + (under ? rc * .5 : 0) + (H - rc - (under ? rc * .5 : 0)) * j / m, 0]);
+  for (let j = 1; j <= 6; j++) { const t = j / 6 * Math.PI / 2; rows.push([y1 - rc + rc * Math.sin(t) * .92, rc * (1 - Math.cos(t))]); }
+  rows.push([y1 - rc * .03, rc + (rm - rc) * .5], [y1, 1e9]); if (under) rows.unshift([y0 + rc * .4, 1e9]);
+  const P = [], I = []; for (const [y, ins] of rows) for (let i = 0; i < n; i++) {
+    const [ux, uz, l] = ring[i], wx = cx + ux * l, wz = cz + uz * l, h = y - y0;
+    const wave = (noise(y / layer + so, 3.3) - .5) * layer * .34 * rough + (noise(wx / layer * .22 + so, wz / layer * .22 + y / layer * .16) - .5) * layer * .8 * rough + (noise(y / layer * 2.7 + so, wx / layer * .3) - .5) * layer * .10 * rough;
+    const lob = noise(ux * 2.6 + so, uz * 2.6 + 7), gully = (Math.abs(noise(ux * 5 + so, uz * 5 + y / layer * .05) - .5) - .22) * rm * .22 * rough, k = h / H * steps + lob * .8, st = Math.floor(k) + smooth(.62, .98, k % 1) - lob * .8; // ledges, and dry gullies down the side
+    const r = Math.max(0, (l - slope * H * lerp(h / H, st / steps, .75) + Math.max(gully, -rm * .06) + Math.min(wave, layer * .25)) * (1 - Math.min(1, ins / Math.max(rm, .01)))); P.push(cx + ux * r, y, cz + uz * r); }
+  for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n, A = j * n + i, B2 = j * n + k, C2 = A + n, D2 = B2 + n; I.push(A, B2, D2, A, D2, C2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+  const tone = col(a).lerp(col(b), R()), N = P.length / 3, C = new Float32Array(N * 3), U2 = new Float32Array(N * 2); for (let i = 0; i < N; i++) { C.set([tone.r, tone.g, tone.b], i * 3); U2[i * 2] = band; U2[i * 2 + 1] = plain ? 1 : 0; }
+  const nn = g.attributes.normal; for (let i = 0; i < n; i++) nn.setXYZ(N - n + i, 0, 1, 0);
+  g.setAttribute('aCol', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U2, 2)); if (!plain) return g; const f = g.toNonIndexed(); f.computeVertexNormals(); return f;
 }
 export function blob(cx, cz, rx, rz, seed, n = 9, j = .22, rot = 0) { const R = rng(seed); return Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, k = 1 - j + R() * j * 2, x = Math.cos(a) * rx * k, z = Math.sin(a) * rz * k; return [cx + x * Math.cos(rot) - z * Math.sin(rot), cz + x * Math.sin(rot) + z * Math.cos(rot)]; }); }
 

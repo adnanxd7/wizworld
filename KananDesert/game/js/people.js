@@ -65,6 +65,11 @@ export function person(o = {}) {
   add('boots', o.boots, ['shinL', 'footL', 'shinR', 'footR'], (x, y, z) => { const X = abs(x) - .092; let d = cap(X, y, z, [0, .2, -.005], [0, .07, -.01], .043, .046); d = smin(d, ell(X, y - .045, z - .045, .046, .05, .105), .035); return max(d, .004 - y); }, [-.17, -.01, -.09], [.17, .27, .18], .0135);
   add('soles', 0x3b2a2c, ['footL', 'footR'], (x, y, z) => max(ell(abs(x) - .092, y - .03, z - .04, .051, .05, .116), y - .024, .0 - y), [-.17, -.01, -.1], [.17, .04, .18], .011, .3);
   if (o.shawl) add('shawl', o.shawl, ['chest', 'armL', 'armR', 'spine'], (x, y, z) => { let d = ell(x, y - 1.225, z, .215, .085, .135); d = max(d, -(ell(x, y - 1.31, z - .02, .07, .09, .07))); return smin(d, cap(x, y, z, [.05, 1.2, .11], [.07, .92, .125], .035, .045), .03); }, [-.25, .85, -.17], [.25, 1.33, .2], .0155, .52);
+  // a short travelling cape over the shoulders, open at the front
+  if (o.cape) add('cape', o.cape, ['chest', 'spine'], (x, y, z) => {
+    const t = max(0, (1.27 - y) / .46), rx = .085 + .165 * sqrt(min(1, t * 2.2)) + .055 * t, rz = .075 + .085 * sqrt(min(1, t * 2.2)) + .075 * t, a = Math.atan2(x, -z), fold = 1 + .05 * t * sin(a * 7);
+    const e = (hypot(x / (rx * fold), (z + .012) / (rz * fold)) - 1) * rz; return max(e, y - 1.30, .80 + .05 * abs(sin(a * 1.5 + .4)) - y, z - .015 - max(0, y - 1.16) * 1.4); }, [-.36, .74, -.30], [.36, 1.34, .2], .0135, .58);
+  if (o.cape) add('collar', o.cape, ['chest'], (x, y, z) => { const q = hypot(x / .088, (z - .004) / .092) - 1, d = hypot(q * .09, y - 1.285 + z * .12); return d - .026; }, [-.15, 1.22, -.15], [.15, 1.35, .16], .0125, .58);
   if (o.bag) {
     add('bag', o.bag, ['bag'], (x, y, z) => { const a = x - .185, b = z + .075; return rbox(a * .82 - b * .57 * 0 - 0, y - .775, b, .062, .108, .118, .026); }, [.08, .64, -.23], [.30, .91, .08], .0125, .42);
     add('flap', col(o.bag).multiplyScalar(1.07), ['bag'], (x, y, z) => { const a = x - .188, b = z + .075; return max(rbox(a, y - .79, b, .079, .108, .126, .03), .775 - y - .02 * cos(b * 18)); }, [.08, .73, -.23], [.30, .92, .08], .0125, .46);
@@ -75,7 +80,7 @@ export function person(o = {}) {
   for (const p of parts) {
     const key = p.key + o.detail; let m = sculpts.get(key); if (!m) sculpts.set(key, m = sculpt(p.f, p.lo, p.hi, p.c > .011 ? p.c * o.detail : p.c)); const base = P.length / 3, id = p.id ?? (.05 + (parts.indexOf(p) * .137) % .8);
     for (let i = 0; i < m.P.length; i += 3) {
-      const v = [m.P[i], m.P[i + 1], m.P[i + 2]]; P.push(...v); N.push(m.N[i], m.N[i + 1], m.N[i + 2]); C.push(p.color.r, p.color.g, p.color.b); X.push(id, 0);
+      const v = [m.P[i], m.P[i + 1], m.P[i + 2]]; P.push(...v); N.push(m.N[i], m.N[i + 1], m.N[i + 2]); C.push(p.color.r, p.color.g, p.color.b); X.push(id, p.key === 'cape' ? max(0, 1.12 - v[1]) * .09 : 0);
       let w = p.bones.map(b => [names.indexOf(b), 1 / (seg(v, b) + .012) ** 5]); if (v[0] > .03) w = w.map(([b, k]) => [b, names[b].endsWith('R') ? k * .001 : k]); if (v[0] < -.03) w = w.map(([b, k]) => [b, names[b].endsWith('L') ? k * .001 : k]); w.sort((a, b) => b[1] - a[1]); w = w.slice(0, 4); const s = w.reduce((a, b) => a + b[1], 0); for (let k = 0; k < 4; k++) { SI.push(w[k] ? w[k][0] : 0); SW.push(w[k] ? w[k][1] / s : 0); }
     }
     for (const q of m.I) I.push(base + q);
@@ -83,7 +88,7 @@ export function person(o = {}) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aX', new THREE.Float32BufferAttribute(X, 2)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); g.setIndex(I);
   const bones = {}, list = names.map(n => { const b = new THREE.Bone(); b.name = n; bones[n] = b; const [p, x, y, z] = J[n]; if (p) { b.position.set(x - J[p][1], y - J[p][2], z - J[p][3]); bones[p].add(b); } else b.position.set(x, y, z); return b; });
   const mesh = new THREE.SkinnedMesh(g, mat(KIND.SKIN)); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(list)); mesh.frustumCulled = false;
-  mesh.userData.tris = I.length / 3; const root = new THREE.Group(); root.add(mesh); root.scale.setScalar(o.height); return new Actor(root, bones, mesh);
+  mesh.userData.tris = I.length / 3; const root = new THREE.Group(); root.add(mesh); root.scale.set(o.height * .9, o.height * 1.08, o.height * .9); bones.head.scale.set(.9, .82, .9); return new Actor(root, bones, mesh);
 }
 
 class Actor {
