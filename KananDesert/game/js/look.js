@@ -26,7 +26,7 @@ export const U = {
   uSunDir: { value: new THREE.Vector3(-.6, .75, .45).normalize() }, uSun: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uRim: { value: new THREE.Color() },
   uSkyTop: { value: new THREE.Color() }, uSkyLow: { value: new THREE.Color() }, uCloud: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uFogFar: { value: new THREE.Color() },
   uStars: { value: 0 }, uLamp: { value: 0 }, uLampCol: { value: new THREE.Color(1, .72, .34) }, uLights: { value: lights },
-  uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowTexel: { value: 1 / 2048 }, uShadowSize: { value: 120 }, uTaps: { value: 14 }, uPenW: { value: 1 },
+  uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowTexel: { value: 1 / 2048 }, uShadowSize: { value: 140 }, uTaps: { value: 14 }, uPenW: { value: 1 }, uPix: { value: .001 },
   uReflect: { value: null }, uReflectMat: { value: new THREE.Matrix4() }, uReflectOn: { value: 0 }, uFlow: { value: flowMap() }, uPool: { value: new THREE.Vector4(0, 0, 3, 0) },
 };
 
@@ -87,18 +87,20 @@ uniform vec4 uLights[${MAX_LIGHTS}];uniform sampler2D uShadowMap,uReflect,uFlow;
 uniform sampler2D map;
 ${NOISE}${SKY}
 // One drawn line where d crosses 0. It keeps a steady width on screen, like a pen, and fades when lines would crowd.
-uniform float uPenW;
+uniform float uPenW,uPix;
+// The size of one screen pixel on level ground, worked out from distance and angle. Steadier than fwidth, so lines on the floor do not blink.
+vec2 foot(vec3 V,float dist){vec2 h=normalize(V.xz+1e-4);return dist*uPix*(abs(vec2(h.y,h.x))+abs(h)/max(abs(V.y),.05));}
 float pen(float d,float fw,float w){float k=w*uPenW;return (1.-smoothstep(max(k*.5-.35,0.)*fw,(k*.5+.55)*fw,abs(d)))*min(1.,k*1.1)*smoothstep(.16,.05,fw);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 // Shadows: one flat tone with one clean edge, like a brush shape. The map is smoothed first, so the edge has no steps.
 float shadow(vec3 w,vec3 n){
-  float nl=dot(n,uSunDir);vec4 q=uShadowMat*vec4(w+n*(.06+.16*(1.-clamp(nl,0.,1.))),1.);vec3 p=q.xyz/q.w*.5+.5;
-  vec2 e=min(p.xy,1.-p.xy);if(min(e.x,e.y)<.004||p.z>1.)return 1.;p.z-=.0005;
+  float nl=dot(n,uSunDir);vec4 q=uShadowMat*vec4(w+n*uShadowTexel*uShadowSize*(1.9+2.6*(1.-clamp(nl,0.,1.))),1.);vec3 p=q.xyz/q.w*.5+.5;
+  vec2 e=min(p.xy,1.-p.xy);if(min(e.x,e.y)<.004||p.z>1.)return 1.;p.z-=.0002;
   vec2 t=p.xy/uShadowTexel-.5,f=fract(t);t=floor(t);float s=0.,k=0.;
   for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){vec2 o=vec2(x,y),g=max(vec2(0),1.9-abs(o-f));float a=g.x*g.y;s+=a*step(p.z,texture(uShadowMap,(t+o+.5)*uShadowTexel).r);k+=a;}
   return step(.5,s/k);}
 // Small pebbles, drawn as thin rings close by and as dots further away.
-float pebbles(vec2 p,float cell,float many,float r0){vec2 c=p/cell,id=floor(c),r=h22(id+3.);float dt=length((fract(c)-.2-r*.6)*vec2(1.,1.25+r.x*.5)*cell),R=r0*(.45+r.y),fw=fwidth(p.x)+fwidth(p.y);fw=max(fw*.6,1e-4);
+float pebbles(vec2 p,float cell,float many,float r0,vec2 ft){vec2 c=p/cell,id=floor(c),r=h22(id+3.);float dt=length((fract(c)-.2-r*.6)*vec2(1.,1.25+r.x*.5)*cell),R=r0*(.45+r.y),fw=max((ft.x+ft.y)*.6,1e-4);
   float ring=1.-smoothstep(fw*.4,fw*1.1,abs(dt-R)),dot_=1.-smoothstep(max(R,fw*.5),max(R,fw*.5)+fw*.6,dt);return step(h21(id+7.),many)*mix(ring,dot_,smoothstep(.28,.5,fw/R))*smoothstep(.40,.22,fw);}
 float caustic(vec2 p,float t){mat2 m=mat2(1.6,1.2,-1.2,1.6);float c=1.;p*=.9;for(int i=0;i<3;i++){p=m*p*.72+vec2(sin(p.y*1.7+t),cos(p.x*1.6-t*1.1))*.55;c=min(c,abs(length(fract(p)-.5)-.33));}return smoothstep(.10,.01,c);}
 void main(){
@@ -125,10 +127,10 @@ void main(){
       float r=floor(v),k=h11(r+vId*90.),fv=fract(v),cut_=.28+.5*h11(r+5.),b=step(cut_+(vn(q*.55+r*7.3)-.5)*1.1,fv),t=h11(r*2.+b+31.*vId);
       vec3 pale=mix(alb,vec3(.95,.76,.66),.62),deep=alb*vec3(.88,.76,.80);vec3 cc=t<.20?pale:(t>.66?deep:alb);if(b>.5&&k>.4)cc=alb;if(vUv.y>.5){cc=alb;}
       float far_=smoothstep(.16,.34,fw);alb=mix(cc,alb,far_);region=far_<.5&&vUv.y<.5?mod(r*2.+b,4.)*.1:0.;
-      vec2 sp=abs(n.y)>.72?vW.xz:vec2(abs(n.x)>abs(n.z)?vW.z:vW.x,vW.y);ln=pebbles(sp,.55*bs+.4,.34,.05+.018*bs);}
+      vec2 sp=abs(n.y)>.72?vW.xz:vec2(abs(n.x)>abs(n.z)?vW.z:vW.x,vW.y);ln=pebbles(sp,.55*bs+.4,.34,.05+.018*bs,vec2(dist*uPix*1.3));}
   #elif KIND==2
     // sand: one flat colour with a few pebbles
-    {float slope=step(n.y,.66);alb=mix(alb,vec3(.80,.47,.43),slope);region=slope*.1;ln=max(pebbles(vW.xz,1.7,.55,.075),pebbles(vW.xz+31.,4.3,.5,.15));}
+    {float slope=step(n.y,.66);alb=mix(alb,vec3(.80,.47,.43),slope);region=slope*.1;vec2 ft=foot(V,dist);ln=max(pebbles(vW.xz,1.7,.55,.075,ft),pebbles(vW.xz+31.,4.3,.5,.15,ft));}
   #elif KIND==3
     // plaster: flat, with a few hairline cracks and holes
     vec2 p=abs(n.y)>.7?vW.xz:vUv;vec2 fp=abs(n.y)>.7?dw.xz:du;
@@ -138,7 +140,7 @@ void main(){
   #elif KIND==4
     // flagstones: thin joints on one flat tone
     vec2 p=vW.xz;float wob=(vn(p*.6)-.5)*.16;float v=p.y*.62+wob,r=floor(v),w0=.36+.2*h11(r);float u=p.x*w0+h11(r+9.)*7.+wob,c=floor(u);float t=h21(vec2(c,r));
-    alb*=t>.86?.955:1.;
+    alb*=t>.86?.955:1.;if(abs(n.y)>.7)dw.xz=foot(V,dist);
     ln=max(.9*pen(fract(v)-.03,dw.z*.7+dw.x*.05,.8)*step(.18,vn(vec2(p.x*.4,r*3.))),.9*pen(fract(u)-.03,dw.x*w0+dw.z*.05,.8)*step(.14,t));ln*=smoothstep(60.,24.,dist);
   #elif KIND==5
     vec2 p=vUv;float v=p.y*3.2,r=floor(v);ln=.6*pen(fract(v)-.5,du.y*3.2,.7)*step(.45,vn(vec2(p.x*.9+vId*20.,r*3.)));
@@ -155,6 +157,11 @@ void main(){
     emi=vC*uLamp*1.6;alb=mix(vec3(.30,.27,.40),vC,uLamp);ink=.8;
   #endif
   if(vId>.995)ink=0.;
+  #if KIND==7
+  ink*=smoothstep(46.,16.,dist);
+  #elif KIND==13
+  ink=0.;
+  #endif
   #if KIND==9
   {
     // water: flow map moves the ripples, caustics on the pool floor, planar reflection on top, Fresnel between them
@@ -200,6 +207,8 @@ export const TIMES = {
 const names = [['uSun', 'sun'], ['uShade', 'shade'], ['uRim', 'rim'], ['uSkyTop', 'top'], ['uSkyLow', 'low'], ['uCloud', 'cloud'], ['uFog', 'fog'], ['uFogFar', 'far']];
 export function setTime(a, b = a, k = 0) {
   const A = TIMES[a], B = TIMES[b]; for (const [u, p] of names) U[u].value.copy(A[p]).lerp(B[p], k);
-  U.uStars.value = A.stars + (B.stars - A.stars) * k; U.uLamp.value = A.lamp + (B.lamp - A.lamp) * k; U.uSunDir.value.copy(A.dir).lerp(B.dir, k).normalize();
+  U.uStars.value = A.stars + (B.stars - A.stars) * k; U.uLamp.value = A.lamp + (B.lamp - A.lamp) * k; U.uSunDir.value.copy(k < .5 ? A.dir : B.dir);
+  // The sun never swings: hard shadow edges would crawl over the walls. Sunlight softens into shade, the shadows change places unseen, and it comes back.
+  if (a !== b) U.uSun.value.lerp(U.uShade.value, 1 - Math.min(1, Math.abs(k - .5) * 3.2) ** 1.5);
 }
 setTime('day');

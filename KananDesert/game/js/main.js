@@ -12,7 +12,7 @@ const $ = i => document.getElementById(i), show = (e, v = true) => { e.hidden = 
 const params = window.__test || {}; // set by the test tool only
 const bar = async (k, t) => { $('bar').firstChild.style.width = k * 100 + '%'; $('loadText').textContent = t; await frame(); };
 
-const canvas = $('view'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1, .08, 1400);
+const canvas = $('view'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1, .14, 1400);
 let pic, world, me, kan, dust, people = {}, papers = [], beacon, heldLetter;
 const st = { step: 'start', letter: 0, first: 0, tries: 0, got: {}, tests: 0, tod: ['day', 'day', 0], started: false, busy: true };
 const pl = { p: V(-1, 0, 88), v: 0, yaw: Math.PI, vel: V(), idle: 0 };
@@ -235,7 +235,7 @@ function sim(dt) {
 }
 // remembers where the player is, for the next visit
 let keepT = 0; function keep(dt) { if (!st.started || st.pause || (keepT += dt) < 3) return; keepT = 0; try { st.step === 'start' ? 0 : localStorage.setItem('kd-save', JSON.stringify({ step: st.step, letter: st.letter, first: st.first, x: pl.p.x, z: pl.p.z, tod: todRun ? [todRun.b, todRun.b, 0] : st.tod })); } catch { } }
-function draw() { pic.resize(innerWidth, innerHeight); const f = V(Math.sin(eye.yaw), 0, Math.cos(eye.yaw)); const c = eye.film ? cam.position.clone().addScaledVector(cam.getWorldDirection(V()), 36) : pl.p.clone().addScaledVector(f, 24); pic.render(scene, cam, c, dust.scene); }
+function draw() { pic.resize(innerWidth, innerHeight); pic.render(scene, cam, V(6, pl.p.y, pl.p.z - 14), dust.scene); } // shadows follow the player's place, never the camera, so turning around cannot switch far shadows on and off
 const onStep = run => { if (!st.started) return; const sand = pl.p.z > 34.3; S.step(run, sand); if (sand) dust.puff(pl.p, run); };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); $('loadText').textContent = 'The graphics stopped. Please reload the page.'; show($('load')); });
 if (params.manual) window.game = { film, auto, plan, dress, st, pl, eye, talk, sim, draw, S, begin, act, world: () => world, near: () => near, pic: () => pic, setTime, cam, params, kan: () => kan };

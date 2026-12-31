@@ -99,7 +99,7 @@ export class Picture {
   setLevel(i) { if (i === this.level) return; this.level = i; this.q = LEVELS[i]; this.w = 0; U.uTaps.value = this.q.taps; }
   resize(cw, ch) {
     // Phones have tiny, dense pixels: below about 1000 on the long side the ink lines turn to mush, so sharpness never drops further.
-    const q = this.q, dpr = devicePixelRatio || 1, long = Math.max(cw, ch), s = Math.max(Math.min(dpr, 1000 / long), Math.min(dpr > 1 ? dpr : q === LEVELS[2] ? 1.25 : 1, q.cap / long) * this.dyn);
+    const q = this.q, dpr = devicePixelRatio || 1, long = Math.max(cw, ch), s = Math.max(Math.min(dpr, 1000 / long), Math.min(dpr > 1 ? dpr : q === LEVELS[2] ? 1.5 : 1, q.cap / long) * this.dyn);
     const w = Math.max(2, Math.round(cw * s)), h = Math.max(2, Math.round(ch * s)); if (w === this.w && h === this.h) return; this.w = w; this.h = h;
     this.r.setPixelRatio(1); this.r.setSize(w, h, false);
     for (const t of this.targets || []) { t.depthTexture?.dispose(); t.dispose(); } const T = this.targets = []; const HF = THREE.HalfFloatType, L = THREE.LinearFilter, N = THREE.NearestFilter;
@@ -128,7 +128,7 @@ export class Picture {
       U.uReflectMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(M.projectionMatrix).multiply(M.matrixWorldInverse);
       U.uPass.value = 2; U.uClipY.value = y + .02; r.setRenderTarget(this.mir); r.clear(); r.render(scene, M); U.uClipY.value = -9999; U.uReflect.value = this.mir.texture;
     }
-    U.uPenW.value = Math.max(.8, Math.min(this.w, this.h) / 1080); U.uPass.value = 0; r.setRenderTarget(this.g); r.clear(); r.render(scene, cam); this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
+    U.uPix.value = 2 * Math.tan(cam.fov * Math.PI / 360) / this.h; U.uPenW.value = Math.max(.8, Math.min(this.w, this.h) / 1080); U.uPass.value = 0; r.setRenderTarget(this.g); r.clear(); r.render(scene, cam); this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
     V.tDepth.value = this.g.depthTexture; V.tNorm.value = this.g.textures[1]; V.uInvProj.value.copy(cam.projectionMatrixInverse); V.uInvView.value.copy(cam.matrixWorld); V.uNF.value.set(cam.near, cam.far);
     const { w, h } = this, half = new THREE.Vector2(2 / w, 2 / h);
     if (q.ao) { this.mAo.uniforms.uPx.value.copy(half); this.full(this.mAo, this.ao); this.mBlur.uniforms.uPx.value.copy(half); this.mBlur.uniforms.tIn.value = this.ao.texture; this.full(this.mBlur, this.ao2); }

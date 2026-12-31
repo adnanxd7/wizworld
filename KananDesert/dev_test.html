@@ -3,8 +3,8 @@ import * as THREE from './game/vendor/three.module.js';import {Picture} from './
 await Promise.all([document.fonts.load('700 40px Mali'),document.fonts.load('700 40px Atkinson')]);
 const t0=performance.now(),scene=new THREE.Scene(),w=buildWorld(scene);const t1=performance.now();
 const s=person({bag:0x8c9468,cape:0xf3e4c9,hairStyle:'short',top:0x3f4c8c});scene.add(s.root);const m=mascot();scene.add(m.root);
-const pic=new Picture(c);const cam=new THREE.PerspectiveCamera(50,1,.1,1400);
+const pic=new Picture(c);const cam=new THREE.PerspectiveCamera(50,1,.14,1400);
 window.shot=(pos,look,o={})=>{pic.setLevel(o.q??2);pic.resize(innerWidth,innerHeight);if(o.time)setTime(o.time);U.uTime.value=o.t??3;const p=o.at||[pos[0]+(look[0]-pos[0])*.2,0,pos[2]+(look[2]-pos[2])*.2];s.root.position.set(p[0],ground(p[0],p[2])+ (p[1]||0),p[2]);s.root.rotation.y=o.ry??Math.PI;for(let i=0;i<12;i++)s.update(.05,o.v??1.8);m.root.position.set(p[0]+.9,s.root.position.y+.75,p[2]+.1);m.root.rotation.y=o.mry??0;m.update(.1);
-cam.fov=o.fov??50;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();cam.position.set(...pos);cam.lookAt(...look);const f=cam.position.clone().lerp(new THREE.Vector3(...look).sub(cam.position).normalize().multiplyScalar(24).add(cam.position),1);const n=w.lamps.map(l=>[Math.hypot(l[0]-cam.position.x,l[2]-cam.position.z),l]).sort((a,b)=>a[0]-b[0]).slice(0,8);U.uLights.value.forEach((v,i)=>n[i]?v.set(...n[i][1]):v.set(0,-999,0,1));
-pic.render(scene,cam,f,null);return {calls:pic.calls,tris:pic.tris}};window.ready={build:t1-t0,people:performance.now()-t1};
+cam.fov=o.fov??50;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();cam.position.set(...pos);cam.lookAt(...look);const f=o.focus?new THREE.Vector3(...o.focus):new THREE.Vector3(6,0,pos[2]-14);const n=w.lamps.map(l=>[Math.hypot(l[0]-cam.position.x,l[2]-cam.position.z),l]).sort((a,b)=>a[0]-b[0]).slice(0,8);U.uLights.value.forEach((v,i)=>n[i]?v.set(...n[i][1]):v.set(0,-999,0,1));
+pic.render(scene,cam,f,null);return {calls:pic.calls,tris:pic.tris}};window.lab={scene,THREE,pic,cam,U,setTime,w,s,m};window.ready={build:t1-t0,people:performance.now()-t1};
 </script>
