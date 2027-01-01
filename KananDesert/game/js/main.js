@@ -58,7 +58,7 @@ async function restyle(real) {
     Object.assign(look, { frag: FRAG_REAL, vert: VERT_REAL, times: REAL_TIMES }); emptyLight(); await bar(.3, 'Carving the canyon'); makeTiles(pic.r, phone ? 512 : 1024); const light = loadLight().catch(e => console.warn('no baked light', e));
     let was = performance.now(); style.land = await buildLand(scene, ground, phone ? { fine: 2.1, leaf: .35, pebbles: 120 } : {}, async k => { if (performance.now() - was < 120) return; await bar(.3 + k * .35, 'Carving the canyon'); was = performance.now(); }); await bar(.7, 'Letting the light in'); await light;
   } catch (e) { console.warn('realistic look not available', e); real = false; document.body.classList.remove('real'); }
-  await bar(.75, 'Calling the people'); const before = look.real; style.real = real; setLook(real, !phone); setTime(...st.tod); style.land?.show(real);
+  await bar(.75, 'Calling the people'); const before = look.real; style.real = real; setLook(real, !phone); setTime(...st.tod); style.land?.show(real); beacon.material = mat(real ? KIND.LIVE : KIND.FLAT);
   try { await Promise.all([dress(who), ...Object.keys(people).map(async k => { const q = people[k]; q.a = swap(q.a, real ? await human(k) : person(q.o)); })]); } catch (e) { if (!real) throw e; console.warn('people did not load', e); setLook(false); return restyle(false); }
   await bar(.9, 'Mixing the colours'); pic.setLevel(Math.max(0, pic.level)); if (before !== real) Object.assign(auto, { n: 0, sum: 0, wait: 0, was: null, miss: 0 });
 }

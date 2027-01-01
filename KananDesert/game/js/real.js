@@ -75,7 +75,7 @@ void around(vec3 w,vec3 n){vec3 u=(w+n*.55-vec3(${LO.map(v => v.toFixed(1))}))/(
   if(in_>0.){vec3 v=(clamp(u,0.,1.)*(vec3(${DIM.map(v => v.toFixed(1))})-1.)+.5)/vec3(${DIM.map(v => v.toFixed(1))});vec4 q=texture(uVolSky,v);q.xyz=(q.xyz-.5)*.5;vec3 c=vec3(0);
     if(uBounce.x>0.){vec3 d=texture(uVolDay,v).rgb;c+=d*d*3.*uBounce.x;}if(uBounce.y>0.){vec3 d=texture(uVolSet,v).rgb;c+=d*d*3.*uBounce.y;}
     a=mix(a,q,in_);b=mix(b,c,in_);}
-  seen=a;back=b;}
+  float in2=smoothstep(.35,.08,a.w);seen=a;back=b*(1.+.75*in2)+uShade*.055*in2;}
 float open_(vec3 d){return clamp(seen.w+2.*dot(seen.xyz,d),0.,1.);}
 vec3 env(vec3 r,float ro){float o=open_(r);o=mix(smoothstep(.25,.75,o),o,ro);vec3 s=mix(air(normalize(vec3(r.x,max(r.y,.02),r.z))),uShade,ro*.7);return mix(back*1.4,s,o*smoothstep(-.25,.12,r.y));}
 vec3 brdfE(vec3 f0,float ro,float nv){vec4 c=ro*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(c.x*c.x,exp2(-9.28*nv))*c.x+c.y;vec2 ab=vec2(-1.04,1.04)*a+c.zw;return f0*ab.x+ab.y;}
@@ -219,7 +219,7 @@ void main(){vec3 c=texture(tCol,vUv).rgb;float d=texture(tDepth,vUv).r;vec3 D=(u
     // dusty air: thick near the canyon floor, thin above
     float y0=uCam.y,dy=P.y-y0,k=.045,H=exp(-max(y0+6.,0.)*k)*(abs(dy)>.02?(1.-exp(-dy*k))/(dy*k):1.);float f=1.-exp(-(max(L-5.,0.)*.0034*H+max(L-60.,0.)*.0009));
     vec3 fc=mix(uFog,uFogFar,smoothstep(60.,380.,L))+uSun*.085*pow(s,7.);col=mix(col,fc,min(f,.93));}
-  if(uVolOn>.5)col+=texture(tVol,vUv).r*uSun*.15;
+  if(uVolOn>.5)col+=texture(tVol,vUv).r*uSun*.105;
   o=vec4(col,1.);}`,
   tone: HEAD + /* glsl */`
 uniform sampler2D tIn,tBloom;uniform float uExp;
