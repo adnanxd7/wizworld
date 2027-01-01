@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Quiet Core</title>
-<meta name="claude:search" content="The Quiet Core: a 3D adventure game that runs in the browser, drawn with flat colours and ink outlines like a comic. You walk through a desert canyon town whose AI has lost its memory, write instructions for its drones, watch them act out exactly what you wrote, and fix your words: goal, context, limits and example. Then you check what the AI tells you against what you can see. A learning game for AI skills.">
+<meta name="claude:search" content="The Quiet Core: a 3D adventure game that runs in the browser on a computer, phone or tablet, with realistic light, rock, sand and people, and a comic-like drawn look as a menu choice. You walk through a desert canyon town whose AI has lost its memory, write instructions for its drones, watch them act out exactly what you wrote, and fix your words. Then you check what the AI tells you against what you can see. A learning game for AI skills.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>
 @font-face{font-family:Mali;font-weight:600;src:url(fonts/mali-latin-600-normal.woff2)}
@@ -46,13 +46,18 @@ h1,h2,p{margin:0}h1,h2,b.name{font-family:Mali,sans-serif;font-weight:700}
 #arrow{position:fixed;pointer-events:none;line-height:0}
 #hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);padding:9px 16px;text-align:center;width:max-content;max-width:calc(100vw - 28px);pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#f0a55e;text-align:center;padding:20px}#load h1{font-size:44px}#bar{width:230px;height:14px;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--paper)}#bar i{display:block;height:100%;width:6%;background:var(--navy)}
+/* the realistic look: quiet dark glass over the picture, one plain typeface */
+body.real{--ink:#f6eee2;--paper:#17120eeb;--navy:#3d4f9c;background:#17120e;color-scheme:dark}
+.real button,.real h1,.real h2,.real b.name,.real #talk .next,.real #act kbd{font-family:Atkinson,system-ui,sans-serif}.real button,.real .card,.real #title p,.real #looks i,.real #bar,.real #panel .inst{border-color:#ffffff3d;border-width:1px}.real .card{box-shadow:0 8px 30px #0006}
+.real button:hover{background:#2c241df2}.real .main{background:#3d4f9c}.real .main:hover{background:#5065bb}.real #looks [aria-pressed=true],.real #panel button[aria-pressed=true]{background:#c3dd62;color:#1a1410}
+.real #title h1,.real #title small{text-shadow:0 2px 22px #000a,0 0 3px #0006}.real #talk .next{color:#c9d3ff}.real #talk b.name{background:none;color:#e9c07a;padding:0}.real #panel .fact{background:#ffffff12;border-color:#ffffff4d}.real .ok{color:#c3dd62}.real .no{color:#ff9c86}.real #panel ol li{border-color:#ffffff26}.real #panel .inst,.real #strip{background:#10182bf2}.real #panel{background:#0a0705a6}.real #load{background:#17120e}.real #bar i{background:#e9c07a}.real #stick{border-color:#ffffff73;background:#0000003d}.real #stick i{background:#ffffffb8;border:0}.real #act kbd{background:#ffffff26;color:#fff}
 @media(min-width:760px) and (min-height:461px){#panel .card{width:min(700px,100%)}#panel .cards{grid-template-columns:1fr 1fr}#panel .three{grid-template-columns:1fr 1fr 1fr}}
 @media(max-width:480px){#title h1{letter-spacing:.08em;margin-right:-.08em}#looks{display:grid;grid-template-columns:1fr 1fr}#goal{font-size:16px;padding:8px 12px}#panel .card{padding:18px}#panel .row button{font-size:16px}#hud{right:74px}}
 @media(max-height:460px){#talk{bottom:8px;padding:9px 14px}#talk p{min-height:0;padding-right:54px}#talk .opts{gap:6px;margin-top:6px}#talk .opts button{padding:7px 12px;min-height:44px}#title{padding:14px 28px}#title h1{font-size:40px}#title .foot{gap:7px}#title .go button{padding:9px 34px}#title .foot p{display:none}
 #panel .cards{grid-template-columns:1fr 1fr;margin:3px 0 7px}#panel .three{grid-template-columns:1fr 1fr 1fr}#panel .inst{min-height:0;margin-bottom:7px;padding:6px 12px;font-size:16px}#title .who{gap:4px}#looks{flex-wrap:nowrap}#title .who button{min-height:44px}#panel{padding:6px}#panel .card{width:min(720px,100%);padding:12px 18px}#panel h2{font-size:23px;margin-bottom:6px}#panel ol,#panel ul{margin-bottom:8px}#panel ol li{padding:4px 0}#panel ol li br{display:none}#panel ol li b:after{content:" "}#panel li{margin:2px 0}#panel .row{margin:2px 0 8px;flex-wrap:nowrap}#panel p{margin-bottom:8px!important}#panel .set{display:grid;grid-template-columns:104px 1fr;align-items:center}}
 </style>
 </head>
-<body>
+<body class="real">
 <canvas id="view" tabindex="0" aria-label="Game view"></canvas>
 <div id="title" hidden><header><h1 data-name>The Quiet Core</h1><small></small></header><div class="foot"><div class="who"><b id="lookLab">Choose your traveller</b><div id="looks" role="group" aria-labelledby="lookLab"></div></div><div class="go"><button id="play" class="main">Play</button> <button id="fresh" hidden>Start again</button></div></div></div>
 <div id="cap" hidden></div><button id="skip" hidden>Skip</button>

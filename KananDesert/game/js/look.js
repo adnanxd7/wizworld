@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.js';
 THREE.ColorManagement.enabled = false;
 
-export const KIND = { FLAT: 0, ROCK: 1, SAND: 2, PLASTER: 3, PAVE: 4, WOOD: 5, METAL: 6, LEAF: 7, CLOTH: 8, WATER: 9, SKIN: 10, SIGN: 11, GLOW: 12, MESH: 13, LIVE: 14 };
+export const KIND = { FLAT: 0, ROCK: 1, SAND: 2, PLASTER: 3, PAVE: 4, WOOD: 5, METAL: 6, LEAF: 7, CLOTH: 8, WATER: 9, SKIN: 10, SIGN: 11, GLOW: 12, MESH: 13, LIVE: 14, HUMAN: 15 };
 export const MAX_LIGHTS = 8;
 
 // Flow map: which way the water runs in the pool, painted once into a small texture.
@@ -199,11 +199,15 @@ void main(){
 }`;
 
 const cache = new Map();
+/** Which of the two looks is on: the drawn one here, or the realistic one that real.js brings. */
+export const look = { real: false, hi: true, frag: '', vert: '', times: null };
+const wear = (m, kind) => { m.vertexShader = look.real ? look.vert : VERT; m.fragmentShader = look.real ? look.frag : FRAG; m.defines = look.real && look.hi ? { KIND: kind, HI: 1 } : { KIND: kind }; m.needsUpdate = true; };
+export function setLook(real, hi = true) { if (look.real === real && look.hi === hi) return; look.real = real; look.hi = hi; for (const m of cache.values()) wear(m, m.userData.kind); setTime(...now); }
 /** The game's one material. `kind` picks its procedural surface. */
 export function mat(kind, map = null) {
   const key = map ? map.uuid : kind; if (cache.has(key)) return cache.get(key);
-  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, defines: { KIND: kind }, side: kind === KIND.LEAF || kind === KIND.CLOTH || kind === KIND.SIGN || kind === KIND.MESH || kind === KIND.FLAT ? THREE.DoubleSide : THREE.FrontSide });
-  m.uniforms = map ? { ...U, map: { value: map } } : U; cache.set(key, m); return m;
+  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, defines: { KIND: kind }, side: [KIND.LEAF, KIND.CLOTH, KIND.SIGN, KIND.MESH, KIND.FLAT, KIND.HUMAN].includes(kind) ? THREE.DoubleSide : THREE.FrontSide });
+  m.uniforms = map ? { ...U, map: { value: map } } : U; m.userData.kind = kind; if (look.real) wear(m, kind); cache.set(key, m); return m;
 }
 
 // ---- time of day ----
@@ -214,8 +218,9 @@ export const TIMES = {
   night: { sun: C(0x8b8cc4), shade: C(0x55508a), rim: C(0x8f9be0), top: C(0x241a55), low: C(0x5c3f8c), cloud: C(0x4d6aa8), fog: C(0x4a4488), far: C(0x5a4a94), stars: 1, lamp: 1, dir: new THREE.Vector3(-.55, .74, .46) },
 };
 const names = [['uSun', 'sun'], ['uShade', 'shade'], ['uRim', 'rim'], ['uSkyTop', 'top'], ['uSkyLow', 'low'], ['uCloud', 'cloud'], ['uFog', 'fog'], ['uFogFar', 'far']];
+let now = ['day', 'day', 0];
 export function setTime(a, b = a, k = 0) {
-  const A = TIMES[a], B = TIMES[b]; for (const [u, p] of names) U[u].value.copy(A[p]).lerp(B[p], k);
+  now = [a, b, k]; const T = look.real ? look.times : TIMES, A = T[a], B = T[b]; if (look.real) { const w = n => (a === n ? 1 - k : 0) + (b === n ? k : 0), d = 1 - Math.min(1, Math.abs(k - .5) * 3.2) ** 1.5, f = a === b ? 1 : 1 - d * .8; U.uBounce.value.set(w('day') * f, w('sunset') * f); U.uExp.value = A.exp + (B.exp - A.exp) * k; } for (const [u, p] of names) U[u].value.copy(A[p]).lerp(B[p], k);
   U.uStars.value = A.stars + (B.stars - A.stars) * k; U.uLamp.value = A.lamp + (B.lamp - A.lamp) * k; U.uSunDir.value.copy(k < .5 ? A.dir : B.dir);
   // The sun never swings: hard shadow edges would crawl over the walls. Sunlight softens into shade, the shadows change places unseen, and it comes back.
   if (a !== b) U.uSun.value.lerp(U.uShade.value, 1 - Math.min(1, Math.abs(k - .5) * 3.2) ** 1.5);

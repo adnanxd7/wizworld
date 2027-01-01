@@ -1,12 +1,13 @@
 // Turns the 3D scene into the drawn picture: shadows, mirror, ink lines, corner shading, fog, light shafts, bloom.
 import * as THREE from '../vendor/three.module.js';
-import { U, NOISE, SKY } from './look.js';
+import { U, NOISE, SKY, look } from './look.js';
+import { passes } from './real.js';
 
 // cap: the longest side of the picture in real pixels. skip: the sun's view and the mirror are redrawn every second frame.
 export const LEVELS = [
-  { name: 'Light', cap: 1280, shadow: 2048, taps: 4, ao: false, vol: 0, mirror: 0, bloom: 3, skip: 1 },
-  { name: 'Medium', cap: 1920, shadow: 3072, taps: 4, ao: false, vol: 0, mirror: 256, bloom: 4, skip: 1 },
-  { name: 'Full', cap: 2560, shadow: 4096, taps: 4, ao: false, vol: 0, mirror: 512, bloom: 4, skip: 0 },
+  { name: 'Light', cap: 1280, shadow: 2048, taps: 4, ao: false, vol: 0, mirror: 0, bloom: 3, skip: 1, real: { ao: false, vol: 0, msaa: 0, shadow: 2048, mirror: 0 } },
+  { name: 'Medium', cap: 1920, shadow: 3072, taps: 4, ao: false, vol: 0, mirror: 256, bloom: 4, skip: 1, real: { ao: false, vol: 0, msaa: 0, shadow: 3072, mirror: 256 } },
+  { name: 'Full', cap: 2560, shadow: 4096, taps: 4, ao: false, vol: 0, mirror: 512, bloom: 4, skip: 0, real: { ao: true, vol: 14, msaa: 4, shadow: 4096, mirror: 512, bloom: 5 } },
 ];
 
 const VS = `out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -94,18 +95,19 @@ export class Picture {
     this.mComp = pass(COMP, { ...this.view, ...U, tCol: t(), tAo: t(), tVol: t(), uAoOn: { value: 0 }, uVolOn: { value: 0 }, uPen: { value: 1 } });
     this.mDown = pass(DOWN, { tIn: t(), uCut: { value: 0 } }); this.mUp = pass(UP, { tIn: t() }); this.mUp.blending = THREE.AdditiveBlending; this.mUp.transparent = true;
     this.mLast = pass(LAST, { tIn: t(), tBloom: t(), uFade: { value: 1 } });
+    const R = passes(HEAD, VIEW); this.rComp = pass(R.comp, { ...this.view, ...U, tCol: t(), tAo: t(), tVol: t(), uAoOn: { value: 0 }, uVolOn: { value: 0 } }); this.rTone = pass(R.tone, { tIn: t(), tBloom: t(), uExp: U.uExp }); this.rLast = pass(R.last, { tIn: t(), uFade: { value: 1 }, uTime: U.uTime });
     this.sun = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 220); this.mirrorCam = new THREE.PerspectiveCamera(); this.level = -1; this.dyn = 1; this.w = this.h = 0; this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
   }
-  setLevel(i) { if (i === this.level) return; this.level = i; this.q = LEVELS[i]; this.w = 0; U.uTaps.value = this.q.taps; }
+  setLevel(i) { if (i === this.level && this.was === look.real) return; this.level = i; this.was = look.real; this.q = look.real ? { ...LEVELS[i], ...LEVELS[i].real } : LEVELS[i]; U.uShadowSize.value = look.real ? [110, 130, 160][i] : 140; this.w = 0; U.uTaps.value = this.q.taps; }
   resize(cw, ch) {
     // Phones have tiny, dense pixels: below about 1000 on the long side the ink lines turn to mush, so sharpness never drops further.
-    const q = this.q, dpr = devicePixelRatio || 1, long = Math.max(cw, ch), s = Math.max(Math.min(dpr, 1000 / long), Math.min(dpr > 1 ? dpr : q === LEVELS[2] ? 1.5 : 1, q.cap / long) * this.dyn);
+    const q = this.q, dpr = devicePixelRatio || 1, long = Math.max(cw, ch), s = Math.max(Math.min(dpr, 1000 / long), Math.min(dpr > 1 ? dpr : q.name === 'Full' && !look.real ? 1.5 : 1, q.cap / long) * this.dyn);
     const w = Math.max(2, Math.round(cw * s)), h = Math.max(2, Math.round(ch * s)); if (w === this.w && h === this.h) return; this.w = w; this.h = h;
     this.r.setPixelRatio(1); this.r.setSize(w, h, false);
     for (const t of this.targets || []) { t.depthTexture?.dispose(); t.dispose(); } const T = this.targets = []; const HF = THREE.HalfFloatType, L = THREE.LinearFilter, N = THREE.NearestFilter;
     const rt = (a, b, o = {}) => { const t = new THREE.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), { type: HF, minFilter: L, magFilter: L, depthBuffer: false, ...o }); T.push(t); return t; };
-    this.g = rt(w, h, { count: 2, depthBuffer: true, minFilter: N, magFilter: N, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); this.g.textures[1].type = THREE.UnsignedByteType; this.g.textures[0].minFilter = this.g.textures[0].magFilter = L;
-    this.comp = rt(w, h); if (q.ao) { this.ao = rt(w / 2, h / 2, { type: THREE.UnsignedByteType }); this.ao2 = rt(w / 2, h / 2, { type: THREE.UnsignedByteType }); }
+    this.g = rt(w, h, { count: 2, samples: q.msaa || 0, depthBuffer: true, minFilter: N, magFilter: N, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); this.g.textures[1].type = THREE.UnsignedByteType; this.g.textures[0].minFilter = this.g.textures[0].magFilter = L;
+    this.comp = rt(w, h); if (look.real) this.ldr = rt(w, h, { type: THREE.UnsignedByteType }); if (q.ao) { this.ao = rt(w / 2, h / 2, { type: THREE.UnsignedByteType }); this.ao2 = rt(w / 2, h / 2, { type: THREE.UnsignedByteType }); }
     if (q.vol) { this.vol = rt(w / 2, h / 2); this.vol2 = rt(w / 2, h / 2); }
     this.bl = []; for (let i = 0; i < q.bloom; i++) this.bl.push(rt(w >> (i + 1), h >> (i + 1)));
     const S = q.shadow, sd = new THREE.DepthTexture(S, S, THREE.UnsignedIntType); this.sm = rt(S, S, { depthBuffer: true, type: THREE.UnsignedByteType, minFilter: N, magFilter: N, depthTexture: sd }); U.uShadowMap.value = sd; U.uShadowTexel.value = 1 / S;
@@ -132,13 +134,14 @@ export class Picture {
     V.tDepth.value = this.g.depthTexture; V.tNorm.value = this.g.textures[1]; V.uInvProj.value.copy(cam.projectionMatrixInverse); V.uInvView.value.copy(cam.matrixWorld); V.uNF.value.set(cam.near, cam.far);
     const { w, h } = this, half = new THREE.Vector2(2 / w, 2 / h);
     if (q.ao) { this.mAo.uniforms.uPx.value.copy(half); this.full(this.mAo, this.ao); this.mBlur.uniforms.uPx.value.copy(half); this.mBlur.uniforms.tIn.value = this.ao.texture; this.full(this.mBlur, this.ao2); }
-    const C = this.mComp.uniforms; C.uAoOn.value = q.ao ? 1 : 0; C.tAo.value = q.ao ? this.ao2.texture : this.black;
+    const mc = look.real ? this.rComp : this.mComp, C = mc.uniforms; C.uAoOn.value = q.ao ? 1 : 0; C.tAo.value = q.ao ? this.ao2.texture : this.black;
     if (q.vol) { this.mVol.uniforms.uSteps.value = q.vol; this.full(this.mVol, this.vol); this.mBlur.uniforms.uPx.value.copy(half); this.mBlur.uniforms.tIn.value = this.vol.texture; this.full(this.mBlur, this.vol2); }
-    C.uVolOn.value = q.vol ? 1 : 0; C.tVol.value = q.vol ? this.vol2.texture : this.black; C.tCol.value = this.g.textures[0]; C.uPx.value.set(1 / w, 1 / h); C.uPen.value = Math.max(1, Math.min(w, h) / 1080); this.full(this.mComp, this.comp);
+    C.uVolOn.value = q.vol ? 1 : 0; C.tVol.value = q.vol ? this.vol2.texture : this.black; C.tCol.value = this.g.textures[0]; C.uPx.value.set(1 / w, 1 / h); if (C.uPen) C.uPen.value = Math.max(1, Math.min(w, h) / 1080); this.full(mc, this.comp);
     if (front) { front.userData.depth.value = this.g.depthTexture; front.userData.res.value.set(w, h); front.userData.nf.value.set(cam.near, cam.far); r.render(front, cam); }
     // bloom
-    const D = this.mDown.uniforms; let src = this.comp; this.bl.forEach((t, i) => { D.tIn.value = src.texture; D.uPx.value.set(.5 / src.width, .5 / src.height); D.uCut.value = i ? 0 : 1.02; this.full(this.mDown, t); src = t; });
+    const D = this.mDown.uniforms; let src = this.comp; this.bl.forEach((t, i) => { D.tIn.value = src.texture; D.uPx.value.set(.5 / src.width, .5 / src.height); D.uCut.value = i ? 0 : look.real ? .9 : 1.02; this.full(this.mDown, t); src = t; });
     for (let i = this.bl.length - 1; i > 0; i--) { const a = this.bl[i]; this.mUp.uniforms.tIn.value = a.texture; this.mUp.uniforms.uPx.value.set(1 / a.width, 1 / a.height); this.full(this.mUp, this.bl[i - 1]); }
+    if (look.real) { const A = this.rTone.uniforms, B = this.rLast.uniforms; A.tIn.value = this.comp.texture; A.tBloom.value = this.bl[0].texture; this.full(this.rTone, this.ldr); B.tIn.value = this.ldr.texture; B.uPx.value.set(1 / w, 1 / h); B.uFade.value = fade; return this.full(this.rLast, null); }
     const F = this.mLast.uniforms; F.tIn.value = this.comp.texture; F.tBloom.value = this.bl[0].texture; F.uPx.value.set(1 / w, 1 / h); F.uFade.value = fade; this.full(this.mLast, null);
   }
 }

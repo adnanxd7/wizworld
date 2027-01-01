@@ -27,7 +27,7 @@ function sculpt(f, lo, hi, c) {
 
 // Bones: name, parent, joint position in the rest pose (facing +z).
 const J = { hips: [null, 0, .88, 0], spine: ['hips', 0, 1.0, 0], chest: ['spine', 0, 1.14, 0], head: ['chest', 0, 1.31, 0], armL: ['chest', .155, 1.225, 0], foreL: ['armL', .215, .99, 0], handL: ['foreL', .25, .775, .02], armR: ['chest', -.155, 1.225, 0], foreR: ['armR', -.215, .99, 0], handR: ['foreR', -.25, .775, .02], legL: ['hips', .075, .84, 0], shinL: ['legL', .085, .47, .005], footL: ['shinL', .09, .10, 0], legR: ['hips', -.075, .84, 0], shinR: ['legR', -.085, .47, .005], footR: ['shinR', -.09, .10, 0], bag: ['hips', .19, .98, -.05] };
-const names = Object.keys(J), tip = { hips: [0, .98, 0], spine: [0, 1.12, 0], chest: [0, 1.28, 0], head: [0, 1.6, 0], armL: [.215, .99, 0], foreL: [.25, .775, .02], handL: [.26, .68, .04], armR: [-.215, .99, 0], foreR: [-.25, .775, .02], handR: [-.26, .68, .04], legL: [.085, .47, .005], shinL: [.09, .10, 0], footL: [.095, .03, .14], legR: [-.085, .47, .005], shinR: [-.09, .10, 0], footR: [-.095, .03, .14], bag: [.2, .7, -.06] };
+export const names = Object.keys(J), parentOf = n => J[n][0]; const tip = { hips: [0, .98, 0], spine: [0, 1.12, 0], chest: [0, 1.28, 0], head: [0, 1.6, 0], armL: [.215, .99, 0], foreL: [.25, .775, .02], handL: [.26, .68, .04], armR: [-.215, .99, 0], foreR: [-.25, .775, .02], handR: [-.26, .68, .04], legL: [.085, .47, .005], shinL: [.09, .10, 0], footL: [.095, .03, .14], legR: [-.085, .47, .005], shinR: [-.09, .10, 0], footR: [-.095, .03, .14], bag: [.2, .7, -.06] };
 const seg = (p, n) => cap(p[0], p[1], p[2], J[n].slice(1), tip[n], 0, 0);
 
 const sculpts = new Map();
@@ -91,8 +91,8 @@ export function person(o = {}) {
   mesh.userData.tris = I.length / 3; const root = new THREE.Group(); root.add(mesh); root.scale.set(o.height * .9, o.height * 1.08, o.height * .9); bones.head.scale.set(.9, .82, .9); return new Actor(root, bones, mesh);
 }
 
-class Actor {
-  constructor(root, b, mesh) { this.root = root; this.b = b; this.mesh = mesh; this.ph = 0; this.sp = 0; this.t = Math.random() * 9; this.lean = 0; this.pose = 'idle'; this.w = {}; this.lookY = 0; this.step = null; this.reach = 0; }
+export class Actor {
+  constructor(root, b, mesh) { this.root = root; this.b = b; this.mesh = mesh; this.ph = 0; this.sp = 0; this.t = Math.random() * 9; this.lean = 0; this.pose = 'idle'; this.w = {}; this.lookY = 0; this.step = null; this.reach = 0; this.hip = .88; }
   /** speed in m/s; the walk comes from the real speed, so feet do not slide much. */
   update(dt, speed = 0, turn = 0) {
     const b = this.b; this.t += dt; this.sp += (speed - this.sp) * (1 - Math.exp(-10 * dt)); const s = this.sp, run = min(1, max(0, (s - 2.4) / 2.4)), go = min(1, s / 1.1), stride = 1.25 + run * 1.35; const was = this.ph; this.ph += s / stride * PI * dt * 1.0; const p = this.ph; if (go > .3 && Math.floor(was / PI + .15) !== Math.floor(p / PI + .15)) this.step?.(run);
@@ -102,7 +102,7 @@ class Actor {
       set('leg' + L, k(-sw * A - run * .18 * go - lift * .16 * go, 0, sg * .015)); set('shin' + L, k((.10 + lift * (.72 + run * .85) + max(0, -sw) * run * .3) * go + .03)); set('foot' + L, k((-.10 * lift + max(0, -sw) * .38 - max(0, sw) * .12) * go));
       const as = -sin(q); set('arm' + L, k(as * -1 * (-.40 - run * .45) * -1 * go * 1 + br, 0, sg * (.05 + run * .10 * go + .02))); set('fore' + L, k(-(.14 + run * 1.15 * go + max(0, as) * .22 * go), 0, 0)); set('hand' + L, k(0, 0, 0));
     }
-    b.hips.position.y = .88 - .018 * go * (1 + run) * cos(p * 2) - .015 * run - br * .1; b.hips.rotation.set(0, sin(p) * .10 * go, cos(p) * .025 * go); this.lean += ((turn * -.05) * go - this.lean) * (1 - Math.exp(-6 * dt)); b.spine.rotation.set(.03 * go + run * .13, -sin(p) * .10 * go, this.lean); b.chest.rotation.set(run * .06 + br, -sin(p) * .10 * go, 0); b.head.rotation.set(-run * .13 - br, sin(p) * .07 * go + this.lookY, -this.lean * .6); b.bag.rotation.set(sin(p * 2 + .6) * .06 * go * (1 + run), 0, .05 + abs(sin(p)) * .07 * go * (1 + run));
+    b.hips.position.y = this.hip - .018 * go * (1 + run) * cos(p * 2) - .015 * run - br * .1; b.hips.rotation.set(0, sin(p) * .10 * go, cos(p) * .025 * go); this.lean += ((turn * -.05) * go - this.lean) * (1 - Math.exp(-6 * dt)); b.spine.rotation.set(.03 * go + run * .13, -sin(p) * .10 * go, this.lean); b.chest.rotation.set(run * .06 + br, -sin(p) * .10 * go, 0); b.head.rotation.set(-run * .13 - br, sin(p) * .07 * go + this.lookY, -this.lean * .6); b.bag.rotation.set(sin(p * 2 + .6) * .06 * go * (1 + run), 0, .05 + abs(sin(p)) * .07 * go * (1 + run));
     if (this.pose === 'write' && go < .1) { const t = sin(this.t * 3.1) * .04; set('armR', k(-.65 + t, 0, .12)); set('foreR', k(-1.0, 0, .3)); set('armL', k(-.6, 0, -.1)); set('foreL', k(-1.05, 0, -.35)); b.head.rotation.x = .28; b.spine.rotation.x = .1; }
     if (this.pose === 'talk') { const t = sin(this.t * 2.3), u = sin(this.t * 1.6 + 1); set('armR', k(-.35 + t * .12, 0, -.12)); set('foreR', k(-1.15 + u * .22, 0, .1)); }
     if (this.pose === 'chat') { const t = sin(this.t * 1.3); set('armL', k(-.28, 0, .1)); set('foreL', k(-1.3 + t * .15, 0, -.5)); b.head.rotation.y = t * .1; }

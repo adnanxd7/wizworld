@@ -1,0 +1,5 @@
+<!doctype html><script type=module>
+import * as THREE from './game/vendor/three.module.js';import {buildWorld,ground} from './game/js/world.js';import {buildLand} from './game/js/land.js';
+const scene=new THREE.Scene(),w=buildWorld(scene);const q=new URLSearchParams(location.search);const t=performance.now();const L=await buildLand(scene,ground,{fine:+(q.get('f')||1),leaf:+(q.get('l')||1)});L.show(true);
+window.info={ms:performance.now()-t,tris:L.tris,each:L.swap.map(([a,b])=>[b.name,(b.geometry.index?b.geometry.index.count:b.geometry.attributes.position.count)/3,b.geometry.attributes.position.count])};window.S={scene,THREE,w,ground};
+</script>

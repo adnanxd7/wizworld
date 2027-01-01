@@ -1,8 +1,8 @@
 // Dev tool: takes pictures of the world from set places. node shoot.mjs out.png '[[pos],[look],{opts}]' ...
 import http from 'http';import fs from 'fs';import path from 'path';import {createRequire} from 'module';const {chromium}=createRequire('/')('playwright');
-const root=new URL('./',import.meta.url).pathname,ty={html:'text/html',js:'text/javascript',woff2:'font/woff2'};
+const root=new URL('./',import.meta.url).pathname,ty={html:'text/html',png:'image/png',js:'text/javascript',woff2:'font/woff2'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0]);try{r.setHeader('content-type',ty[f.split('.').pop()]||'application/octet-stream');r.end(fs.readFileSync(f))}catch{r.statusCode=404;r.end()}}).listen(0);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const W=+(process.env.W||960),H=+(process.env.H||540);const p=await b.newPage({viewport:{width:W,height:H}});
-const seen=new Set();p.on('console',m=>{let t=m.text();if(/GPU stall|INVALID_OP/.test(t))return;t=(t.match(/ERROR:.*|>.*/g)||[t.slice(0,600)]).join('\n');if(!seen.has(t)){seen.add(t);console.log('[page]',t)}});p.on('pageerror',e=>{console.log('[err]',e.message,e.stack);process.exit(1)});
-await p.goto(`http://localhost:${srv.address().port}/dev_test.html`);try{await p.waitForFunction('window.ready',null,{timeout:25000});console.log(await p.evaluate('JSON.stringify(ready)'));
+const seen=new Set();p.on('console',m=>{let t=m.text();if(/GPU stall|INVALID_OP/.test(t))return;t=(t.match(/ERROR:.*|>.*/g)||[t.slice(0,1500)]).join('\n');if(!seen.has(t)){seen.add(t);console.log('[page]',t)}});p.on('pageerror',e=>{console.log('[err]',e.message,e.stack);process.exit(1)});
+await p.goto(`http://localhost:${srv.address().port}/dev_test.html?real=${process.env.REAL||''}`);try{await p.waitForFunction('window.ready',null,{timeout:90000});console.log(await p.evaluate('JSON.stringify(ready)'));
 for(let i=2;i<process.argv.length;i+=2){const t=Date.now();const r=await p.evaluate(`(async()=>{const r=shot(...${process.argv[i+1]});await new Promise(q=>requestAnimationFrame(q));return JSON.stringify(r)})()`);await p.screenshot({path:process.argv[i]});console.log(process.argv[i],r,Date.now()-t,'ms')}}finally{await b.close();srv.close()}

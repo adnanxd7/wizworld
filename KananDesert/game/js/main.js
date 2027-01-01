@@ -1,5 +1,8 @@
 import * as THREE from '../vendor/three.module.js';
-import { U, setTime, mat, KIND } from './look.js';
+import { U, setTime, mat, KIND, look, setLook } from './look.js';
+import { FRAG_REAL, VERT_REAL, REAL_TIMES, makeTiles, loadLight, emptyLight } from './real.js';
+import { buildLand } from './land.js';
+import { human } from './humans.js';
 import { Picture, LEVELS } from './picture.js';
 import { buildWorld, ground, push, blocked, edge } from './world.js';
 import { person, mascot } from './people.js';
@@ -27,8 +30,9 @@ async function boot(saved) {
   try {
     await bar(.12, 'Loading the game'); await Promise.all([document.fonts.load('700 40px Mali'), document.fonts.load('700 40px Atkinson')]).catch(() => 0);
     await bar(.25, 'Building the canyon and the town'); world = buildWorld(scene);
-    await bar(.6, 'Calling the people'); try { who = +localStorage.getItem('tqc-look') || 0; } catch { } dress(who); kan = mascot(); scene.add(kan.root); cast(); extras(); dust = new Dust();
-    await bar(.8, 'Mixing the colours'); pic = new Picture(canvas); let q = null; try { q = localStorage.getItem('tqc-quality'); if (localStorage.getItem('tqc-sound') === '0') S.setSound(false); if (localStorage.getItem('tqc-music') === '0') S.setMusic(false); } catch { } auto.pin = q !== null && LEVELS[+q] ? +q : -1; pic.setLevel(params.q ?? (auto.pin >= 0 ? auto.pin : coarse || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2));
+    try { who = +localStorage.getItem('tqc-look') || 0; const s = localStorage.getItem('tqc-style'); style.pin = s === 'real' || s === 'drawn'; style.real = s !== 'drawn'; } catch { } if (params.style) style.real = params.style === 'real'; who = LOOKS[who] ? who : 0;
+    kan = mascot(); scene.add(kan.root); cast(); extras(); dust = new Dust();
+    pic = new Picture(canvas); let q = null; try { q = localStorage.getItem('tqc-quality'); if (localStorage.getItem('tqc-sound') === '0') S.setSound(false); if (localStorage.getItem('tqc-music') === '0') S.setMusic(false); } catch { } auto.pin = q !== null && LEVELS[+q] ? +q : -1; pic.setLevel(params.q ?? (auto.pin >= 0 ? auto.pin : coarse || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2)); await restyle(style.real);
   } catch (e) { console.error(e); $('loadText').textContent = 'This browser could not start the 3D view. Please update it, or try Chrome, Edge or Safari on another device.'; return; }
   if (saved?.step && saved.step !== 'start') Object.assign(st, { step: saved.step, tries: saved.tries | 0, got: saved.got || {} }), pl.back = { x: saved.x, z: saved.z }, st.tod = saved.tod || st.tod;
   pl.p.set(3.2, 0, 97.6); pl.p.y = ground(pl.p.x, pl.p.z); pl.yaw = .45; pl.turnTo = null; stage(st.step);
@@ -39,13 +43,34 @@ window.claude?.hot?.snapshot?.(() => ({ step: st.step, tries: st.tries, got: st.
 
 // The traveller. The looks are in story.js; the first one is ready from the start.
 let who = 0;
-function dress(k) {
-  who = LOOKS[k] ? k : 0; const old = me; me = person({ detail: 1.1, ...LOOKS[who].o }); me.step = onStep; me.root.position.copy(pl.p); me.root.rotation.y = pl.yaw; scene.add(me.root); if (old) { scene.remove(old.root); old.mesh.geometry.dispose(); }
-  for (const b of document.querySelectorAll('[data-look]')) b.setAttribute('aria-pressed', +b.dataset.look === who); }
-let twirl = 0; const wear = i => { S.startSound(); dress(i); twirl = 1; S.click(); try { localStorage.setItem('tqc-look', i); } catch { } };
+/** Puts a body (drawn or realistic) in the place of the one before it. */
+function swap(old, a) { if (old) { a.root.position.copy(old.root.position); a.root.rotation.y = old.root.rotation.y; for (const k of ['pose', 'lookY', 'reach', 'reachTo', 'ph', 'sp']) a[k] = old[k]; scene.remove(old.root); old.mesh.geometry.dispose(); } scene.add(a.root); return a; }
+let fitting = 0;
+async function dress(k) {
+  who = LOOKS[k] ? k : 0; for (const b of document.querySelectorAll('[data-look]')) b.setAttribute('aria-pressed', +b.dataset.look === who);
+  const mine = ++fitting, real = look.real, a = real ? await human(who) : person({ detail: 1.1, ...LOOKS[who].o }); if (mine !== fitting || real !== look.real) return; me = swap(me, a); me.step = onStep; me.root.position.copy(pl.p); me.root.rotation.y = pl.yaw; }
+
+// The two looks of the game: realistic (the normal one) and drawn. Everything else, from the story to the controls, is shared.
+const style = { real: true, pin: false, land: null };
+async function restyle(real) {
+  const phone = coarse; document.body.classList.toggle('real', real);
+  if (real && !style.land) try {
+    Object.assign(look, { frag: FRAG_REAL, vert: VERT_REAL, times: REAL_TIMES }); emptyLight(); await bar(.3, 'Carving the canyon'); makeTiles(pic.r, phone ? 512 : 1024); const light = loadLight().catch(e => console.warn('no baked light', e));
+    let was = performance.now(); style.land = await buildLand(scene, ground, phone ? { fine: 2.1, leaf: .35, pebbles: 120 } : {}, async k => { if (performance.now() - was < 120) return; await bar(.3 + k * .35, 'Carving the canyon'); was = performance.now(); }); await bar(.7, 'Letting the light in'); await light;
+  } catch (e) { console.warn('realistic look not available', e); real = false; document.body.classList.remove('real'); }
+  await bar(.75, 'Calling the people'); const before = look.real; style.real = real; setLook(real, !phone); setTime(...st.tod); style.land?.show(real);
+  try { await Promise.all([dress(who), ...Object.keys(people).map(async k => { const q = people[k]; q.a = swap(q.a, real ? await human(k) : person(q.o)); })]); } catch (e) { if (!real) throw e; console.warn('people did not load', e); setLook(false); return restyle(false); }
+  await bar(.9, 'Mixing the colours'); pic.setLevel(Math.max(0, pic.level)); if (before !== real) Object.assign(auto, { n: 0, sum: 0, wait: 0, was: null, miss: 0 });
+}
+async function switchStyle(real, pin = true) {
+  if (real === look.real || style.busy) return; style.busy = true; if (pin) { style.pin = true; try { localStorage.setItem('tqc-style', real ? 'real' : 'drawn'); } catch { } }
+  show($('load')); await restyle(real); await bar(.97, 'Almost there'); await frame(); show($('load'), false); style.busy = false; last = 0;
+}
+let twirl = 0; const wear = i => { S.startSound(); dress(i).catch(() => 0); twirl = 1; S.click(); try { localStorage.setItem('tqc-look', i); } catch { } };
 LOOKS.forEach((l, i) => { const b = document.createElement('button'), d = document.createElement('i'); b.dataset.look = i; d.style.background = l.dot; b.append(d, l.name); b.onclick = () => wear(i); $('looks').append(b); });
 function cast() {
-  const put = (k, o, x, z, ry, pose, y = 0) => { const a = person(o); a.root.position.set(x, y, z); a.root.rotation.y = ry; a.pose = pose; scene.add(a.root); people[k] = { a, x, z, ry, y }; return people[k]; };
+  // the drawn body is made from these settings; the realistic one is a file (humans.js)
+  const put = (k, o, x, z, ry, pose, y = 0) => { const root = new THREE.Object3D(); root.position.set(x, y, z); root.rotation.y = ry; people[k] = { a: { root, pose, lookY: 0, reach: 0, ph: 0, sp: 0, mesh: { geometry: { dispose() { } } } }, o, x, z, ry, y }; return people[k]; };
   put('clerk', { skin: 0x9a5c3c, hairStyle: 'bun', hair: 0x2a1c20, top: 0xf0dfc4, apron: 0x46518f, legs: 0x5b4a62 }, 25.6, -18.25, 0, 'write');
   put('stall', { skin: 0xb8764c, hairStyle: 'scarf', cap: 0x5a74b8, top: 0xf0dfc4, belt: 0xb9543c, legs: 0x8b6a5a }, -12.2, 12.4, Math.PI / 2, 'write');
   put('pair', { skin: 0x8a5236, hairStyle: 'short', top: 0xf0dfc4, belt: 0xa9705a, legs: 0xb79a78 }, 6.6, -19.0, .9, 'talk'); put('pair2', { skin: 0xc08258, hairStyle: 'bun', hair: 0x4a2c28, top: 0x5b78b5, belt: 0xe8b48a, legs: 0xd8bd97 }, 7.6, -18.2, .9 + Math.PI, 'chat');
@@ -232,7 +257,7 @@ function face(p) { pl.turnTo = Math.atan2(p.x - pl.p.x, p.z - pl.p.z); }
 function menu() {
   if (!$('panel').hidden) { if ($('panel').dataset.menu) { show($('panel'), false); delete $('panel').dataset.menu; st.pause = false; canvas.focus(); } return; } st.pause = true; const row = (label, items, cur, f) => { const d = el('div', 'row'), bs = items.map((t, i) => { const b = el('button', '', t); b.setAttribute('aria-pressed', i === cur); b.onclick = () => { f(i); bs.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); S.click(); }; return b; }); d.append(...bs); const g = el('div', 'set'); g.append(el('div', 'lab', label), d); return [g]; };
   const back = el('button', 'main', 'Back to the game'); back.onclick = () => menu(); const re = el('button', '', 'Start again'); re.onclick = () => { delete $('panel').dataset.menu; st.pause = false; talk.close(); again(); }; const last = el('div', 'row'); last.append(back, re); const pt = ['day', 'sunset', 'night'];
-  panel(el('h2', '', 'Paused'), ...row('Traveller', LOOKS.map(l => l.name), who, wear), ...row('Graphics', ['Auto', ...LEVELS.map(l => l.name)], auto.pin + 1, i => { auto.pin = i - 1; pic.dyn = 1; Object.assign(auto, { n: 0, sum: 0, wait: 0, was: null, miss: 0 }); try { i ? localStorage.setItem('tqc-quality', i - 1) : localStorage.removeItem('tqc-quality'); } catch { } if (i) pic.setLevel(i - 1); }), ...row('Time of day', ['Day', 'Sunset', 'Night'], pt.indexOf(st.tod[2] > .5 ? st.tod[1] : st.tod[0]), i => { todRun = null; st.tod = [pt[i], pt[i], 0]; setTime(...st.tod); }), ...row('Sound', ['All', 'No music', 'Off'], !S.on ? 2 : S.musicOn ? 0 : 1, i => { S.startSound(); S.setSound(i < 2); S.setMusic(i === 0); try { localStorage.setItem('tqc-sound', i < 2 ? '1' : '0'); localStorage.setItem('tqc-music', i === 0 ? '1' : '0'); } catch { } }), last); $('panel').dataset.menu = 1;
+  panel(el('h2', '', 'Paused'), ...row('Traveller', LOOKS.map(l => l.name), who, wear), ...row('Look', ['Realistic', 'Drawn'], look.real ? 0 : 1, i => switchStyle(i === 0)), ...row('Graphics', ['Auto', ...LEVELS.map(l => l.name)], auto.pin + 1, i => { auto.pin = i - 1; pic.dyn = 1; Object.assign(auto, { n: 0, sum: 0, wait: 0, was: null, miss: 0 }); try { i ? localStorage.setItem('tqc-quality', i - 1) : localStorage.removeItem('tqc-quality'); } catch { } if (i) pic.setLevel(i - 1); }), ...row('Time of day', ['Day', 'Sunset', 'Night'], pt.indexOf(st.tod[2] > .5 ? st.tod[1] : st.tod[0]), i => { todRun = null; st.tod = [pt[i], pt[i], 0]; setTime(...st.tod); }), ...row('Sound', ['All', 'No music', 'Off'], !S.on ? 2 : S.musicOn ? 0 : 1, i => { S.startSound(); S.setSound(i < 2); S.setMusic(i === 0); try { localStorage.setItem('tqc-sound', i < 2 ? '1' : '0'); localStorage.setItem('tqc-music', i === 0 ? '1' : '0'); } catch { } }), last); $('panel').dataset.menu = 1;
 } $('menuBtn').onclick = () => { if ($('panel').hidden) menu(); };
 
 // ---- what is close enough to use ----
@@ -266,7 +291,7 @@ function view(dt, t) {
   else {
     const c = Math.cos(eye.pitch), dir = V(Math.sin(eye.yaw) * c, -Math.sin(eye.pitch), Math.cos(eye.yaw) * c), side = V(-Math.cos(eye.yaw), 0, Math.sin(eye.yaw)), o = eye.pivot.clone().add(V(0, 1.5, 0)).addScaledVector(side, tall ? .12 : .42); if (blocked(o.x, o.y, o.z, .12)) o.copy(eye.pivot).add(V(0, 1.5, 0)); const want = (tall ? 4.5 : 3.7) + pl.v * .12; let d = .5; while (d < want) { const q = o.clone().addScaledVector(dir, -d); if (blocked(q.x, q.y, q.z, .22)) break; d += .16; } d = Math.min(d, want) - (d < want ? .12 : 0); eye.dist += (d - eye.dist) * (1 - Math.exp(-(d < eye.dist ? 22 : 3.5) * dt)); P = o.clone().addScaledVector(dir, -eye.dist); L = o.clone().addScaledVector(dir, 4);
   }
-  if (params.cam) [P, L, f] = [V(...params.cam[0]), V(...params.cam[1]), params.cam[2] || 50]; cam.position.copy(P); cam.lookAt(L); if (cam.fov !== f || cam.aspect !== innerWidth / innerHeight) { cam.fov = f; cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } me.root.visible = eye.film || eye.dist > .75;
+  if (params.cam) [P, L, f] = [V(...params.cam[0]), V(...params.cam[1]), params.cam[2] || 50]; cam.position.copy(P); cam.lookAt(L); if (cam.fov !== f || cam.aspect !== innerWidth / innerHeight) { cam.fov = f; cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } me.root.visible = !!eye.film || eye.dist > .75;
 }
 function friends(dt, t, speed) {
   // the mascot keeps to the front right, and drifts towards the goal when the player waits
@@ -286,7 +311,7 @@ function tune(ms) {
   if (params.q !== undefined || document.hidden || ms > 250 || st.pause) return; auto.wait += ms; if (auto.wait < 1400) return; auto.sum += ms; if (++auto.n < 45) return; const m = auto.sum / auto.n, w = auto.was; auto.sum = auto.n = 0;
   if (w && m > w.m * .93) { pic.setLevel(w.level); pic.dyn = w.dyn; auto.was = null; if (++auto.miss >= 2) return void (auto.wait = -1e9); auto.wait = -8000; return; } // no faster: the limit is elsewhere, so take the sharper picture back
   auto.was = null; if (m <= (coarse ? 37 : 24)) return; const now = { m, level: pic.level, dyn: pic.dyn };
-  if (pic.dyn > .8) pic.dyn = .78; else if (auto.pin < 0 && pic.level > 0) { pic.setLevel(pic.level - 1); pic.dyn = 1; } else if (pic.dyn > .6) pic.dyn = .6; else return; auto.was = now; auto.wait = 0;
+  if (pic.dyn > .8) pic.dyn = .78; else if (auto.pin < 0 && pic.level > 0) { pic.setLevel(pic.level - 1); pic.dyn = 1; } else if (pic.dyn > .6) pic.dyn = .6; else { if (look.real && !style.pin && m > 60 && !st.busy) { switchStyle(false, false); hint('This device was slow with the realistic look, so the drawn look is on. You can change it in the menu.'); } return; } auto.was = now; auto.wait = 0;
 } auto.miss = 0;
 
 let last = 0, time = 0;
@@ -297,12 +322,12 @@ const look3 = V(), camYaw = () => { cam.getWorldDirection(look3); return Math.at
 function sim(dt) {
   if (st.pause) dt = 0; time += dt; U.uTime.value = time; reel(dt); const sp = move(dt); gather(time); machines(dt); view(dt, time); friends(dt, time, sp); talk.tick(dt); if (st.started) { arrive(); find(); prompt(); } if (hintT > 0 && (hintT -= dt) <= 0) show($('hint'), false);
   if (todRun) { todRun.t += dt / todRun.dur; const k = Math.min(1, todRun.t); st.tod = k >= 1 ? [todRun.b, todRun.b, 0] : [todRun.a, todRun.b, smooth(0, 1, k)]; setTime(...st.tod); if (k >= 1) todRun = null; }
-  const hall = cam.position.x > 19 && cam.position.x < 45.5 && cam.position.z < -4 && cam.position.z > -20; dust.update(dt, cam, { hall, dune: pl.p.z > 34, ground, spout: world.spout }); const late = st.tod[2] > .5 ? st.tod[1] : st.tod[0]; S.world({ cam: cam.position, yaw: eye.film ? camYaw() : eye.yaw, hall, dune: cam.position.z > 34, night: late === 'night', sunset: late === 'sunset', awake: glow.v, core: world.core, spout: world.spout, drones: [dot, ...fleet], talking: talk.open, paused: st.pause }); lampsNear(); pointer(); keep(dt);
+  const hall = cam.position.x > 19 && cam.position.x < 45.5 && cam.position.z < -4 && cam.position.z > -20; dust.gain.value = look.real ? .32 - .26 * U.uStars.value : 1; dust.update(dt, cam, { hall, dune: pl.p.z > 34, ground, spout: world.spout }); const late = st.tod[2] > .5 ? st.tod[1] : st.tod[0]; S.world({ cam: cam.position, yaw: eye.film ? camYaw() : eye.yaw, hall, dune: cam.position.z > 34, night: late === 'night', sunset: late === 'sunset', awake: glow.v, core: world.core, spout: world.spout, drones: [dot, ...fleet], talking: talk.open, paused: st.pause }); lampsNear(); pointer(); keep(dt);
 }
 // remembers where the player is, for the next visit
 let keepT = 0; function keep(dt) { if (!st.started || st.pause || (keepT += dt) < 3) return; keepT = 0; try { st.step === 'start' ? 0 : localStorage.setItem('tqc-save', JSON.stringify({ step: st.step, tries: st.tries, got: st.got, x: pl.p.x, z: pl.p.z, tod: todRun ? [todRun.b, todRun.b, 0] : st.tod })); } catch { } }
 function draw() { pic.resize(innerWidth, innerHeight); pic.render(scene, cam, V(6, pl.p.y, pl.p.z - 14), dust.scene); } // shadows follow the player's place, never the camera, so turning around cannot switch far shadows on and off
 const onStep = run => { if (!st.started) return; const sand = pl.p.z > 34.3; S.step(run, sand, pl.p.x > 19 && pl.p.x < 45 && pl.p.z < -4); if (sand) dust.puff(pl.p, run); };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); $('loadText').textContent = 'The graphics stopped. Please reload the page.'; show($('load')); });
-if (params.manual) window.game = { film, auto, plans, dress, stage, step, dot: () => dot, core: () => core, fleet: () => fleet, st, pl, eye, talk, sim, draw, S, begin, act, world: () => world, near: () => near, pic: () => pic, setTime, cam, params, kan: () => kan };
+if (params.manual) window.game = { film, auto, style, switchStyle, plans, dress, stage, step, dot: () => dot, core: () => core, fleet: () => fleet, st, pl, eye, talk, sim, draw, S, begin, act, world: () => world, near: () => near, pic: () => pic, setTime, cam, params, kan: () => kan };
 const start = d => boot(d); if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);

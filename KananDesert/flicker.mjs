@@ -1,7 +1,7 @@
 // Dev tool: finds flicker. 1) every pair of surfaces that lie (almost) on top of each other; 2) pixels that change when only the depth rounding changes; 3) pixels that blink while the camera moves; 4) pixels that change when only the player's place (the shadow window) changes.
 // node flicker.mjs [overlap|depth|move|walk] ; writes heat pictures to $OUT (default /tmp/o)
 import http from 'http';import fs from 'fs';import path from 'path';import {createRequire} from 'module';const {chromium}=createRequire('/')('playwright');
-const root=new URL('./',import.meta.url).pathname,ty={html:'text/html',js:'text/javascript',woff2:'font/woff2'},out=process.env.OUT||'/tmp/o',what=process.argv[2]||'overlap';
+const root=new URL('./',import.meta.url).pathname,ty={html:'text/html',png:'image/png',json:'application/json',js:'text/javascript',woff2:'font/woff2'},out=process.env.OUT||'/tmp/o',what=process.argv[2]||'overlap';
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0]);try{r.setHeader('content-type',ty[f.split('.').pop()]||'application/octet-stream');r.end(fs.readFileSync(f))}catch{r.statusCode=404;r.end()}}).listen(0);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:960,height:540}});p.on('pageerror',e=>{console.log('[err]',e.message);process.exit(1)});
 await p.goto(`http://localhost:${srv.address().port}/dev_test.html`);await p.waitForFunction('window.ready',null,{timeout:30000});

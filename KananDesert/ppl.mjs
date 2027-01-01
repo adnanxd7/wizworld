@@ -1,0 +1,9 @@
+// Dev tool: portraits of the realistic people. node ppl.mjs out.png key[:pose] ... ; CAM=face|body|back
+import http from 'http';import fs from 'fs';import path from 'path';import {createRequire} from 'module';const {chromium}=createRequire('/')('playwright');
+const root=new URL('./',import.meta.url).pathname,ty={html:'text/html',png:'image/png',js:'text/javascript',woff2:'font/woff2'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0]);try{r.setHeader('content-type',ty[f.split('.').pop()]||'application/octet-stream');r.end(fs.readFileSync(f))}catch{r.statusCode=404;r.end()}}).listen(0);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:480,height:720}});
+p.on('console',m=>{const t=m.text();if(!/GPU stall|INVALID_OP/.test(t))console.log(t.slice(0,800))});p.on('pageerror',e=>{console.log(e.stack);process.exit(1)});
+await p.goto(`http://localhost:${srv.address().port}/dev_test.html?real=1`);await p.waitForFunction('window.ready',null,{timeout:90000});const C={body:[[1.1,1.35,2.9],1.0,34],face:[[.35,1.66,1.05],1.56,30],back:[[-1.0,1.5,-2.9],1.0,34],side:[[3,1.3,.4],1.0,34]};let i=0;
+for(const a of process.argv.slice(3))for(const c of (process.env.CAM||'body').split(',')){const [k,v,pose]=a.split(':');const [o,y,f]=C[c];await p.evaluate(`(async()=>{await sw(${JSON.stringify(k)});const s=ppl[${JSON.stringify(k)}];s.pose=${JSON.stringify(pose||'idle')};lab.m.root.visible=false;const X=-3,Z=-3,g=0;shot([X+${o[0]},${o[1]},Z+${o[2]}],[X,${y},Z],{at:[X,0,Z],ry:.25,v:${+v||0},fov:${f}});await new Promise(q=>requestAnimationFrame(q))})()`);await p.screenshot({path:`${process.argv[2]}_${i++}.png`})}
+await b.close();srv.close();
