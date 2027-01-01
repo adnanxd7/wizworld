@@ -3,7 +3,7 @@ import { U, setTime, mat, KIND } from './look.js';
 import { Picture, LEVELS } from './picture.js';
 import { buildWorld, ground, push, blocked, edge } from './world.js';
 import { person, mascot } from './people.js';
-import { Drone, Core, cell, lantern, shard, puddle } from './core.js';
+import { Drone, Core, cell, lantern, shard, puddle, soil } from './core.js';
 import { Dust } from './dust.js';
 import { V, lerp, smooth, col } from './shapes.js';
 import * as S from './sound.js';
@@ -14,7 +14,7 @@ const params = window.__test || {}; // set by the test tool only
 const bar = async (k, t) => { $('bar').firstChild.style.width = k * 100 + '%'; $('loadText').textContent = t; await frame(); };
 
 const canvas = $('view'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1, .14, 1400);
-let pic, world, me, kan, dust, people = {}, beacon, dot, core, fleet = [], cells = {}, lamps8 = [], pool;
+let pic, world, me, kan, dust, people = {}, beacon, dot, core, fleet = [], cells = {}, lamps8 = [], pool, wet;
 const st = { step: 'start', got: {}, tries: 0, seen: {}, tod: ['day', 'day', 0], started: false, busy: true };
 const pl = { p: V(-1, 0, 88), v: 0, yaw: Math.PI, vel: V(), idle: 0 };
 const eye = { yaw: Math.PI, pitch: .13, dist: 3.4, pivot: V(), rest: 9, film: null };
@@ -28,7 +28,7 @@ async function boot(saved) {
     await bar(.12, 'Loading the game'); await Promise.all([document.fonts.load('700 40px Mali'), document.fonts.load('700 40px Atkinson')]).catch(() => 0);
     await bar(.25, 'Building the canyon and the town'); world = buildWorld(scene);
     await bar(.6, 'Calling the people'); try { who = +localStorage.getItem('tqc-look') || 0; } catch { } dress(who); kan = mascot(); scene.add(kan.root); cast(); extras(); dust = new Dust();
-    await bar(.8, 'Mixing the colours'); pic = new Picture(canvas); let q = null; try { q = localStorage.getItem('tqc-quality'); if (localStorage.getItem('tqc-sound') === '0') S.setSound(false); } catch { } auto.pin = q !== null && LEVELS[+q] ? +q : -1; pic.setLevel(params.q ?? (auto.pin >= 0 ? auto.pin : coarse || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2));
+    await bar(.8, 'Mixing the colours'); pic = new Picture(canvas); let q = null; try { q = localStorage.getItem('tqc-quality'); if (localStorage.getItem('tqc-sound') === '0') S.setSound(false); if (localStorage.getItem('tqc-music') === '0') S.setMusic(false); } catch { } auto.pin = q !== null && LEVELS[+q] ? +q : -1; pic.setLevel(params.q ?? (auto.pin >= 0 ? auto.pin : coarse || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2));
   } catch (e) { console.error(e); $('loadText').textContent = 'This browser could not start the 3D view. Please update it, or try Chrome, Edge or Safari on another device.'; return; }
   if (saved?.step && saved.step !== 'start') Object.assign(st, { step: saved.step, tries: saved.tries | 0, got: saved.got || {} }), pl.back = { x: saved.x, z: saved.z }, st.tod = saved.tod || st.tod;
   pl.p.set(3.2, 0, 97.6); pl.p.y = ground(pl.p.x, pl.p.z); pl.yaw = .45; pl.turnTo = null; stage(st.step);
@@ -42,7 +42,7 @@ let who = 0;
 function dress(k) {
   who = LOOKS[k] ? k : 0; const old = me; me = person({ detail: 1.1, ...LOOKS[who].o }); me.step = onStep; me.root.position.copy(pl.p); me.root.rotation.y = pl.yaw; scene.add(me.root); if (old) { scene.remove(old.root); old.mesh.geometry.dispose(); }
   for (const b of document.querySelectorAll('[data-look]')) b.setAttribute('aria-pressed', +b.dataset.look === who); }
-let twirl = 0; const wear = i => { dress(i); twirl = 1; S.click(); try { localStorage.setItem('tqc-look', i); } catch { } };
+let twirl = 0; const wear = i => { S.startSound(); dress(i); twirl = 1; S.click(); try { localStorage.setItem('tqc-look', i); } catch { } };
 LOOKS.forEach((l, i) => { const b = document.createElement('button'), d = document.createElement('i'); b.dataset.look = i; d.style.background = l.dot; b.append(d, l.name); b.onclick = () => wear(i); $('looks').append(b); });
 function cast() {
   const put = (k, o, x, z, ry, pose, y = 0) => { const a = person(o); a.root.position.set(x, y, z); a.root.rotation.y = ry; a.pose = pose; scene.add(a.root); people[k] = { a, x, z, ry, y }; return people[k]; };
@@ -55,19 +55,19 @@ function cast() {
 function extras() {
   const plain = (geo, c, kind = KIND.FLAT) => { const n = geo.attributes.position.count, k = col(c), a = new Float32Array(n * 3), x = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a.set([k.r, k.g, k.b], i * 3); x[i * 2] = .35; } geo.setAttribute('aCol', new THREE.BufferAttribute(a, 3)); geo.setAttribute('aX', new THREE.BufferAttribute(x, 2)); return new THREE.Mesh(geo, mat(kind)); };
   for (const [x, z] of LOST) { const m = shard(); m.position.set(x, ground(x, z) + .8, z); m.visible = false; scene.add(m); lost.push(m); }
-  core = new Core(); core.root.position.copy(world.core); core.y = world.core.y; scene.add(core.root); dot = new Drone(1); scene.add(dot.root); fleet = world.dock.map((q, i) => { const d = new Drone([0, 2, 3, 0, 2, 3, 0, 2][i]); scene.add(d.root); return d; });
-  ['grey', 'orange', 'blue'].forEach(k => { cells[k] = cell(k); scene.add(cells[k]); }); lamps8 = world.crate.map((q, i) => { const l = lantern(i % 2 === 1); scene.add(l); return l; }); pool = puddle(); pool.visible = false; scene.add(pool);
+  core = new Core(); core.root.position.copy(world.core); core.y = world.core.y; scene.add(core.root); dot = new Drone(1); dot.tone = 3; scene.add(dot.root); fleet = world.dock.map((q, i) => { const d = new Drone([0, 2, 3, 0, 2, 3, 0, 2][i]); d.tone = [0, 2, 4, 5, 1, 3, 6, 2][i]; scene.add(d.root); return d; });
+  ['grey', 'orange', 'blue'].forEach(k => { cells[k] = cell(k); scene.add(cells[k]); }); lamps8 = world.crate.map((q, i) => { const l = lantern(i % 2 === 1); scene.add(l); return l; }); pool = puddle(); pool.visible = false; scene.add(pool); wet = soil(); scene.add(wet);
   beacon = plain(new THREE.OctahedronGeometry(.2), 0xb9dc3f); beacon.scale.set(1, 1.35, 1); scene.add(beacon); beacon.visible = false;
 }
 
 // Memory shards on the way down. Walk into one to pick it up: each one names a part of a good instruction.
 const LOST = [[-1.5, 74], [3.5, 62], [-2.5, 50], [1.5, 38]], lost = [];
-function gather(t) { lost.forEach((m, i) => { const on = !st.got[i] && st.started && !film.on && ['walk', 'tree'].includes(st.step); m.visible = on; if (!on) return; m.rotation.y = t * 1.4 + i; m.position.y = ground(LOST[i][0], LOST[i][1]) + .95 + Math.sin(t * 2.2 + i) * .1; if (!st.busy && Math.hypot(m.position.x - pl.p.x, m.position.z - pl.p.z) < 1.35) { st.got[i] = true; S.good(); dust.burst(m.position.clone(), .56, .94, .88); const n = Object.keys(st.got).length - 1, [a, b] = SHARDS[n]; hint(`${a}: ${b}.`, 'Memory shard'); goal(); } }); }
+function gather(t) { lost.forEach((m, i) => { const on = !st.got[i] && st.started && !film.on && ['walk', 'tree'].includes(st.step); m.visible = on; if (!on) return; m.rotation.y = t * 1.4 + i; m.position.y = ground(LOST[i][0], LOST[i][1]) + .95 + Math.sin(t * 2.2 + i) * .1; if (!st.busy && Math.hypot(m.position.x - pl.p.x, m.position.z - pl.p.z) < 1.35) { st.got[i] = true; dust.burst(m.position.clone(), .56, .94, .88); const n = Object.keys(st.got).length - 1; S.shard(n); const [a, b] = SHARDS[n]; hint(`${a}: ${b}.`, 'Memory shard'); goal(); } }); }
 /** Puts every machine where it belongs at a step of the story. */
 function stage(step) {
   const n = ['start', 'walk', 'tree', 'hall', 'mira', 'cell', 'lights', 'check', 'balcony', 'free'].indexOf(step), s = world.spots; for (const d of [dot, ...fleet]) { d.hold = null; d.spin = 0; d.look = null; d.mood = 'ok'; d.yaw = d.face = Math.PI; }
   dot.follow = n >= 3; if (n < 3) { dot.put(s.dot.x, s.dot.y, s.dot.z); dot.spin = 2.2; dot.mood = 'lost'; } else dot.put(pl.p.x - 1, pl.p.y + 1.9, pl.p.z + .5); fleet.forEach((d, i) => { const q = world.dock[i]; d.put(q.x, q.y, q.z); d.mood = 'off'; });
-  ['grey', 'orange', 'blue'].forEach((k, i) => { cells[k].position.copy(world.cells[2 - i]); cells[k].rotation.set(0, 0, 0); }); if (n >= 6) cells.blue.position.copy(world.socket); core.want = n >= 7 ? 1 : n === 6 ? .45 : 0; glow.want = n >= 7 ? 1 : n === 6 ? .4 : 0; lamps8.forEach((l, i) => { l.position.copy(n >= 7 ? row(i) : world.crate[i]); l.hang(n >= 7 ? 7.75 : 0); }); pool.visible = false;
+  ['grey', 'orange', 'blue'].forEach((k, i) => { cells[k].position.copy(world.cells[2 - i]); cells[k].rotation.set(0, 0, 0); }); if (n >= 6) cells.blue.position.copy(world.socket); core.want = n >= 7 ? 1 : n === 6 ? .45 : 0; glow.want = n >= 7 ? 1 : n === 6 ? .4 : 0; lamps8.forEach((l, i) => { l.position.copy(n >= 7 ? row(i) : world.crate[i]); l.hang(n >= 7 ? 7.75 : 0); }); pool.visible = false; const q = s.tree; wet.position.set(q.x, .245, q.z); wet.visible = n >= 3; wet.scale.set(.93, 1, .93);
 }
 const row = (i, y = 4.1) => V(22.6 + i * 2.75, y, -12), glow = { v: 0, want: 0 };
 /** Moves the machines, and lets story code wait in game time, so that a pause also pauses the show. */
@@ -110,7 +110,7 @@ document.addEventListener('pointerlockchange', () => { mouse.x = null; mouse.edg
 document.addEventListener('mousemove', e => { if (coarse || touch.look) return; if (locked()) { if (Math.abs(e.movementX) < 400) turnBy(e.movementX, e.movementY); return; } if (needMouse() || e.target !== canvas) { mouse.x = null; mouse.edge = 0; return; } if (mouse.x !== null) turnBy((e.clientX - mouse.x) * 1.5, (e.clientY - mouse.y) * 1.3); mouse.x = e.clientX; mouse.y = e.clientY; const k = e.clientX / innerWidth; mouse.edge = k < .06 ? -1 : k > .94 ? 1 : 0; });
 document.documentElement.addEventListener('mouseleave', () => { mouse.x = null; mouse.edge = 0; });
 document.addEventListener('click', e => { if (e.target.closest?.('button,#talk')) setTimeout(hold, 0); });
-canvas.addEventListener('pointerdown', e => { document.activeElement?.blur?.(); if (st.started) S.startSound(); if (e.pointerType === 'touch' && !coarse) { coarse = true; document.body.classList.add('touch'); } try { canvas.setPointerCapture(e.pointerId); } catch { } if (film.on) return; if (talk.open) { talk.next(); return; } if (!st.started) return; if (e.pointerType === 'mouse') { if (locked()) { if (near) act(); return; } hold(); } if (e.pointerType === 'touch' && e.clientX < innerWidth * .5 && !touch.stick) { touch.stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; const k = $('stick'); k.style.left = e.clientX + 'px'; k.style.top = e.clientY + 'px'; show(k); } else if (!touch.look) touch.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerdown', e => { document.activeElement?.blur?.(); S.startSound(); if (e.pointerType === 'touch' && !coarse) { coarse = true; document.body.classList.add('touch'); } try { canvas.setPointerCapture(e.pointerId); } catch { } if (film.on) return; if (talk.open) { talk.next(); return; } if (!st.started) return; if (e.pointerType === 'mouse') { if (locked()) { if (near) act(); return; } hold(); } if (e.pointerType === 'touch' && e.clientX < innerWidth * .5 && !touch.stick) { touch.stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; const k = $('stick'); k.style.left = e.clientX + 'px'; k.style.top = e.clientY + 'px'; show(k); } else if (!touch.look) touch.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('pointermove', e => { if (touch.stick?.id === e.pointerId) { let x = (e.clientX - touch.stick.x) / 52, y = (e.clientY - touch.stick.y) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } touch.x = x; touch.y = y; $('stick').firstChild.style.transform = `translate(${x * 40}px,${y * 40}px)`; } else if (touch.look?.id === e.pointerId && !locked()) { const k = e.pointerType === 'touch' ? .0062 : .0046; eye.yaw -= (e.clientX - touch.look.x) * k; eye.pitch = Math.max(-.55, Math.min(1.0, eye.pitch + (e.clientY - touch.look.y) * k * .8)); touch.look.x = e.clientX; touch.look.y = e.clientY; eye.rest = 0; } });
 const up = e => { if (touch.stick?.id === e.pointerId) { touch.stick = null; touch.x = touch.y = 0; $('stick').firstChild.style.transform = ''; show($('stick'), false); } if (touch.look?.id === e.pointerId) touch.look = null; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 $('act').onclick = act; $('talk').onclick = e => { if (e.target.closest('.opts')) return; talk.next(); };
@@ -119,10 +119,10 @@ let padWas = false; function pad() { const g = [...(navigator.getGamepads?.() ||
 // ---- talking ----
 const talk = {
   open: false, res: null, pick: null, full: '', n: 0,
-  say(who, text, opts) { this.open = true; show($('talk')); $('talk').querySelector('p').textContent = opts ? text : ''; $('talk').querySelector('.name').textContent = who; const o = $('talk').querySelector('.opts'); o.replaceChildren(); show($('talk').querySelector('.next'), !opts); this.full = text; this.n = opts ? text.length : 0; this.pick = null; if (who === 'Kanan') S.chirp(3); return new Promise(r => { this.res = r; if (opts) { this.pick = i => { if (!opts[i]) return; this.pick = null; S.click(); this.close(); r(i); }; opts.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => this.pick?.(i); o.append(b); }); free(); } }); },
+  say(who, text, opts) { this.open = true; show($('talk')); $('talk').querySelector('p').textContent = opts ? text : ''; $('talk').querySelector('.name').textContent = who; const o = $('talk').querySelector('.opts'); o.replaceChildren(); show($('talk').querySelector('.next'), !opts); this.full = text; this.n = opts ? text.length : 0; this.pick = null; this.who = who; return new Promise(r => { this.res = r; if (opts) { this.pick = i => { if (!opts[i]) return; this.pick = null; S.click(); this.close(); r(i); }; opts.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => this.pick?.(i); o.append(b); }); free(); } }); },
   next() { if (this.pick) return; if (this.n < this.full.length) { this.n = this.full.length; return; } const r = this.res; this.res = null; this.close(); S.click(); r?.(); },
   close() { this.open = false; show($('talk'), false); },
-  tick(dt) { if (!this.open) return; this.n = Math.min(this.full.length, this.n + dt * 62); $('talk').querySelector('p').textContent = this.full.slice(0, this.n | 0); },
+  tick(dt) { if (!this.open) return; const was = this.n | 0; this.n = Math.min(this.full.length, this.n + dt * 46); if ((this.n | 0) > was) S.voice(this.who, this.full[(this.n | 0) - 1], this.full.at(-1)); $('talk').querySelector('p').textContent = this.full.slice(0, this.n | 0); },
 };
 async function lines(list) { st.busy = true; for (const [w, t] of list) await talk.say(w, t); st.busy = false; }
 const STEP = { start: 'walk' }; function goal() { const n = LOST.filter((_, i) => st.got[i]).length, k = STEP[st.step] || st.step; $('goal').textContent = GOALS[k] + (k === 'walk' ? ` (${n} of ${LOST.length})` : k === 'check' ? ` (${Object.keys(st.seen.claims || {}).length} of ${CLAIMS.length})` : ''); show($('goal'), st.started); }
@@ -151,8 +151,8 @@ const plans = { tree: {}, cell: {}, lights: {} };
 function write(name) {
   const J = JOBS[name], plan = plans[name]; return new Promise(done => {
     const screen = el('p', 'inst'), send = el('button', 'main', J.send), kids = [el('h2', '', J.title), screen], fresh = () => { screen.replaceChildren(el('small', '', `To ${J.to}:`), wordsOf(name, plan) || 'Choose your words below.'); send.disabled = !plan.goal; };
-    for (const [k, [label, cards]] of Object.entries(J.parts)) { const box = el('div', cards.length === 3 ? 'cards three' : 'cards'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', label); const bs = cards.map(([id, t]) => { const b = el('button', '', t); b.dataset.card = id; b.onclick = () => { plan[k] = plan[k] === id ? null : id; mark(); S.click(); fresh(); }; return b; }), mark = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', plan[k] === cards[i][0])); mark(); box.append(...bs); kids.push(el('div', 'lab', label), box); }
-    send.onclick = () => { show($('panel'), false); S.chirp(4); canvas.focus(); done(); }; fresh(); panel(...kids, send);
+    for (const [k, [label, cards]] of Object.entries(J.parts)) { const box = el('div', cards.length === 3 ? 'cards three' : 'cards'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', label); const bs = cards.map(([id, t]) => { const b = el('button', '', t); b.dataset.card = id; b.onclick = () => { plan[k] = plan[k] === id ? null : id; mark(); S.card(!!plan[k]); fresh(); }; return b; }), mark = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', plan[k] === cards[i][0])); mark(); box.append(...bs); kids.push(el('div', 'lab', label), box); }
+    send.onclick = () => { show($('panel'), false); S.send(); canvas.focus(); done(); }; fresh(); S.open(); panel(...kids, send);
   });
 }
 /** Write, watch, hear what went wrong, change the words, and try again until it works. */
@@ -174,9 +174,10 @@ async function treeJob() {
   st.busy = true; dot.spin = 0; dot.look = pl.p; face(dot.p); if (!st.seen.tree) await lines(TALK.tree); st.seen.tree = true; st.busy = true;
   await job('tree', async plan => {
     const s = world.spots, on = { some: kan.root.position, plant: s.pot, tree: s.tree }[plan.goal]; stand(-2.2, -3.4, -2.4); dot.spin = 0; dot.mood = 'ok'; dot.look = null; watch({ some: [-3.4, 2.3, .4], plant: [1.2, 2.4, -6.2], tree: [-5.6, 2.3, -1.9] }[plan.goal], () => dot.p.clone().lerp(on, .35).add(V(0, -.3, 0)), 50);
-    await dot.to(above(s.pool, 1.6), 3.2); await dot.to(above(s.pool, .62), 2); S.whoosh(); splash(s.pool, 14); await wait(.7); await dot.to(above(s.pool, 1.9), 2.4); await dot.to(above(on, plan.goal === 'tree' ? 1.35 : 1.7).add(plan.goal === 'tree' ? V(1.0, 0, .75) : V()), 3);
-    const T = plan.goal === 'some' ? 2.2 : { little: .35, wet: 2.8 }[plan.limit] || 6.5; let t = 0, k = 0; const pour = dt => { t += dt; k += dt * 46; while (k > 1) { k--; const q = dot.p; dust.add(3, q.x + (Math.random() - .5) * .14, q.y - .3, q.z + (Math.random() - .5) * .14, (Math.random() - .5) * .5, -.6, (Math.random() - .5) * .5, .06, .62, .9, .95, .95, .75); } if (plan.goal === 'tree' && t > 2.6) { pool.visible = true; pool.position.set(-8.3, .012, -5.4); pool.scale.setScalar(Math.min(3.2, .3 + (t - 2.6) * .8)); } }; jobs.add(pour);
-    if (plan.goal === 'some') { await wait(.9); kan.happy = 1; S.bad(); } if (T > 5) { await wait(4); S.chirp(4); } await wait(T > 5 ? 2.5 : T); jobs.delete(pour); await wait(.7);
+    await dot.to(above(s.pool, 1.6), 3.2); await dot.to(above(s.pool, .62), 2); S.splash(s.pool); splash(s.pool, 14); await wait(.7); await dot.to(above(s.pool, 1.9), 2.4); await dot.to(above(on, plan.goal === 'tree' ? 1.35 : 1.7).add(plan.goal === 'tree' ? V(.72, 0, .54) : V()), 3);
+    const T = plan.goal === 'some' ? 2.2 : { little: .35, wet: 2.8 }[plan.limit] || 6.5; const tree = plan.goal === 'tree'; let t = 0, k = 0, drip = 0; const pour = dt => { t += dt; k += dt * 46; if ((drip -= dt) < 0) { drip = .09; S.pour(dot.p); } while (k > 1) { k--; const q = dot.p; dust.add(3, q.x + (Math.random() - .5) * .14, q.y - .3, q.z + (Math.random() - .5) * .14, (Math.random() - .5) * .3 - (tree ? .55 : 0), -.6, (Math.random() - .5) * .3 - (tree ? .41 : 0), .06, .62, .9, .95, .95, tree ? .52 : .75); }
+      if (tree) { wet.visible = true; const r = Math.min(.93, .25 + t * .3); wet.scale.set(r, 1, r); } if (plan.goal === 'tree' && t > 2.6) { pool.visible = true; pool.position.set(s.tree.x, .012, s.tree.z); const r = Math.min(3.6, 1.15 + (t - 2.6) * .75); pool.scale.set(r, 1, r); } }; jobs.add(pour);
+    if (plan.goal === 'some') { await wait(.9); kan.happy = 1; S.bad(); } if (T > 5) { await wait(4); S.chirp(4, dot.p, true); } await wait(T > 5 ? 2.5 : T); jobs.delete(pour); await wait(.7);
   });
   pool.visible = false; await lines(TALK.treeDone); dot.act = false; dot.follow = true; cut(); step('hall');
 }
@@ -186,12 +187,12 @@ const splash = (p, n) => { for (let i = 0; i < n; i++) dust.add(3, p.x, p.y + .0
 async function cellJob() {
   await job('cell', async (plan, bad) => {
     const c = cells[{ any: 'grey', best: 'orange', blue: 'blue' }[plan.goal]], dev = people.carrier, D = V(35.0, 0, -11.2); dot.act = true; dev.still = true; dev.a.root.position.copy(D); dev.a.root.rotation.y = -1.2; stand(40.2, -15.6, -1.4); dot.put(37.4, 1.8, -9.4); dot.mood = 'ok';
-    watch([29.7, 2.7, -11.6], () => dot.p.clone().lerp(V(35, 1.3, -11.5), .25), 46); await wait(.5); const grab = above(c.position, c.grip); await dot.to(above(grab, .7), 2.6); await dot.to(grab, 1.4); dot.take(c); S.click(); await wait(.35); await dot.to(above(grab, .8), 1.6);
-    if (plan.limit === 'care') { dot.mood = 'lost'; const q = dot.p.clone(); for (let i = 0; i < 7; i++) { await dot.to(above(q, .04).add(V((i % 2 ? .12 : -.12), 0, -.05 * i)), .5); if (i % 2) S.chirp(1); } await wait(.4); dev.still = false; return; }
-    if (plan.limit !== 'slow') { S.whoosh(); await dot.to(above(D, 1.62), 7.5); S.bad(); dust.burst(above(D, 1.6), 1, .85, .55); dot.drop(); dot.spin = 9; dot.mood = 'lost'; dot.to(above(D, 2.7).add(V(-1.6, 0, .8)), 3); let vy = 1.6, x = -1.1; const fall = dt => { const o = c.position; vy -= 9 * dt; o.y += vy * dt; o.x += x * dt; o.z -= .5 * dt; c.rotation.z += 5 * dt * (Math.abs(x) > .05 ? 1 : 0); if (o.y < .14) { o.y = .14; vy = Math.abs(vy) > .8 ? -vy * .35 : 0; x *= .6; if (Math.abs(x) < .05) { c.rotation.z = Math.PI / 2; x = 0; } } }; jobs.add(fall); await wait(1.8); await talk.say('Dev', 'Hey! Watch where you fly!'); jobs.delete(fall); dev.still = false; return; }
-    await dot.to(V(37.6, 2.5, -9.6), 1.7); await dot.to(V(37.2, 2.5, -13.4), 1.7); await dot.to(above(world.socket, c.grip + .8), 1.7); await dot.to(above(world.socket, c.grip), 1.1); dot.drop(); c.position.copy(world.socket); S.click(); dot.to(above(world.socket, 2.2).add(V(-1.4, 0, 1)), 1.6);
-    if (bad.length) { await wait(.5); S.bad(); if (plan.goal === 'best') for (let i = 0; i < 3; i++) { dust.burst(above(world.socket, .5), .42, .36, .42); await wait(.35); } else { core.want = .1; await wait(.9); core.want = 0; } await wait(.8); dev.still = false; return; }
-    dust.burst(above(world.socket, .5), .5, .8, 1); watch([35.6, 1.7, -11.4], () => V(37.6, 2.6, -16.8), 58); core.want = .45; glow.want = .4; S.grand(); await wait(2.6); dev.still = false;
+    watch([29.7, 2.7, -11.6], () => dot.p.clone().lerp(V(35, 1.3, -11.5), .25), 46); await wait(.5); const grab = above(c.position, c.grip); await dot.to(above(grab, .7), 2.6); await dot.to(grab, 1.4); dot.take(c); S.grab(c.position); await wait(.35); await dot.to(above(grab, .8), 1.6);
+    if (plan.limit === 'care') { dot.mood = 'lost'; const q = dot.p.clone(); for (let i = 0; i < 7; i++) { await dot.to(above(q, .04).add(V((i % 2 ? .12 : -.12), 0, -.05 * i)), .5); if (i % 2) S.chirp(1, dot.p, true); } await wait(.4); dev.still = false; return; }
+    if (plan.limit !== 'slow') { S.whoosh(dot.p); await dot.to(above(D, 1.62), 7.5); S.crash(D); S.chirp(3, dot.p, true); dust.burst(above(D, 1.6), 1, .85, .55); dot.drop(); dot.spin = 9; dot.mood = 'lost'; dot.to(above(D, 2.7).add(V(-1.6, 0, .8)), 3); let vy = 1.6, x = -1.1; const fall = dt => { const o = c.position; vy -= 9 * dt; o.y += vy * dt; o.x += x * dt; o.z -= .5 * dt; c.rotation.z += 5 * dt * (Math.abs(x) > .05 ? 1 : 0); if (o.y < .14) { o.y = .14; vy = Math.abs(vy) > .8 ? -vy * .35 : 0; x *= .6; if (Math.abs(x) < .05) { c.rotation.z = Math.PI / 2; x = 0; } } }; jobs.add(fall); await wait(1.8); await talk.say('Dev', 'Hey! Watch where you fly!'); jobs.delete(fall); dev.still = false; return; }
+    await dot.to(V(37.6, 2.5, -9.6), 1.7); await dot.to(V(37.2, 2.5, -13.4), 1.7); await dot.to(above(world.socket, c.grip + .8), 1.7); await dot.to(above(world.socket, c.grip), 1.1); dot.drop(); c.position.copy(world.socket); S.plug(world.socket); dot.to(above(world.socket, 2.2).add(V(-1.4, 0, 1)), 1.6);
+    if (bad.length) { await wait(.5); plan.goal === 'best' ? S.fizz(world.socket) : S.empty(world.socket); if (plan.goal === 'best') for (let i = 0; i < 3; i++) { dust.burst(above(world.socket, .5), .42, .36, .42); await wait(.35); } else { core.want = .1; await wait(.9); core.want = 0; } await wait(.8); dev.still = false; return; }
+    dust.burst(above(world.socket, .5), .5, .8, 1); watch([35.6, 1.7, -11.4], () => V(37.6, 2.6, -16.8), 58); core.want = .45; glow.want = .4; S.wake(false); await wait(2.6); dev.still = false;
   });
   stage('lights'); await lines(TALK.cellDone); cut(); dot.act = false; step('lights'); st.busy = false;
 }
@@ -200,12 +201,12 @@ async function cellJob() {
 async function lightsJob() {
   await job('lights', async (plan, bad) => {
     const wild = plan.goal !== 'row', y = plan.context === 'under' ? 4.1 : 1.75, order = plan.example === 'like' ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 2, 4, 6, 1, 3, 5, 7], mess = [V(25.6, 2.5, -17.9), V(29, .24, -11.4), V(29.5, .24, -12.3), V(28.5, .24, -12.5), V(33, 5.4, -9), V(24.2, 1.3, -8), V(31.2, .24, -13.8), V(35.6, 3, -12)];
-    dot.act = true; dot.put(41.4, 2.3, -13.6); stand(38.2, -13.4, -2.0); watch([21.3, wild ? 3.6 : 2.7, wild ? -13.4 : -14.9], () => V(31.5, wild ? 1.6 : y > 3 ? 3.5 : 2.2, -12), 58); S.grand();
+    dot.act = true; dot.put(41.4, 2.3, -13.6); stand(38.2, -13.4, -2.0); watch([21.3, wild ? 3.6 : 2.7, wild ? -13.4 : -14.9], () => V(31.5, wild ? 1.6 : y > 3 ? 3.5 : 2.2, -12), 58);
     await Promise.all(fleet.map(async (d, i) => {
-      await wait(.3 + i * .32); d.mood = 'ok'; S.chirp(1); await d.to(above(d.p, 1.5 + (i % 3) * .3), 2.4); const stolen = i === 1 && !wild && plan.limit !== 'crate', l = lamps8[order[i]], to = wild ? mess[i] : row(i, y);
-      if (stolen) { await d.to(above(kan.root.position, .75), 6); kan.held = d; S.bad(); await d.to(above(to, .75), 4.2); return; }
-      await d.to(above(l.position, 1.5), 5.5); await d.to(above(l.position, l.grip), 2.6); d.take(l); await d.to(above(l.position, 1.6), 3); await d.to(above(to, l.grip), wild ? 4 + i % 3 : 5.2); d.drop(); l.position.copy(to); l.rotation.y = 0; if (!wild) l.hang(7.75); S.click(); if (wild) { d.mood = 'lost'; d.spin = 3 + i % 3; } else await d.to(above(to, 1.5).add(V(0, 0, 1.8)), 2.5);
-    })); await wait(1.4); kan.held = null; if (!bad.length) { watch([35.2, 1.9, -11.3], () => V(37.6, 2.75, -16.8), 56); core.want = 1; glow.want = 1; S.grand(); await wait(2.6); }
+      await wait(.3 + i * .32); d.mood = 'ok'; S.chirp(2, d.p); await d.to(above(d.p, 1.5 + (i % 3) * .3), 2.4); const stolen = i === 1 && !wild && plan.limit !== 'crate', l = lamps8[order[i]], to = wild ? mess[i] : row(i, y);
+      if (stolen) { await d.to(above(kan.root.position, .75), 6); kan.held = d; S.chirp(4, kan.root.position, true); await d.to(above(to, .75), 4.2); return; }
+      await d.to(above(l.position, 1.5), 5.5); await d.to(above(l.position, l.grip), 2.6); d.take(l); S.grab(l.position); await d.to(above(l.position, 1.6), 3); await d.to(above(to, l.grip), wild ? 4 + i % 3 : 5.2); d.drop(); l.position.copy(to); l.rotation.y = 0; if (!wild) l.hang(7.75); wild ? S.empty(to) : S.lamp(i, to); if (wild) { d.mood = 'lost'; d.spin = 3 + i % 3; } else await d.to(above(to, 1.5).add(V(0, 0, 1.8)), 2.5);
+    })); await wait(1.4); kan.held = null; if (!bad.length) { watch([35.2, 1.9, -11.3], () => V(37.6, 2.75, -16.8), 56); core.want = 1; glow.want = 1; S.wake(true); await wait(2.6); }
   });
   stage('check'); await lines(TALK.report); cut(); dot.act = false; st.seen.claims = {}; step('check'); st.busy = false;
 }
@@ -231,7 +232,7 @@ function face(p) { pl.turnTo = Math.atan2(p.x - pl.p.x, p.z - pl.p.z); }
 function menu() {
   if (!$('panel').hidden) { if ($('panel').dataset.menu) { show($('panel'), false); delete $('panel').dataset.menu; st.pause = false; canvas.focus(); } return; } st.pause = true; const row = (label, items, cur, f) => { const d = el('div', 'row'), bs = items.map((t, i) => { const b = el('button', '', t); b.setAttribute('aria-pressed', i === cur); b.onclick = () => { f(i); bs.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); S.click(); }; return b; }); d.append(...bs); const g = el('div', 'set'); g.append(el('div', 'lab', label), d); return [g]; };
   const back = el('button', 'main', 'Back to the game'); back.onclick = () => menu(); const re = el('button', '', 'Start again'); re.onclick = () => { delete $('panel').dataset.menu; st.pause = false; talk.close(); again(); }; const last = el('div', 'row'); last.append(back, re); const pt = ['day', 'sunset', 'night'];
-  panel(el('h2', '', 'Paused'), ...row('Traveller', LOOKS.map(l => l.name), who, wear), ...row('Graphics', ['Auto', ...LEVELS.map(l => l.name)], auto.pin + 1, i => { auto.pin = i - 1; pic.dyn = 1; Object.assign(auto, { n: 0, sum: 0, wait: 0, was: null, miss: 0 }); try { i ? localStorage.setItem('tqc-quality', i - 1) : localStorage.removeItem('tqc-quality'); } catch { } if (i) pic.setLevel(i - 1); }), ...row('Time of day', ['Day', 'Sunset', 'Night'], pt.indexOf(st.tod[2] > .5 ? st.tod[1] : st.tod[0]), i => { todRun = null; st.tod = [pt[i], pt[i], 0]; setTime(...st.tod); }), ...row('Sound', ['On', 'Off'], S.on ? 0 : 1, i => { S.setSound(!i); try { localStorage.setItem('tqc-sound', i ? '0' : '1'); } catch { } }), last); $('panel').dataset.menu = 1;
+  panel(el('h2', '', 'Paused'), ...row('Traveller', LOOKS.map(l => l.name), who, wear), ...row('Graphics', ['Auto', ...LEVELS.map(l => l.name)], auto.pin + 1, i => { auto.pin = i - 1; pic.dyn = 1; Object.assign(auto, { n: 0, sum: 0, wait: 0, was: null, miss: 0 }); try { i ? localStorage.setItem('tqc-quality', i - 1) : localStorage.removeItem('tqc-quality'); } catch { } if (i) pic.setLevel(i - 1); }), ...row('Time of day', ['Day', 'Sunset', 'Night'], pt.indexOf(st.tod[2] > .5 ? st.tod[1] : st.tod[0]), i => { todRun = null; st.tod = [pt[i], pt[i], 0]; setTime(...st.tod); }), ...row('Sound', ['All', 'No music', 'Off'], !S.on ? 2 : S.musicOn ? 0 : 1, i => { S.startSound(); S.setSound(i < 2); S.setMusic(i === 0); try { localStorage.setItem('tqc-sound', i < 2 ? '1' : '0'); localStorage.setItem('tqc-music', i === 0 ? '1' : '0'); } catch { } }), last); $('panel').dataset.menu = 1;
 } $('menuBtn').onclick = () => { if ($('panel').hidden) menu(); };
 
 // ---- what is close enough to use ----
@@ -292,15 +293,16 @@ let last = 0, time = 0;
 function tick(now) {
   const ms = last ? now - last : 16; last = now; const dt = Math.min(.05, ms / 1000) * (params.speed || 1); if (!params.manual) requestAnimationFrame(tick); sim(dt); draw(); tune(ms);
 }
+const look3 = V(), camYaw = () => { cam.getWorldDirection(look3); return Math.atan2(look3.x, look3.z); };
 function sim(dt) {
   if (st.pause) dt = 0; time += dt; U.uTime.value = time; reel(dt); const sp = move(dt); gather(time); machines(dt); view(dt, time); friends(dt, time, sp); talk.tick(dt); if (st.started) { arrive(); find(); prompt(); } if (hintT > 0 && (hintT -= dt) <= 0) show($('hint'), false);
   if (todRun) { todRun.t += dt / todRun.dur; const k = Math.min(1, todRun.t); st.tod = k >= 1 ? [todRun.b, todRun.b, 0] : [todRun.a, todRun.b, smooth(0, 1, k)]; setTime(...st.tod); if (k >= 1) todRun = null; }
-  const hall = cam.position.x > 19 && cam.position.x < 45.5 && cam.position.z < -4 && cam.position.z > -20; dust.update(dt, cam, { hall, dune: pl.p.z > 34, ground, spout: world.spout }); S.wind(hall ? .012 : pl.p.z > 34 ? .05 : .03); lampsNear(); pointer(); keep(dt);
+  const hall = cam.position.x > 19 && cam.position.x < 45.5 && cam.position.z < -4 && cam.position.z > -20; dust.update(dt, cam, { hall, dune: pl.p.z > 34, ground, spout: world.spout }); const late = st.tod[2] > .5 ? st.tod[1] : st.tod[0]; S.world({ cam: cam.position, yaw: eye.film ? camYaw() : eye.yaw, hall, dune: cam.position.z > 34, night: late === 'night', sunset: late === 'sunset', awake: glow.v, core: world.core, spout: world.spout, drones: [dot, ...fleet], talking: talk.open, paused: st.pause }); lampsNear(); pointer(); keep(dt);
 }
 // remembers where the player is, for the next visit
 let keepT = 0; function keep(dt) { if (!st.started || st.pause || (keepT += dt) < 3) return; keepT = 0; try { st.step === 'start' ? 0 : localStorage.setItem('tqc-save', JSON.stringify({ step: st.step, tries: st.tries, got: st.got, x: pl.p.x, z: pl.p.z, tod: todRun ? [todRun.b, todRun.b, 0] : st.tod })); } catch { } }
 function draw() { pic.resize(innerWidth, innerHeight); pic.render(scene, cam, V(6, pl.p.y, pl.p.z - 14), dust.scene); } // shadows follow the player's place, never the camera, so turning around cannot switch far shadows on and off
-const onStep = run => { if (!st.started) return; const sand = pl.p.z > 34.3; S.step(run, sand); if (sand) dust.puff(pl.p, run); };
+const onStep = run => { if (!st.started) return; const sand = pl.p.z > 34.3; S.step(run, sand, pl.p.x > 19 && pl.p.x < 45 && pl.p.z < -4); if (sand) dust.puff(pl.p, run); };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); $('loadText').textContent = 'The graphics stopped. Please reload the page.'; show($('load')); });
 if (params.manual) window.game = { film, auto, plans, dress, stage, step, dot: () => dot, core: () => core, fleet: () => fleet, st, pl, eye, talk, sim, draw, S, begin, act, world: () => world, near: () => near, pic: () => pic, setTime, cam, params, kan: () => kan };
 const start = d => boot(d); if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);

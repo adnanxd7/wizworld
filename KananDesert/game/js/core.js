@@ -72,3 +72,5 @@ export function lantern(green) {
 export function shard() { return kit('shard', add => { add(K.LIVE, new THREE.OctahedronGeometry(.17).scale(1, 1.4, 1), TEAL, null, .4); add(K.SKIN, ring(.31, .022, 36), 0x46518f, T(0, 0, 0, 0, 1.2), .8); }); }
 /** Water on the ground, for a drone that does not stop. */
 export function puddle() { return kit('puddle', add => { const s = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const a = i / 40 * PI * 2, r = 1 + sin(a * 3 + 1) * .09 + sin(a * 5) * .06; i ? s.lineTo(cos(a) * r, sin(a) * r) : s.moveTo(cos(a) * r, sin(a) * r); } add(K.FLAT, new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }).rotateX(-PI / 2), 0x86cfd2, null, .5); }); }
+/** Dark, wet earth around the tree. */
+export function soil() { return kit('soil', add => add(K.FLAT, new THREE.CylinderGeometry(1, 1, .04, 30), 0x6a3f3a, null, .5)); }

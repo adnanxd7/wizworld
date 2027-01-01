@@ -48,7 +48,7 @@ export const CLAIMS = [
 export const GOALS = { walk: 'Walk down to the town. Pick up the memory shards', tree: 'Find the lost drone by the pool', hall: 'Find the Core Hall on the right', mira: 'Talk to Mira at the desk', cell: 'Tell Dot which power cell to bring', lights: 'Give the Core its instructions', check: 'Check what the Core says', balcony: 'Go out to the balcony', free: 'Look around the town' };
 const K = 'Kanan', M = 'Mira', C = 'The Core', D = 'Dot';
 export const TALK = {
-  start: [[K, 'Did you see that? Those were our drones!'], [K, 'The AI Core runs this whole town. Last night a storm wiped its memory. Now it is quiet, and the drones do not know what to do.'], [K, 'They still listen. But they do exactly what you say, word for word.']],
+  start: [[K, 'Hey, you! Over here. I am Kanan, the little blue flyer next to you. I am your guide.'], [K, 'Did you see that? Those were our drones!'], [K, 'The AI Core runs this whole town. Last night a storm wiped its memory. Now it is quiet, and the drones do not know what to do.'], [K, 'They still listen. But they do exactly what you say, word for word.']],
   what: [[K, 'It is the AI that looks after our town. It is quick and strong, but it cannot read minds. It only has the words that you give it.']],
   go: [[K, 'Then come on! Look out for memory shards on the way. The storm blew them all over the sand.']],
   gate: [[K, 'This is the square. See that drone going in circles by the pool? That is Dot. Let us try a few words on it.']],
