@@ -89,7 +89,7 @@ export function world(w) {
 }
 
 // ---- voices: every letter that appears may make a small sound, in the speaker's own way ----
-const VOICE = { Kanan: { f: 880, k: 'bird' }, Dot: { f: 520, k: 'chip' }, 'The Core': { f: 147, k: 'deep' }, Mira: { f: 245 }, Idris: { f: 132 }, Noor: { f: 262 }, Dev: { f: 165 }, Sami: { f: 196 }, You: { f: 0 } }; let said = 0;
+const VOICE = { 'AI Skill Academy': { f: 880, k: 'bird' }, Dot: { f: 520, k: 'chip' }, 'The Core': { f: 147, k: 'deep' }, Mira: { f: 245 }, Idris: { f: 132 }, Noor: { f: 262 }, Dev: { f: 165 }, Sami: { f: 196 }, You: { f: 0 } }; let said = 0;
 export function voice(who, ch, end) {
   if (!A || !N || !/[a-z0-9]/i.test(ch) || A.currentTime - said < .075) return; said = A.currentTime; const V = VOICE[who] || { f: 200 }, t = said; if (!V.f) return; const up = end === '?' ? 1.18 : 1, c = ch.toLowerCase().charCodeAt(0), f = V.f * 2 ** ([0, 2, -2, 3, 5, -3][c % 6] / 12) * up;
   if (V.k === 'bird') note('sine', f, t, .085, .06, { end: f * (c % 2 ? 1.28 : .84), at: .012, wet: .25 }); else if (V.k === 'chip') note('square', f * (c % 3 ? 1 : 1.5), t, .05, .034, { cut: 2100, wet: .15 }); else if (V.k === 'deep') { note('triangle', f, t, .24, .06, { at: .03, wet: .6 }); note('sine', f * 3.01, t, .2, .014, { at: .03, wet: .6 }); }

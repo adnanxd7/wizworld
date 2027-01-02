@@ -10,7 +10,7 @@ import { Drone, Core, cell, lantern, shard, puddle, soil } from './core.js';
 import { Dust } from './dust.js';
 import { V, lerp, smooth, col } from './shapes.js';
 import * as S from './sound.js';
-import { NAME, CHAPTER, SHARDS, JOBS, wordsOf, faults, CLAIMS, FILM, GOALS, TALK, PEOPLE, SKILLS, LOOKS } from './story.js';
+import { NAME, GUIDE, CHAPTER, SHARDS, JOBS, wordsOf, faults, CLAIMS, FILM, GOALS, TALK, PEOPLE, SKILLS, LOOKS } from './story.js';
 
 const $ = i => document.getElementById(i), show = (e, v = true) => { e.hidden = !v; }, nap = s => new Promise(r => setTimeout(r, s * 1000)), frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 const params = window.__test || {}; // set by the test tool only
@@ -185,8 +185,8 @@ async function job(name, act) {
   st.busy = true; const J = JOBS[name], plan = plans[name];
   for (; ;) {
     await write(name); st.tries++; const bad = faults(name, plan); $('strip').replaceChildren(el('b', '', `To ${J.to}:`), wordsOf(name, plan)); show($('strip')); show($('goal'), false); await act(plan, bad);
-    show($('strip'), false); if (!bad.length) { S.good(); kan.happy = 1; await lines([['Kanan', J.yes]]); show($('goal')); st.busy = true; return; }
-    await lines(bad.slice(0, name === 'lights' && bad[0] !== 'goal' ? 2 : 1).map(k => ['Kanan', plan[k] ? J.why[plan[k]] : J.blank[k]])); show($('goal')); st.busy = true; stage(st.step); cut();
+    show($('strip'), false); if (!bad.length) { S.good(); kan.happy = 1; await lines([[GUIDE, J.yes]]); show($('goal')); st.busy = true; return; }
+    await lines(bad.slice(0, name === 'lights' && bad[0] !== 'goal' ? 2 : 1).map(k => [GUIDE, plan[k] ? J.why[plan[k]] : J.blank[k]])); show($('goal')); st.busy = true; stage(st.step); cut();
   }
 }
 // The camera while the drones work: it stands still and turns after them.
@@ -238,7 +238,7 @@ async function lightsJob() {
 
 // 4. The Core sounds sure about three things. The player goes and looks.
 async function claim(c) {
-  st.busy = true; const q = SUBJECT[c.id]; watch(VIEW[c.id], () => q, 48); face(q); await wait(1.9); const i = await talk.say('Kanan', `${c.ask} Is that true?`, ['Yes, it is true', 'No, it is wrong']); const ok = (i === 0) === c.right; ok ? S.good() : S.bad(); await lines([['Kanan', ok ? c.yes : c.no]]); cut(); if (!ok) return;
+  st.busy = true; const q = SUBJECT[c.id]; watch(VIEW[c.id], () => q, 48); face(q); await wait(1.9); const i = await talk.say(GUIDE, `${c.ask} Is that true?`, ['Yes, it is true', 'No, it is wrong']); const ok = (i === 0) === c.right; ok ? S.good() : S.bad(); await lines([[GUIDE, ok ? c.yes : c.no]]); cut(); if (!ok) return;
   (st.seen.claims ??= {})[c.id] = true; goal(); if (CLAIMS.every(q => st.seen.claims[q.id])) { await lines(TALK.checked); S.grand(); step('balcony'); fleetOut(); sunset(); }
 }
 /** After the lesson the drones know what to do: four of them fly their rounds over the town. */
